@@ -1,0 +1,84 @@
+import { useEffect, useState } from 'react'
+
+export type MeetupEventDetails = {
+  name: string
+  startsAt: string
+  location: string
+}
+
+export const coffeeMeetupDetails: MeetupEventDetails | null = {
+  name: 'coffee meetup',
+  startsAt: '2027-01-09T10:00:00',
+  location: 'Medici Roasting - Springdale · 1023 Springdale Rd',
+}
+
+type CountdownParts = {
+  days: number
+  hours: number
+  minutes: number
+  seconds: number
+}
+
+const getCountdownParts = (startsAt: string): CountdownParts => {
+  const millisecondsRemaining = Math.max(0, new Date(startsAt).getTime() - Date.now())
+  const totalSeconds = Math.floor(millisecondsRemaining / 1000)
+
+  return {
+    days: Math.floor(totalSeconds / 86400),
+    hours: Math.floor((totalSeconds % 86400) / 3600),
+    minutes: Math.floor((totalSeconds % 3600) / 60),
+    seconds: totalSeconds % 60,
+  }
+}
+
+const formatEventDate = (startsAt: string) => new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'America/Chicago',
+}).format(new Date(startsAt))
+
+const CountdownUnit = ({ value, label }: { value: number; label: string }) => (
+  <div className="meetup-countdown-unit">
+    <span className="meetup-countdown-value">{String(value).padStart(2, '0')}</span>
+    <span className="meetup-countdown-label">{label}</span>
+  </div>
+)
+
+export const MeetupCountdown = ({ details }: { details: MeetupEventDetails | null }) => {
+  const [countdown, setCountdown] = useState(() => details ? getCountdownParts(details.startsAt) : null)
+
+  useEffect(() => {
+    if (!details) {
+      setCountdown(null)
+      return
+    }
+
+    const updateCountdown = () => setCountdown(getCountdownParts(details.startsAt))
+    updateCountdown()
+    const intervalId = window.setInterval(updateCountdown, 1000)
+    return () => window.clearInterval(intervalId)
+  }, [details])
+
+  if (!details || !countdown) return null
+
+  return (
+    <section className="meetup-countdown page-width" aria-label={`Countdown to ${details.name}`}>
+      <div className="meetup-countdown-copy">
+        <p className="meetup-countdown-kicker">coming up</p>
+        <h2>{details.name}</h2>
+        <p className="meetup-countdown-date"><time dateTime={details.startsAt}>{formatEventDate(details.startsAt)}</time></p>
+        <p className="meetup-countdown-location">{details.location}</p>
+        <span className="meetup-countdown-cta">RSVP on Partiful (coming soon)</span>
+      </div>
+      <div className="meetup-countdown-units" aria-label={`${countdown.days} days, ${countdown.hours} hours, ${countdown.minutes} minutes, ${countdown.seconds} seconds`}>
+        <CountdownUnit value={countdown.days} label="days" />
+        <CountdownUnit value={countdown.hours} label="hours" />
+        <CountdownUnit value={countdown.minutes} label="minutes" />
+        <CountdownUnit value={countdown.seconds} label="seconds" />
+      </div>
+    </section>
+  )
+}

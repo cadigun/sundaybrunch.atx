@@ -5,6 +5,7 @@ import foodImage from '../assets/food.webp'
 import placesImage from '../assets/places.webp'
 import { MediaSlot } from '../components/MediaSlot'
 import { Asterisk, ArrowUpRight, Compass, Instagram } from '../components/icons'
+import { coffeeMeetupDetails, MeetupCountdown } from '../components/MeetupCountdown'
 import { SignupCard } from '../components/SignupForm'
 import { usePageTitle } from '../hooks/usePageTitle'
 
@@ -52,6 +53,8 @@ export const LandingPage = () => {
           </div>
         </div>
       </section>
+
+      <MeetupCountdown details={coffeeMeetupDetails} />
 
       <section className="one-line page-width">
         <p>find your people. <em>the table is set.</em></p>

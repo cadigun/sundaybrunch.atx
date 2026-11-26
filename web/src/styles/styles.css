@@ -71,6 +71,19 @@ h1 em, h2 em { font-family: 'Instrument Serif', serif; font-style: italic; font-
 .media-star-top { top: 8%; right: 12%; left: auto; bottom: auto; width: 22px; height: 22px; color: var(--tomato); transform: rotate(-12deg); }
 .media-star-right { right: 6%; left: auto; bottom: 14%; width: 18px; height: 18px; color: var(--lavender); transform: rotate(18deg); }
 
+.meetup-countdown { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-top: 8px; margin-bottom: 24px; padding: 30px 36px; border: 1px solid var(--line); border-radius: 28px; background: rgba(255, 244, 232, .035); }
+.meetup-countdown-copy { flex: 1 1 auto; }
+.meetup-countdown-kicker { margin-bottom: 10px; color: var(--butter); font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
+.meetup-countdown-copy h2 { margin: 0 0 9px; color: var(--ink); font-family: 'Instrument Serif', serif; font-size: clamp(29px, 3.4vw, 42px); font-weight: 400; line-height: .95; letter-spacing: -.04em; }
+.meetup-countdown-date { margin: 0; color: var(--muted); font-size: 11px; }
+.meetup-countdown-location { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+.meetup-countdown-cta { display: inline-flex; margin-top: 13px; color: rgba(255, 244, 232, .82); font-size: 11px; text-decoration: underline; text-decoration-color: rgba(255, 244, 232, .52); text-underline-offset: 3px; }
+.meetup-countdown-cta svg { width: 14px; height: 14px; }
+.meetup-countdown-units { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.meetup-countdown-unit { display: grid; justify-items: center; gap: 8px; }
+.meetup-countdown-value { width: 76px; height: 76px; display: grid; place-items: center; border: 1px solid rgba(255, 209, 102, .52); border-radius: 50%; color: var(--ink); font-family: 'Instrument Serif', serif; font-size: 34px; font-variant-numeric: tabular-nums; line-height: 1; }
+.meetup-countdown-label { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: .12em; text-transform: uppercase; }
+
 .one-line { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 27px 0 30px; border-top: 1px solid var(--line); }
 .one-line p { margin: 0; color: var(--ink); font-family: 'Instrument Serif', serif; font-size: clamp(24px, 3vw, 37px); }
 .one-line p em { color: var(--muted); }
@@ -120,6 +133,10 @@ h1 em, h2 em { font-family: 'Instrument Serif', serif; font-style: italic; font-
   h1 { font-size: clamp(55px, 14vw, 85px); }
   .hero-media { margin: 0 4% 0 2%; }
   .media-frame { width: 100%; height: 360px; margin-left: 0; }
+  .meetup-countdown { align-items: flex-start; flex-direction: column; gap: 24px; padding: 26px 22px; }
+  .meetup-countdown-units { width: 100%; gap: 6px; }
+  .meetup-countdown-value { width: min(17vw, 70px); height: min(17vw, 70px); font-size: clamp(25px, 7vw, 32px); }
+  .meetup-countdown-label { font-size: 7px; letter-spacing: .08em; }
   .one-line { display: block; padding-top: 24px; padding-bottom: 24px; }
   .one-line-tags { margin-top: 18px; }
   .signup { grid-template-columns: 1fr; gap: 48px; padding-top: 85px; padding-bottom: 90px; }
