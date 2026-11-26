@@ -54,7 +54,7 @@ export const LandingPage = () => {
       </section>
 
       <section className="one-line page-width">
-        <p>seven people. one table. <em>more life together.</em></p>
+        <p>find your people. <em>the table is set.</em></p>
         <div className="one-line-tags"><span>coffee</span><span>dinner</span><span>new friends</span></div>
       </section>
 
