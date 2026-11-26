@@ -36,7 +36,7 @@ export const LandingPage = () => {
       <section className="hero page-width">
         <div className="hero-copy">
           <h1>come solo.<br /><em>leave with new friends.</em></h1>
-          <p className="hero-deck">pasture is a social app for Christians to meet in real life — over brunch, dinner, and whatever makes a good plan.</p>
+          <p className="hero-deck">pasture is a social app for Christians to meet in real life — over coffee, dinner, and whatever makes a good plan.</p>
           <a className="primary-button" href="#signup">I'm interested <ArrowUpRight /></a>
           <p className="hero-note"><span className="live-dot" /> first stop: Austin, TX</p>
         </div>
@@ -55,7 +55,7 @@ export const LandingPage = () => {
 
       <section className="one-line page-width">
         <p>seven people. one table. <em>more life together.</em></p>
-        <div className="one-line-tags"><span>brunch</span><span>dinner</span><span>new friends</span></div>
+        <div className="one-line-tags"><span>coffee</span><span>dinner</span><span>new friends</span></div>
       </section>
 
       <section className="signup page-width" id="signup">
@@ -72,7 +72,7 @@ export const LandingPage = () => {
 
     <footer className="site-footer page-width">
       <a className="brand" href="#top">pasture</a>
-      <p>made for real life.</p>
+      <p>made for real life connections.</p>
       <div className="footer-links">
         <Link to="/privacy">privacy</Link>
         <Link to="/terms">terms</Link>
