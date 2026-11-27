@@ -23,8 +23,10 @@ type CountdownParts = {
   seconds: number
 }
 
-const getCountdownParts = (startsAt: string): CountdownParts => {
-  const millisecondsRemaining = Math.max(0, new Date(startsAt).getTime() - Date.now())
+const getCountdownParts = (startsAt: string): CountdownParts | null => {
+  const millisecondsRemaining = new Date(startsAt).getTime() - Date.now()
+  if (millisecondsRemaining <= 0) return null
+
   const totalSeconds = Math.floor(millisecondsRemaining / 1000)
 
   return {
