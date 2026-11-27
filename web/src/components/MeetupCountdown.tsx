@@ -4,12 +4,16 @@ export type MeetupEventDetails = {
   name: string
   startsAt: string
   location: string
+  rsvpUrl: string
+  rsvpTitle?: string
 }
 
 export const coffeeMeetupDetails: MeetupEventDetails | null = {
-  name: 'coffee meetup',
+  name: 'coffee & community',
   startsAt: '2027-01-09T10:00:00',
   location: 'Medici Roasting - Springdale · 1023 Springdale Rd',
+  rsvpUrl: 'https://partiful.com/u/kdCRZt0YGFkWX3qVCbzz',
+  rsvpTitle: 'RSVP on Partiful',
 }
 
 type CountdownParts = {
@@ -47,6 +51,14 @@ const CountdownUnit = ({ value, label }: { value: number; label: string }) => (
   </div>
 )
 
+const EventName = ({ name }: { name: string }) => {
+  const [first, ...rest] = name.split(' & ')
+
+  if (rest.length === 0) return <>{name}</>
+
+  return <>{first} <span className="meetup-countdown-separator">&amp;</span> {rest.join(' & ')}</>
+}
+
 export const MeetupCountdown = ({ details }: { details: MeetupEventDetails | null }) => {
   const [countdown, setCountdown] = useState(() => details ? getCountdownParts(details.startsAt) : null)
 
@@ -68,10 +80,10 @@ export const MeetupCountdown = ({ details }: { details: MeetupEventDetails | nul
     <section className="meetup-countdown page-width" aria-label={`Countdown to ${details.name}`}>
       <div className="meetup-countdown-copy">
         <p className="meetup-countdown-kicker">coming up</p>
-        <h2>{details.name}</h2>
+        <h2><EventName name={details.name} /></h2>
         <p className="meetup-countdown-date"><time dateTime={details.startsAt}>{formatEventDate(details.startsAt)}</time></p>
         <p className="meetup-countdown-location">{details.location}</p>
-        <span className="meetup-countdown-cta">RSVP on Partiful (coming soon)</span>
+        <a className="meetup-countdown-cta" href={details.rsvpUrl} target="_blank" rel="noreferrer">{details.rsvpTitle || 'RSVP'}</a>
       </div>
       <div className="meetup-countdown-units" aria-label={`${countdown.days} days, ${countdown.hours} hours, ${countdown.minutes} minutes, ${countdown.seconds} seconds`}>
         <CountdownUnit value={countdown.days} label="days" />

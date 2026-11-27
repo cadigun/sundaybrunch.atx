@@ -75,6 +75,7 @@ h1 em, h2 em { font-family: 'Instrument Serif', serif; font-style: italic; font-
 .meetup-countdown-copy { flex: 1 1 auto; }
 .meetup-countdown-kicker { margin-bottom: 10px; color: var(--butter); font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
 .meetup-countdown-copy h2 { margin: 0 0 9px; color: var(--ink); font-family: 'Instrument Serif', serif; font-size: clamp(29px, 3.4vw, 42px); font-weight: 400; line-height: .95; letter-spacing: -.04em; }
+.meetup-countdown-separator { color: var(--muted); font-size: .78em; }
 .meetup-countdown-date { margin: 0; color: var(--muted); font-size: 11px; }
 .meetup-countdown-location { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
 .meetup-countdown-cta { display: inline-flex; margin-top: 13px; color: rgba(255, 244, 232, .82); font-size: 11px; text-decoration: underline; text-decoration-color: rgba(255, 244, 232, .52); text-underline-offset: 3px; }
