@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { EventCard } from '../components/EventCard'
 import { EventForm } from '../components/EventForm'
 import { EventTable } from '../components/EventTable'
+import { EmailComposer } from '../components/EmailComposer'
 import { WaitlistTable } from '../components/WaitlistTable'
 import type { EventData, WaitlistSignup } from '../types'
 
-type Tab = 'events' | 'waitlist'
+type Tab = 'events' | 'waitlist' | 'email'
 type Store = 'local' | 'production'
 
 export const Dashboard = () => {
@@ -51,11 +52,24 @@ export const Dashboard = () => {
         if (!response.ok) throw new Error(body.error ?? 'Could not load events.')
         setEvents(Array.isArray(body.events) ? body.events : [])
       })
-      : fetch(`/admin/api/waitlist?store=${store}`).then(async (response) => {
+      : tab === 'waitlist'
+      ? fetch(`/admin/api/waitlist?store=${store}`).then(async (response) => {
         const body = await response.json()
         if (!response.ok) throw new Error(body.error ?? 'Could not load waitlist.')
         setSignups(Array.isArray(body.signups) ? body.signups : [])
       })
+      : Promise.all([
+        fetch(`/admin/api/events?store=${store}`).then(async (response) => {
+          const body = await response.json()
+          if (!response.ok) throw new Error(body.error ?? 'Could not load events.')
+          setEvents(Array.isArray(body.events) ? body.events : [])
+        }),
+        fetch(`/admin/api/waitlist?store=${store}`).then(async (response) => {
+          const body = await response.json()
+          if (!response.ok) throw new Error(body.error ?? 'Could not load waitlist.')
+          setSignups(Array.isArray(body.signups) ? body.signups : [])
+        }),
+      ])
 
     request
       .then(() => setError(''))
@@ -72,6 +86,7 @@ export const Dashboard = () => {
         <nav className="tab-bar" aria-label="Admin sections">
           <button className={tab === 'events' ? 'tab active' : 'tab'} aria-current={tab === 'events' ? 'page' : undefined} onClick={() => setTab('events')}>Events</button>
           <button className={tab === 'waitlist' ? 'tab active' : 'tab'} aria-current={tab === 'waitlist' ? 'page' : undefined} onClick={() => setTab('waitlist')}>Waitlist</button>
+          <button className={tab === 'email' ? 'tab active' : 'tab'} aria-current={tab === 'email' ? 'page' : undefined} onClick={() => setTab('email')}>Send emails</button>
         </nav>
         <div className="topbar-actions">
           <div className="environment-toggle" role="group" aria-label="Data environment">
@@ -98,6 +113,12 @@ export const Dashboard = () => {
       {tab === 'waitlist' && (
         <section className="admin-section">
           {loading ? <p className="empty">Loading waitlist…</p> : <WaitlistTable signups={signups} />}
+        </section>
+      )}
+
+      {tab === 'email' && (
+        <section className="admin-section">
+          {loading ? <p className="empty">Loading recipients…</p> : <EmailComposer key={store} events={events} signups={signups} />}
         </section>
       )}
     </main>

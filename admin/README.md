@@ -13,3 +13,5 @@ Wrangler runs a local-only admin Worker at `127.0.0.1:8790`. Local mode shares `
 Production mode reads and writes the production challenge namespace, and reads the production waitlist namespace. It uses your Wrangler login. If authentication has expired, run `npx wrangler login` from `server/landing`.
 
 The admin Worker is only started with `wrangler dev`; there is no deploy script or public admin route. The React app reaches it through Vite's localhost proxy. Creating an event writes to the selected namespace, and existing IDs are not overwritten.
+
+The **Send emails** tab can send the HTML invitation in `templates/event-invitation.html` to selected waitlist signups or event participants. It uses the same SendGrid v3 Mail Send API as Notesworthy. Before sending, configure `SENDGRID_API_KEY` and a verified `SENDGRID_FROM_EMAIL` in the admin Worker's local environment (for example, in `admin/.dev.vars` from the repository root). Never commit the API key. Previewing an email does not require SendGrid credentials.

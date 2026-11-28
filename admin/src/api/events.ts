@@ -1,0 +1,49 @@
+import { getEvents, jsonHeaders, listKeys, selectStore, type Env, type EventConfig } from './shared'
+
+export async function handleEventsApi(request: Request, env: Env, url: URL): Promise<Response | null> {
+  if (url.pathname === '/api/events') {
+    if (request.method === 'GET') {
+      const store = url.searchParams.get('store')
+      return Response.json({ events: await getEvents(selectStore(env, store, 'challenge')) }, { headers: jsonHeaders })
+    }
+    if (request.method === 'POST') {
+      const body = await request.json().catch(() => null) as { id?: string; config?: EventConfig; store?: string } | null
+      if (!body?.id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.id)) {
+        return Response.json({ error: 'Use a lowercase event ID with letters, numbers, and hyphens.' }, { status: 400, headers: jsonHeaders })
+      }
+      if (!body.config?.name?.trim() || !body.config.prompts?.length) {
+        return Response.json({ error: 'Event name and at least one prompt are required.' }, { status: 400, headers: jsonHeaders })
+      }
+      if (body.config.startTime && body.config.endTime && Date.parse(body.config.endTime) <= Date.parse(body.config.startTime)) {
+        return Response.json({ error: 'End time must be later than start time.' }, { status: 400, headers: jsonHeaders })
+      }
+      const namespace = selectStore(env, body.store ?? 'local', 'challenge')
+      const key = `event:${body.id}`
+      if (await namespace.get(key) !== null) {
+        return Response.json({ error: 'That event ID already exists in this store.' }, { status: 409, headers: jsonHeaders })
+      }
+      await namespace.put(key, JSON.stringify(body.config))
+      return Response.json({ ok: true, id: body.id }, { status: 201, headers: jsonHeaders })
+    }
+    return new Response('Method not allowed', { status: 405 })
+  }
+
+  const match = url.pathname.match(/^\/api\/events\/([^/]+)$/)
+  if (!match) return null
+  if (request.method !== 'DELETE') return new Response('Method not allowed', { status: 405 })
+  let eventId: string
+  try { eventId = decodeURIComponent(match[1]) } catch {
+    return Response.json({ error: 'Invalid event ID.' }, { status: 400, headers: jsonHeaders })
+  }
+  if (!eventId || eventId.includes(':') || eventId.includes('/') || eventId.includes('\\') || /[\u0000-\u001f\u007f]/.test(eventId)) {
+    return Response.json({ error: 'Invalid event ID.' }, { status: 400, headers: jsonHeaders })
+  }
+  const namespace = selectStore(env, url.searchParams.get('store'), 'challenge')
+  const eventKey = `event:${eventId}`
+  if (await namespace.get(eventKey) === null) {
+    return Response.json({ error: 'Event not found.' }, { status: 404, headers: jsonHeaders })
+  }
+  const keys = await listKeys(namespace, `event:${eventId}:`)
+  await Promise.all([...keys, eventKey].map((key) => namespace.delete(key)))
+  return Response.json({ ok: true, id: eventId }, { headers: jsonHeaders })
+}
