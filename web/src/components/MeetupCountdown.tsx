@@ -12,7 +12,7 @@ export const coffeeMeetupDetails: MeetupEventDetails | null = {
   name: 'coffee & community',
   startsAt: '2027-01-09T10:00:00',
   location: 'Medici Roasting - Springdale · 1023 Springdale Rd',
-  rsvpUrl: 'https://partiful.com/u/kdCRZt0YGFkWX3qVCbzz',
+  rsvpUrl: 'https://partiful.com/e/03a1UfcYop7lCFiY7jO4',
   rsvpTitle: 'RSVP on Partiful',
 }
 
