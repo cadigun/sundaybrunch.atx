@@ -63,8 +63,8 @@ export const LandingPage = () => {
 
       <section className="signup page-width" id="signup">
         <div className="signup-copy">
-          <h2><span>Coming to</span><em>Austin, TX.</em></h2>
-          <p>Get the first invite when we launch.</p>
+          <h2><span>Living in</span><em>Austin, TX?</em></h2>
+          <p>Get invites to upcoming events.</p>
         </div>
         <div className="signup-card">
           <div className="signup-card-head"><span>be the first to know.</span><span><Asterisk /></span></div>

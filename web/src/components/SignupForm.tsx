@@ -11,7 +11,7 @@ type SignupEntry = {
 }
 
 const SignupCardCopy = () => (
-  <div className="signup-card-copy"><p>join the early list</p><h3>stay in the loop.</h3></div>
+  <div className="signup-card-copy"><p>join the interest list</p><h3>stay in the loop.</h3></div>
 )
 
 const SignupForm = () => {

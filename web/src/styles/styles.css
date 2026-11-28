@@ -93,10 +93,10 @@ h1 em, h2 em { font-family: 'Instrument Serif', serif; font-style: italic; font-
 
 .signup { display: grid; grid-template-columns: .9fr 1.1fr; gap: 12%; align-items: center; padding: 125px 6% 126px; background: var(--lavender); border-radius: 34px; }
 .signup-copy { padding-left: 8%; }
-.signup-copy h2 { max-width: 420px; margin-bottom: 25px; color: var(--deep-ink); font-size: clamp(50px, 6vw, 83px); font-weight: 700; line-height: .88; }
+.signup-copy h2 { max-width: 420px; margin-bottom: 25px; color: var(--deep-ink); font-size: clamp(50px, 6vw, 83px); font-weight: 700; line-height: .98; }
 .signup-copy h2 span, .signup-copy h2 em { display: block; }
 .signup-copy h2 span { margin-bottom: .14em; }
-.signup-copy h2 em { margin-top: .08em; font-size: .88em; }
+.signup-copy h2 em { margin-top: .1em; font-size: .88em; }
 .signup-copy > p:not(.eyebrow):not(.signup-location) { max-width: 300px; margin-bottom: 0; color: rgba(40, 27, 55, .72); font-size: 13px; line-height: 1.7; }
 .signup-location { color: var(--deep-ink); }
 .signup-location .live-dot { background: var(--deep-ink); box-shadow: 0 0 0 3px rgba(40, 27, 55, .14); }
