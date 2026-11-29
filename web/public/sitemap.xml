@@ -3,4 +3,10 @@
   <url>
     <loc>https://pasture.place/</loc>
   </url>
+  <url>
+    <loc>https://pasture.place/privacy</loc>
+  </url>
+  <url>
+    <loc>https://pasture.place/terms</loc>
+  </url>
 </urlset>
