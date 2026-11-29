@@ -20,12 +20,19 @@ export const EventCard = ({ event }: { event: EventData }) => {
         </div>
       </header>
       <div className="event-meta">
+        <span>{formatLabel(config.format)}</span>
         <span className="event-state">{activeLabel}</span>
         <span>Starts {formatDate(config.startTime)}</span>
         <span>Ends {formatDate(config.endTime)}</span>
       </div>
-      <PromptList prompts={config.prompts ?? []} />
-      <SubmissionTable submissions={claims} />
+      {config.format === 'question' || config.format === 'poll'
+        ? <section className="prompt-details"><strong>{config.format === 'poll' ? 'Poll question' : 'Question'}</strong><p>{config.question}</p>{config.format === 'poll' && <small>Options: {config.options?.join(' · ')}</small>}</section>
+        : <PromptList prompts={config.prompts ?? []} />}
+      <SubmissionTable submissions={claims} format={config.format ?? 'challenge'} question={config.question} />
     </section>
   )
+}
+
+function formatLabel(format: string | undefined) {
+  return format === 'question' ? 'Question' : format === 'poll' ? 'Poll' : 'Challenge'
 }

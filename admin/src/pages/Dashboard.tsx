@@ -9,9 +9,16 @@ import type { EventData, WaitlistSignup } from '../types'
 type Tab = 'events' | 'waitlist' | 'email'
 type Store = 'local' | 'production'
 
+function tabFromPath(): Tab {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  if (path === '/waitlist') return 'waitlist'
+  if (path === '/emails' || path === '/email') return 'email'
+  return 'events'
+}
+
 export const Dashboard = () => {
-  const [tab, setTab] = useState<Tab>('events')
-  const [store, setStore] = useState<Store>('local')
+  const [tab] = useState<Tab>(tabFromPath)
+  const [store, setStoreValue] = useState<Store>(() => window.localStorage.getItem('pasture-admin-store') === 'production' ? 'production' : 'local')
   const [events, setEvents] = useState<EventData[]>([])
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
   const [signups, setSignups] = useState<WaitlistSignup[]>([])
@@ -19,6 +26,11 @@ export const Dashboard = () => {
   const [loading, setLoading] = useState(true)
   const [reload, setReload] = useState(0)
   const [deletingEventId, setDeletingEventId] = useState<string | null>(null)
+
+  const setStore = (value: Store) => {
+    window.localStorage.setItem('pasture-admin-store', value)
+    setStoreValue(value)
+  }
 
   const deleteEvent = async (eventId: string, eventName: string, submissionCount: number) => {
     const confirmed = window.confirm(
@@ -78,49 +90,56 @@ export const Dashboard = () => {
   }, [tab, store, reload])
 
   const selectedEvent = events.find((event) => event.id === selectedEventId)
-
+  const pageTitle = tab === 'events' ? 'Events' : tab === 'waitlist' ? 'Waitlist' : 'Send emails'
   return (
-    <main className="shell">
-      <header className="topbar">
+    <main className="admin-layout">
+      <aside className="sidebar">
         <a className="brand" href="#">pasture<span> / admin</span></a>
-        <nav className="tab-bar" aria-label="Admin sections">
-          <button className={tab === 'events' ? 'tab active' : 'tab'} aria-current={tab === 'events' ? 'page' : undefined} onClick={() => setTab('events')}>Events</button>
-          <button className={tab === 'waitlist' ? 'tab active' : 'tab'} aria-current={tab === 'waitlist' ? 'page' : undefined} onClick={() => setTab('waitlist')}>Waitlist</button>
-          <button className={tab === 'email' ? 'tab active' : 'tab'} aria-current={tab === 'email' ? 'page' : undefined} onClick={() => setTab('email')}>Send emails</button>
+        <p className="sidebar-label">Workspace</p>
+        <nav className="side-nav" aria-label="Admin sections">
+          <a href="/events" className={tab === 'events' ? 'side-link active' : 'side-link'} aria-current={tab === 'events' ? 'page' : undefined}>Events</a>
+          <a href="/waitlist" className={tab === 'waitlist' ? 'side-link active' : 'side-link'} aria-current={tab === 'waitlist' ? 'page' : undefined}>Waitlist</a>
+          <a href="/emails" className={tab === 'email' ? 'side-link active' : 'side-link'} aria-current={tab === 'email' ? 'page' : undefined}>Send emails</a>
         </nav>
-        <div className="topbar-actions">
+      </aside>
+
+      <div className="main-panel">
+        <header className="main-header">
+          <h1>{pageTitle}</h1>
           <div className="environment-toggle" role="group" aria-label="Data environment">
             <button className={store === 'local' ? 'selected' : ''} onClick={() => setStore('local')}>Local</button>
             <button className={store === 'production' ? 'selected' : ''} onClick={() => setStore('production')}>Production</button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {error && <p className="empty error" role="alert">{error} Check your Wrangler session and admin Worker.</p>}
+        <div className="main-content">
+          {error && <p className="empty error" role="alert">{error} Check your Wrangler session and admin Worker.</p>}
 
-      {tab === 'events' && (
-        <section className="admin-section">
-          <EventForm store={store} onSaved={() => setReload((value) => value + 1)} />
-          {loading ? <p className="empty">Loading events…</p> : events.length === 0 ? <p className="empty">No events yet.</p> : (
-            <>
-              <EventTable events={events} selectedId={selectedEventId} store={store} deletingId={deletingEventId} onSelect={setSelectedEventId} onDelete={deleteEvent} />
-              {selectedEvent ? <EventCard event={selectedEvent} /> : <p className="empty event-selection-hint">Select an event to see its details.</p>}
-            </>
+          {tab === 'events' && (
+            <section className="admin-section">
+              <div className="content-actions"><EventForm store={store} onSaved={() => setReload((value) => value + 1)} /></div>
+              {loading ? <p className="empty">Loading events…</p> : events.length === 0 ? <p className="empty">No events yet.</p> : (
+                <>
+                  <EventTable events={events} selectedId={selectedEventId} store={store} deletingId={deletingEventId} onSelect={setSelectedEventId} onDelete={deleteEvent} />
+                  {selectedEvent ? <EventCard event={selectedEvent} /> : <p className="empty event-selection-hint">Select an event to see its details.</p>}
+                </>
+              )}
+            </section>
           )}
-        </section>
-      )}
 
-      {tab === 'waitlist' && (
-        <section className="admin-section">
-          {loading ? <p className="empty">Loading waitlist…</p> : <WaitlistTable signups={signups} />}
-        </section>
-      )}
+          {tab === 'waitlist' && (
+            <section className="admin-section">
+              {loading ? <p className="empty">Loading waitlist…</p> : <WaitlistTable signups={signups} />}
+            </section>
+          )}
 
-      {tab === 'email' && (
-        <section className="admin-section">
-          {loading ? <p className="empty">Loading recipients…</p> : <EmailComposer key={store} events={events} signups={signups} />}
-        </section>
-      )}
+          {tab === 'email' && (
+            <section className="admin-section">
+              {loading ? <p className="empty">Loading recipients…</p> : <EmailComposer key={store} signups={signups} store={store} />}
+            </section>
+          )}
+        </div>
+      </div>
     </main>
   )
 }

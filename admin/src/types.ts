@@ -5,10 +5,13 @@ export type PromptConfig = string | {
 
 export type EventConfig = {
   name?: string
+  format?: 'challenge' | 'question' | 'poll'
   active?: boolean | null
   startTime?: string | null
   endTime?: string | null
   prompts?: PromptConfig[]
+  question?: string
+  options?: string[]
 }
 
 export type Submission = {
@@ -16,6 +19,8 @@ export type Submission = {
   instagram: string
   email: string
   prompt: string
+  answer?: string
+  selected_option?: string
   fun_fact?: string
   status: 'claimed' | 'completed'
   interest_opt_in: boolean

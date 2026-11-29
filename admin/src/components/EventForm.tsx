@@ -24,13 +24,15 @@ function parseOptions(value: string) {
 export const EventForm = ({ store, onSaved }: { store: 'local' | 'production'; onSaved: () => void }) => {
   const [id, setId] = useState('')
   const [name, setName] = useState('')
+  const [format, setFormat] = useState<'challenge' | 'question' | 'poll'>('challenge')
   const [startTime, setStartTime] = useState('')
   const [endTime, setEndTime] = useState('')
-  const [schedule, setSchedule] = useState<'scheduled' | 'open' | 'paused'>('scheduled')
-  const [prompts, setPrompts] = useState<PromptDraft[]>([newPrompt()])
+  const [prompts, setPrompts] = useState<PromptDraft[]>([])
+  const [question, setQuestion] = useState('')
+  const [pollOptionsText, setPollOptionsText] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const [saved, setSaved] = useState(false)
+  const [open, setOpen] = useState(false)
 
   const updatePrompt = (index: number, field: keyof PromptDraft, value: string) => {
     setPrompts((current) => current.map((prompt, promptIndex) => promptIndex === index ? { ...prompt, [field]: value } : prompt))
@@ -40,18 +42,23 @@ export const EventForm = ({ store, onSaved }: { store: 'local' | 'production'; o
     event.preventDefault()
     setSaving(true)
     setError('')
-    setSaved(false)
 
     try {
+      if (format === 'challenge' && prompts.length === 0) throw new Error('Add at least one challenge prompt.')
+      const options = pollOptionsText.split('\n').map((option) => option.trim()).filter(Boolean)
+      if (format === 'poll' && new Set(options).size < 2) throw new Error('Add at least two different poll options.')
       const config: EventConfig = {
         name: name.trim(),
-        active: schedule === 'scheduled' ? null : schedule === 'open',
+        format,
+        active: null,
         startTime: startTime ? new Date(startTime).toISOString() : null,
         endTime: endTime ? new Date(endTime).toISOString() : null,
-        prompts: prompts.map(({ template, optionsText }) => {
+        prompts: format === 'challenge' ? prompts.map(({ template, optionsText }) => {
           const options = parseOptions(optionsText)
           return Object.keys(options).length ? { template: template.trim(), options } : template.trim()
-        }),
+        }) : [],
+        ...(format === 'question' || format === 'poll' ? { question: question.trim() } : {}),
+        ...(format === 'poll' ? { options: [...new Set(options)] } : {}),
       }
       const response = await fetch('/admin/api/events', {
         method: 'POST',
@@ -61,13 +68,15 @@ export const EventForm = ({ store, onSaved }: { store: 'local' | 'production'; o
       const body = await response.json()
       if (!response.ok) throw new Error(body.error ?? 'Could not save event.')
 
-      setSaved(true)
       setId('')
       setName('')
+      setFormat('challenge')
       setStartTime('')
       setEndTime('')
-      setSchedule('scheduled')
-      setPrompts([newPrompt()])
+      setPrompts([])
+      setQuestion('')
+      setPollOptionsText('')
+      setOpen(false)
       onSaved()
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Could not save event.')
@@ -77,18 +86,24 @@ export const EventForm = ({ store, onSaved }: { store: 'local' | 'production'; o
   }
 
   return (
-    <details className="event-form-panel">
-      <summary>Create event</summary>
-      <form className="event-form" onSubmit={submit}>
+    <div className="event-form-launcher">
+      <button className="refresh-button" type="button" onClick={() => setOpen(true)}>Create event</button>
+      {open && <div className="modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget) setOpen(false) }}>
+        <section className="event-modal" role="dialog" aria-modal="true" aria-labelledby="create-event-title" onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false) }}>
+          <header className="modal-header"><div><p className="eyebrow">Events</p><h2 id="create-event-title">Create event</h2></div><button className="modal-close" type="button" aria-label="Close dialog" onClick={() => setOpen(false)}>×</button></header>
+          <form className="event-form" onSubmit={submit}>
         <div className="form-grid">
           <label>Event title<input value={name} onChange={(event) => setName(event.target.value)} placeholder="Sunday Table" required /></label>
-          <label>Event ID<div className="event-id-field"><input value={id} onChange={(event) => setId(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))} placeholder="sunday-table" pattern="[a-z0-9]+(-[a-z0-9]+)*" required /><button className="icon-button generate-id" type="button" aria-label="Generate random event ID" title="Generate random event ID" onClick={() => setId(generateEventId())}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l10 10h3M4 17h3L17 7h3M17 4h3v3M17 17h3v3" /></svg></button></div><small>Used in the QR link: /c/{id || 'event-id'}</small></label>
-          <label>Availability<select value={schedule} onChange={(event) => setSchedule(event.target.value as typeof schedule)}><option value="scheduled">Use start and end times</option><option value="open">Force open</option><option value="paused">Paused</option></select></label>
+          <label>Event ID<div className="event-id-field"><input value={id} onChange={(event) => setId(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))} placeholder="sunday-table" pattern="[a-z0-9]+(-[a-z0-9]+)*" required /><button className="icon-button generate-id" type="button" aria-label="Generate random event ID" title="Generate random event ID" onClick={() => setId(generateEventId())}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l10 10h3M4 17h3L17 7h3M17 4h3v3M17 17h3v3" /></svg></button></div></label>
+          <label>Event format<select value={format} onChange={(event) => { setFormat(event.target.value as typeof format); setError('') }}><option value="challenge">Challenge</option><option value="question">Question</option><option value="poll">Poll</option></select></label>
+        </div>
+        <div className="form-grid schedule-grid">
           <label>Starts<input type="datetime-local" value={startTime} onChange={(event) => setStartTime(event.target.value)} /></label>
           <label>Ends<input type="datetime-local" value={endTime} onChange={(event) => setEndTime(event.target.value)} /></label>
         </div>
-        <div className="prompt-editor-heading"><h3>Challenge prompts</h3><button className="text-button" type="button" onClick={() => setPrompts((current) => [...current, newPrompt()])}>+ Add prompt</button></div>
-        <div className="prompt-editor-list">
+        {format === 'challenge' && <>
+          <div className="prompt-editor-heading"><h3>Challenge prompt pool</h3><button className="text-button" type="button" onClick={() => setPrompts((current) => [...current, newPrompt()])}>+ Add prompt</button></div>
+          <div className="prompt-editor-list">
           {prompts.map((prompt, index) => (
             <fieldset className="prompt-editor" key={index}>
               <legend>Prompt {index + 1}</legend>
@@ -97,11 +112,15 @@ export const EventForm = ({ store, onSaved }: { store: 'local' | 'production'; o
               {prompts.length > 1 && <button className="remove-button" type="button" onClick={() => setPrompts((current) => current.filter((_, promptIndex) => promptIndex !== index))}>Remove prompt</button>}
             </fieldset>
           ))}
-        </div>
+          </div>
+        </>}
+        {(format === 'question' || format === 'poll') && <label>{format === 'poll' ? 'Poll question' : 'Question'}<textarea value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={format === 'poll' ? 'What should we do next?' : 'What would you like to ask attendees?'} required /></label>}
+        {format === 'poll' && <label>Answer options, one per line<textarea value={pollOptionsText} onChange={(event) => setPollOptionsText(event.target.value)} placeholder={'Coffee meetup\nPark picnic\nDinner'} required /><small>Add at least two different options.</small></label>}
         {error && <p className="form-feedback error" role="alert">{error}</p>}
-        {saved && <p className="form-feedback success" role="status">Event saved.</p>}
-        <button className="refresh-button save-button" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save event'}</button>
-      </form>
-    </details>
+            <div className="modal-actions"><button className="secondary-button" type="button" onClick={() => setOpen(false)}>Cancel</button><button className="refresh-button save-button" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save event'}</button></div>
+          </form>
+        </section>
+      </div>}
+    </div>
   )
 }

@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import type { Context } from 'hono'
-import { ClaimChallenge, CompleteChallenge, GetChallenge } from './endpoints/challenges'
+import { ClaimChallenge, CompleteChallenge, GetChallenge, SubmitEvent } from './endpoints/challenges'
 import { PostSignup } from './endpoints/postSignup'
 import type { AppEnv } from './types'
 
@@ -35,5 +35,7 @@ app.post('/v1/challenges/:eventId/claim', ClaimChallenge)
 app.post('/api/v1/challenges/:eventId/claim', ClaimChallenge)
 app.post('/v1/challenges/:eventId/complete', CompleteChallenge)
 app.post('/api/v1/challenges/:eventId/complete', CompleteChallenge)
+app.post('/v1/events/:eventId/submit', SubmitEvent)
+app.post('/api/v1/events/:eventId/submit', SubmitEvent)
 
 export default app

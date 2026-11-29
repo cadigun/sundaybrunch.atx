@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { claimChallenge, completeChallenge, getChallenge, type ChallengeEvent } from '../api/challenges'
+import { claimChallenge, completeChallenge, getChallenge, submitEvent, type ChallengeEvent } from '../api/challenges'
 import { ChallengeStatusCard } from '../components/ChallengeStatusCard'
 import { Asterisk, Checkmark, Instagram } from '../components/icons'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -33,7 +33,7 @@ const formatEventEndTime = (value: string) => {
 const EventEndNote = ({ endTime }: { endTime?: string | null }) => {
   if (!endTime) return null
   const formatted = formatEventEndTime(endTime)
-  return formatted ? <p className="challenge-event-end">Challenge ends {formatted}</p> : null
+  return formatted ? <p className="challenge-event-end">Event ends {formatted}</p> : null
 }
 
 export const ChallengePage = () => {
@@ -43,6 +43,8 @@ export const ChallengePage = () => {
   const [stage, setStage] = useState<ChallengeStage>('claim')
   const [assignedPrompt, setAssignedPrompt] = useState('')
   const [funFact, setFunFact] = useState('')
+  const [answer, setAnswer] = useState('')
+  const [selectedOption, setSelectedOption] = useState('')
   const [claimId, setClaimId] = useState('')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -80,14 +82,24 @@ export const ChallengePage = () => {
     setIsSubmitting(true)
 
     try {
-      const response = await claimChallenge(eventId, {
+      const participation = {
         instagram: form.instagram,
         email: form.email,
         interest_opt_in: form.joinInterestList,
-      })
-      setClaimId(response.claim.claim_id)
-      setAssignedPrompt(response.claim.prompt)
-      setStage(response.claim.status === 'completed' ? 'complete' : 'challenge')
+      }
+      if ((event?.format ?? 'challenge') === 'challenge') {
+        const response = await claimChallenge(eventId, participation)
+        setClaimId(response.claim.claim_id)
+        setAssignedPrompt(response.claim.prompt)
+        setStage(response.claim.status === 'completed' ? 'complete' : 'challenge')
+      } else {
+        await submitEvent(eventId, {
+          ...participation,
+          ...(event?.format === 'question' ? { answer } : {}),
+          ...(event?.format === 'poll' ? { selected_option: selectedOption } : {}),
+        })
+        setStage('complete')
+      }
       requestAnimationFrame(() => {
         document.getElementById('challenge-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       })
@@ -150,10 +162,8 @@ export const ChallengePage = () => {
               <Asterisk />
             </div>
             <div className="challenge-intro">
-              <h1 id="challenge-title">make a new <em>connection.</em></h1>
-              <p className="challenge-copy">
-                Meet someone new and share a fun fact you learned for a chance to win a $100 gift card.
-              </p>
+              <h1 id="challenge-title">{event?.format === 'question' ? <>share your <em>answer.</em></> : event?.format === 'poll' ? <>cast your <em>vote.</em></> : <>make a new <em>connection.</em></>}</h1>
+              <p className="challenge-copy">{event?.format === 'question' ? 'Answer this question to take part.' : event?.format === 'poll' ? 'Choose one option to cast your vote.' : 'Meet someone new and share a fun fact you learned for a chance to win a $100 gift card.'}</p>
             </div>
 
             <form className="challenge-form" onSubmit={handleClaim}>
@@ -186,6 +196,11 @@ export const ChallengePage = () => {
                 onChange={(event) => updateForm('email', event.target.value)}
                 required
               />
+              {event?.format === 'question' && <>
+                <label className="challenge-label" htmlFor="event-answer">{event.question}</label>
+                <textarea className="challenge-input event-answer" id="event-answer" value={answer} onChange={(change) => setAnswer(change.target.value)} maxLength={1000} required />
+              </>}
+              {event?.format === 'poll' && <fieldset className="poll-options"><legend>{event.question}</legend>{event.options.map((option) => <label key={option}><input type="radio" name="poll-option" value={option} checked={selectedOption === option} onChange={() => setSelectedOption(option)} required /><span>{option}</span></label>)}</fieldset>}
               <label className="challenge-checkbox">
                 <input
                   type="checkbox"
@@ -195,8 +210,8 @@ export const ChallengePage = () => {
                 <span className="challenge-checkmark"><Checkmark /></span>
                 <span>I'm interested in future events</span>
               </label>
-              <button className="challenge-button" type="submit" disabled={isSubmitting || !form.email.trim()}>
-                {isSubmitting ? 'Saving your spot…' : 'Take the challenge'}
+              <button className="challenge-button" type="submit" disabled={isSubmitting || !form.email.trim() || (event?.format === 'question' && !answer.trim()) || (event?.format === 'poll' && !selectedOption)}>
+                {isSubmitting ? 'Saving your response…' : event?.format === 'question' ? 'Submit my answer' : event?.format === 'poll' ? 'Submit my vote' : 'Take the challenge'}
                 <span>→</span>
               </button>
               {error && <p className="challenge-form-error" role="alert">{error}</p>}
@@ -256,12 +271,12 @@ export const ChallengePage = () => {
             <div className="complete-content">
               <div className="complete-mark"><Checkmark /></div>
               <p className="challenge-kicker">you're in.</p>
-              <h1 id="complete-title">look at you <em>making friends.</em></h1>
-              <p className="challenge-copy">Thanks for sharing a fun fact and making a new connection!</p>
-              <div className="complete-reminder">
+              <h1 id="complete-title">{event?.format === 'question' ? <>thanks for your <em>answer.</em></> : event?.format === 'poll' ? <>your vote is <em>in.</em></> : <>look at you <em>making friends.</em></>}</h1>
+              <p className="challenge-copy">{event?.format === 'question' ? 'Thanks for sharing your thoughts.' : event?.format === 'poll' ? 'Thanks for taking part in the poll.' : 'Thanks for sharing a fun fact and making a new connection!'}</p>
+              {(!event?.format || event.format === 'challenge') && <div className="complete-reminder">
                 <Instagram />
                 <p>We’ll announce the winners on Instagram. Follow <a href="https://instagram.com/pasture.place" target="_blank" rel="noreferrer"><strong>@pasture.place</strong></a> so you don’t miss it.</p>
-              </div>
+              </div>}
               <Link className="challenge-secondary-link" to="/">learn more about pasture <span>↗</span></Link>
             </div>
             <EventEndNote endTime={event?.end_time} />

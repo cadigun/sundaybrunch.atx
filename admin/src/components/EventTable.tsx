@@ -44,7 +44,7 @@ export const EventTable = ({ events, selectedId, store, deletingId, onSelect, on
               <tr key={event.id} className={selectedId === event.id ? 'selected' : ''}>
                 <td>
                   <button className="event-select" type="button" aria-pressed={selectedId === event.id} onClick={() => onSelect(event.id)}>
-                    <strong>{event.config.name ?? event.id}</strong><small>{event.id}</small>
+                    <strong>{event.config.name ?? event.id}</strong><small>{formatLabel(event.config.format)} · {event.id}</small>
                   </button>
                 </td>
                 <td><span className="event-state">{status}</span></td>
@@ -94,6 +94,10 @@ export const EventTable = ({ events, selectedId, store, deletingId, onSelect, on
       </table>
     </div>
   )
+}
+
+function formatLabel(format: string | undefined) {
+  return format === 'question' ? 'Question' : format === 'poll' ? 'Poll' : 'Challenge'
 }
 
 function CopyIcon() {

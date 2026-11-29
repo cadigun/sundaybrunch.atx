@@ -11,8 +11,21 @@ export async function handleEventsApi(request: Request, env: Env, url: URL): Pro
       if (!body?.id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.id)) {
         return Response.json({ error: 'Use a lowercase event ID with letters, numbers, and hyphens.' }, { status: 400, headers: jsonHeaders })
       }
-      if (!body.config?.name?.trim() || !body.config.prompts?.length) {
-        return Response.json({ error: 'Event name and at least one prompt are required.' }, { status: 400, headers: jsonHeaders })
+      if (!body.config?.name?.trim()) {
+        return Response.json({ error: 'Event name is required.' }, { status: 400, headers: jsonHeaders })
+      }
+      const format = body.config.format ?? 'challenge'
+      if (!['challenge', 'question', 'poll'].includes(format)) {
+        return Response.json({ error: 'Choose a valid event format.' }, { status: 400, headers: jsonHeaders })
+      }
+      if (format === 'challenge' && !body.config.prompts?.length) {
+        return Response.json({ error: 'Add at least one challenge prompt.' }, { status: 400, headers: jsonHeaders })
+      }
+      if (format === 'question' && !body.config.question?.trim()) {
+        return Response.json({ error: 'Enter the question participants will answer.' }, { status: 400, headers: jsonHeaders })
+      }
+      if (format === 'poll' && (!body.config.question?.trim() || (body.config.options ?? []).filter((option) => option.trim()).length < 2)) {
+        return Response.json({ error: 'Enter a poll question and at least two answer options.' }, { status: 400, headers: jsonHeaders })
       }
       if (body.config.startTime && body.config.endTime && Date.parse(body.config.endTime) <= Date.parse(body.config.startTime)) {
         return Response.json({ error: 'End time must be later than start time.' }, { status: 400, headers: jsonHeaders })

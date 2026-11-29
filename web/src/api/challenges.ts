@@ -7,6 +7,9 @@ type ApiError = {
 export type ChallengeEvent = {
   id: string
   name: string
+  format: 'challenge' | 'question' | 'poll'
+  question: string | null
+  options: string[]
   open: boolean
   status: 'upcoming' | 'open' | 'ended' | 'closed'
   start_time: string | null
@@ -43,4 +46,11 @@ export const completeChallenge = (eventId: string, claimId: string, funFact: str
   request<{ ok: true; status: 'completed'; completed_at: string }>(`/challenges/${encodeURIComponent(eventId)}/complete`, {
     method: 'POST',
     body: JSON.stringify({ claim_id: claimId, fun_fact: funFact }),
+  })
+
+
+export const submitEvent = (eventId: string, input: { instagram: string; email: string; interest_opt_in: boolean; answer?: string; selected_option?: string }) =>
+  request<{ ok: true; existing: boolean; entry: { claim_id: string } }>(`/events/${encodeURIComponent(eventId)}/submit`, {
+    method: 'POST',
+    body: JSON.stringify(input),
   })

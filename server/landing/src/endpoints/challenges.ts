@@ -5,10 +5,13 @@ import type { AppEnv } from '../types'
 
 type ChallengeEvent = {
   name?: string
+  format?: 'challenge' | 'question' | 'poll'
   active?: boolean | null
   startTime?: string | null
   endTime?: string | null
   prompts?: ChallengePrompt[]
+  question?: string
+  options?: string[]
 }
 
 type ChallengePrompt = string | {
@@ -22,8 +25,10 @@ type ChallengeClaim = {
   instagram: string
   email: string
   interest_opt_in: boolean
-  prompt_id: string
+  prompt_id?: string
   prompt: string
+  answer?: string
+  selected_option?: string
   status: 'claimed' | 'completed'
   claimed_at: string
   completed_at: string | null
@@ -39,6 +44,11 @@ type ClaimRequest = {
 type CompleteRequest = {
   claim_id: string
   fun_fact: string
+}
+
+type SubmitEventRequest = ClaimRequest & {
+  answer?: string
+  selected_option?: string
 }
 
 type WaitlistSignup = {
@@ -128,7 +138,7 @@ function resolvePrompt(prompt: ChallengePrompt) {
   })
 }
 
-async function addToWaitlist(c: Context<AppEnv>, email: string, instagram: string, submittedAt: string) {
+async function addToWaitlist(c: Context<AppEnv>, email: string, instagram: string, submittedAt: string, source = 'challenge') {
   const waitlist = getSignups(c)
   const key = `signup:${encodeURIComponent(email)}`
   const existing = await waitlist.get<WaitlistSignup>(key, 'json')
@@ -138,7 +148,7 @@ async function addToWaitlist(c: Context<AppEnv>, email: string, instagram: strin
     email,
     submitted_at: existing?.submitted_at ?? submittedAt,
     instagram,
-    source: existing?.source ?? 'challenge',
+    source: existing?.source ?? source,
   }))
 }
 
@@ -160,6 +170,9 @@ export async function GetChallenge(c: Context<AppEnv>) {
     event: {
       id: eventId,
       name: event.name ?? 'Pasture challenge',
+      format: event.format ?? 'challenge',
+      question: event.question ?? null,
+      options: event.format === 'poll' ? event.options ?? [] : [],
       open: isOpen(event),
       status: eventStatus(event),
       start_time: event.startTime ?? null,
@@ -254,4 +267,63 @@ export async function CompleteChallenge(c: Context<AppEnv>) {
   await kv.put(claimKey(eventId, body.claim_id), JSON.stringify(completedClaim))
 
   return c.json({ ok: true, status: completedClaim.status, completed_at: completedAt })
+}
+
+
+export async function SubmitEvent(c: Context<AppEnv>) {
+  const eventId = c.req.param('eventId')
+  if (!eventId) return c.json({ ok: false, error: 'Event not found' }, 404)
+
+  const event = await getEvent(c, eventId)
+  const body = (await c.req.json().catch(() => null)) as SubmitEventRequest | null
+  if (!event) return c.json({ ok: false, error: 'Event not found' }, 404)
+  const format = event.format ?? 'challenge'
+  if (format === 'challenge') return c.json({ ok: false, error: 'This event uses the challenge flow' }, 409)
+  if (!isOpen(event)) return c.json({ ok: false, error: 'This event is not currently open' }, 409)
+  if (!body) return c.json({ ok: false, error: 'Invalid JSON body' }, 400)
+
+  const instagram = normalizeInstagram(body.instagram ?? '')
+  const email = body.email?.trim().toLowerCase() ?? ''
+  if (!email || !emailPattern.test(email)) return c.json({ ok: false, error: 'A valid email is required' }, 400)
+  if (instagram && !instagramPattern.test(instagram)) return c.json({ ok: false, error: 'instagram is invalid' }, 400)
+
+  let answer: string | undefined
+  let selectedOption: string | undefined
+  if (format === 'question') {
+    answer = body.answer?.trim() ?? ''
+    if (!answer) return c.json({ ok: false, error: 'An answer is required' }, 400)
+    if (answer.length > 1000) return c.json({ ok: false, error: 'Answer must be 1,000 characters or fewer' }, 400)
+  } else if (format === 'poll') {
+    selectedOption = body.selected_option?.trim()
+    if (!selectedOption || !(event.options ?? []).includes(selectedOption)) return c.json({ ok: false, error: 'Choose one of the poll options' }, 400)
+  } else {
+    return c.json({ ok: false, error: 'Invalid event format' }, 400)
+  }
+
+  const kv = getChallenges(c)
+  const identity = await identityHash(instagram || `email:${email}`)
+  const existingEntryId = await kv.get(participantKey(eventId, identity))
+  if (existingEntryId) {
+    const existingEntry = await kv.get<ChallengeClaim>(claimKey(eventId, existingEntryId), 'json')
+    if (existingEntry) return c.json({ ok: true, existing: true, entry: { claim_id: existingEntry.claim_id } })
+  }
+
+  const now = new Date().toISOString()
+  const entry: ChallengeClaim = {
+    claim_id: generateClaimId(),
+    event_id: eventId,
+    instagram,
+    email,
+    interest_opt_in: body.interest_opt_in !== false,
+    prompt: event.question ?? '',
+    answer,
+    selected_option: selectedOption,
+    status: 'completed',
+    claimed_at: now,
+    completed_at: now,
+  }
+  await kv.put(claimKey(eventId, entry.claim_id), JSON.stringify(entry))
+  await kv.put(participantKey(eventId, identity), entry.claim_id)
+  if (entry.interest_opt_in) await addToWaitlist(c, email, instagram, now, 'event')
+  return c.json({ ok: true, existing: false, entry: { claim_id: entry.claim_id } }, 201)
 }

@@ -9,10 +9,13 @@ export interface Env {
 
 export type EventConfig = {
   name: string
+  format?: 'challenge' | 'question' | 'poll'
   active: boolean | null
   startTime: string | null
   endTime: string | null
-  prompts: (string | { template: string; options: Record<string, string[]> })[]
+  prompts?: (string | { template: string; options: Record<string, string[]> })[]
+  question?: string
+  options?: string[]
 }
 
 export const jsonHeaders = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
