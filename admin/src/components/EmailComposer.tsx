@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { WaitlistSignup } from '../types'
+import { recurringEmails } from './recurringEmails'
 
 type EmailTemplate = { id: string; name: string; html: string }
 
@@ -10,17 +11,6 @@ function templateFields(template: EmailTemplate | undefined) {
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!)
-}
-
-const exampleFields: Record<string, string> = {
-  'Event title': 'Coffee & Community',
-  'Event description': 'Join me for a slow morning of coffee, faith & good company. A little space to slow down, meet new Christian friends and enjoy meaningful conversations.',
-  'Event date': 'Saturday, January 9',
-  'Event time': '10 AM – 11:30 AM',
-  Venue: 'Medici Roasting',
-  Location: '1023 Springdale Rd, Austin, TX',
-  'Additional details': 'Come solo or bring a friend. There’s room for you at the table. 🤎',
-  'Host name': 'Christianah',
 }
 
 function editablePreview(template: EmailTemplate | undefined, subjectField: string) {
@@ -35,7 +25,7 @@ function editablePreview(template: EmailTemplate | undefined, subjectField: stri
     const name = rawName.trim()
     if (name === subjectField) return ''
     const safeName = escapeHtml(name)
-    const example = escapeHtml(exampleFields[name] ?? name)
+    const example = escapeHtml(recurringEmails[0]?.fields[name] ?? name)
     return `<span class="template-editable" contenteditable="true" role="textbox" aria-label="${safeName}" data-template-field="${safeName}" data-template-placeholder="${example}">${example}</span>`
   })
 
@@ -78,8 +68,6 @@ function editablePreview(template: EmailTemplate | undefined, subjectField: stri
         var name = element.dataset.templateAttribute;
         var attribute = element.dataset.templateAttributeName;
         if (element.dataset.templateLinkExternal === 'true') {
-          var buttonTable = element.closest('table');
-          if (buttonTable) buttonTable.style.display = 'none';
           return;
         }
         var editor = document.createElement('label');
@@ -117,8 +105,15 @@ function editablePreview(template: EmailTemplate | undefined, subjectField: stri
         } catch (_) {}
         document.querySelectorAll('[data-template-link-external="true"]').forEach(function (element) {
           element.setAttribute('href', valid ? value : '#');
-          var buttonTable = element.closest('table');
-          if (buttonTable) buttonTable.style.display = valid ? '' : 'none';
+        });
+      });
+      window.addEventListener('message', function (event) {
+        if (!event.data || event.data.type !== 'fill-template-fields') return;
+        document.querySelectorAll('[data-template-field]').forEach(function (element) {
+          var value = event.data.fields[element.dataset.templateField];
+          if (typeof value !== 'string') return;
+          element.textContent = value;
+          element.dataset.placeholderActive = 'false';
         });
       });
       window.addEventListener('message', function (event) {
@@ -141,6 +136,8 @@ function editablePreview(template: EmailTemplate | undefined, subjectField: stri
 export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; store: 'local' | 'production' }) => {
   const [templates, setTemplates] = useState<EmailTemplate[]>([])
   const [templateId, setTemplateId] = useState('')
+  const [recurringEmailId, setRecurringEmailId] = useState('')
+  const [prefillFields, setPrefillFields] = useState<Record<string, string>>({})
   const [subject, setSubject] = useState('')
   const [rsvpLink, setRsvpLink] = useState('')
   const [selected, setSelected] = useState<string[]>([])
@@ -148,6 +145,7 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
   const [search, setSearch] = useState('')
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
+  const [pendingSend, setPendingSend] = useState<{ templateId: string; subject: string; fields: Record<string, string>; recipients: string[]; store: 'local' | 'production' } | null>(null)
   const [previewReady, setPreviewReady] = useState(false)
   const previewFrame = useRef<HTMLIFrameElement>(null)
 
@@ -172,14 +170,27 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
 
   useEffect(() => {
     if (!previewReady) return
-    previewFrame.current?.contentWindow?.postMessage({ type: 'set-rsvp-link', value: rsvpLink }, '*')
-  }, [rsvpLink, previewReady])
+    const frameWindow = previewFrame.current?.contentWindow
+    frameWindow?.postMessage({ type: 'set-rsvp-link', value: rsvpLink }, '*')
+    frameWindow?.postMessage({ type: 'fill-template-fields', fields: prefillFields }, '*')
+  }, [rsvpLink, previewReady, prefillFields])
 
   const selectTemplate = (id: string) => {
     setTemplateId(id)
+    setRecurringEmailId('')
+    setPrefillFields({})
     setSubject('')
     setRsvpLink('')
     setPreviewReady(false)
+  }
+
+  const selectRecurringEmail = (id: string) => {
+    setRecurringEmailId(id)
+    const recurringEmail = recurringEmails.find((item) => item.id === id)
+    if (!recurringEmail) return
+    setSubject(recurringEmail.subject)
+    setRsvpLink(recurringEmail.fields['RSVP link'] ?? '')
+    setPrefillFields({ ...recurringEmail.fields })
   }
 
   const toggleRecipient = (email: string) => {
@@ -204,7 +215,7 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
     }, 1500)
   })
 
-  const send = async () => {
+  const requestSend = async () => {
     if (!template || !selected.length || !subject.trim()) return
     const previewFields = await collectFields()
     if (rsvpLink.trim()) {
@@ -216,15 +227,26 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
         return
       }
     }
-    if (!window.confirm(`Send “${subject}” to ${selected.length} waitlist ${selected.length === 1 ? 'recipient' : 'recipients'}?`)) return
+    setPendingSend({
+      templateId,
+      subject,
+      fields: { ...previewFields, 'RSVP link': rsvpLink.trim(), [subjectField]: subject },
+      recipients: [...selected],
+      store,
+    })
+  }
 
+  const confirmSend = async () => {
+    if (!pendingSend) return
+    const outgoing = pendingSend
+    setPendingSend(null)
     setSending(true)
     setMessage('')
     try {
       const response = await fetch('/admin/api/email/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ templateId, fields: { ...previewFields, 'RSVP link': rsvpLink.trim(), [subjectField]: subject }, recipients: selected, store }),
+        body: JSON.stringify(outgoing),
       })
       const body = await response.json()
       if (!response.ok) throw new Error(body.error ?? 'Could not send email.')
@@ -245,6 +267,10 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
         </select></label>
         {subjectField && <label className="email-subject-field">Email subject<input value={subject} placeholder="Coffee & Community — You’re invited" onChange={(event) => setSubject(event.target.value)} required /></label>}
         {fields.includes('RSVP link') && <label>RSVP link (optional)<input type="url" value={rsvpLink} placeholder="https://pasture.place/rsvp" onChange={(event) => setRsvpLink(event.target.value)} /></label>}
+        <label className="email-preset-picker">Prefill from<select value={recurringEmailId} onChange={(event) => selectRecurringEmail(event.target.value)}>
+          <option value="">Choose a saved email…</option>
+          {recurringEmails.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select></label>
       </div>
 
       <div className="email-live-preview">
@@ -257,8 +283,22 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
         {!selected.length ? <p className="recipient-empty">No recipients selected.</p> : <div className="recipient-badges">{selected.map((email) => <span className="recipient-badge" key={email}>{email}<button type="button" aria-label={`Remove ${email}`} onClick={() => toggleRecipient(email)}>×</button></span>)}</div>}
       </div>
 
-      <div className="email-actions"><button className="refresh-button" type="button" onClick={() => void send()} disabled={sending || !selected.length || !subject.trim() || !template || !previewReady}>{sending ? 'Sending…' : `Send to ${selected.length}`}</button></div>
+      <div className="email-actions"><button className="refresh-button" type="button" onClick={() => void requestSend()} disabled={sending || !selected.length || !subject.trim() || !template || !previewReady}>{sending ? 'Sending…' : `Send to ${selected.length}`}</button></div>
       {message && <p className="form-feedback" role="status">{message}</p>}
+
+      {pendingSend && <div className="modal-backdrop recipient-backdrop" onClick={(event) => { if (event.target === event.currentTarget) setPendingSend(null) }}>
+        <section className="recipient-modal send-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="send-email-modal-title" onKeyDown={(event) => { if (event.key === 'Escape') setPendingSend(null) }}>
+          <header className="modal-header"><div><p className="eyebrow">Confirm send</p><h2 id="send-email-modal-title">Send this email?</h2></div><button className="modal-close" type="button" aria-label="Close dialog" onClick={() => setPendingSend(null)}>×</button></header>
+          <div className="recipient-modal-content send-confirm-content">
+            <p><strong>{pendingSend.subject}</strong></p>
+            <p>This will send to {pendingSend.recipients.length} waitlist {pendingSend.recipients.length === 1 ? 'recipient' : 'recipients'} in {pendingSend.store === 'local' ? 'Local' : 'Production'}.</p>
+          </div>
+          <footer className="modal-actions send-confirm-actions">
+            <button className="secondary-button" type="button" onClick={() => setPendingSend(null)}>Cancel</button>
+            <button className="refresh-button" type="button" onClick={() => void confirmSend()} disabled={sending}>{sending ? 'Sending…' : 'Send email'}</button>
+          </footer>
+        </section>
+      </div>}
 
       {recipientModal && <div className="modal-backdrop recipient-backdrop" onClick={(event) => { if (event.target === event.currentTarget) setRecipientModal(false) }}>
         <section className="recipient-modal" role="dialog" aria-modal="true" aria-labelledby="recipient-modal-title" onKeyDown={(event) => { if (event.key === 'Escape') setRecipientModal(false) }}>

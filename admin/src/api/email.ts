@@ -1,6 +1,8 @@
 import eventEmailTemplate from '../../templates/event-invitation.html'
 import { jsonHeaders, listValues, selectStore, type Env } from './shared'
 
+const fromEmail = 'notifications@pasture.place'
+
 const emailTemplates = {
   'event-invitation': { id: 'event-invitation', name: 'Pasture event invitation', html: eventEmailTemplate },
 } as const
@@ -21,11 +23,11 @@ function escapeHtml(value: string) {
 }
 
 function renderTemplate(template: string, fields: Record<string, unknown>) {
-  const rendered = template.replace(/\{\{?\s*([^{}]+?)\s*\}\}?/g, (_, rawName: string) => escapeHtml(stringValue(fields[rawName.trim()])))
-  const rsvpLink = stringValue(fields['RSVP link']).trim()
-  return rendered
-    .replace(/<!-- RSVP_BUTTON_START -->([\s\S]*?)<!-- RSVP_BUTTON_END -->/, rsvpLink ? '$1' : '')
-    .replace(/<!-- RSVP_BUTTON_(?:START|END) -->/g, '')
+  return template.replace(/\{\{?\s*([^{}]+?)\s*\}\}?/g, (_, rawName: string) => {
+    const name = rawName.trim()
+    const value = stringValue(fields[name]).trim()
+    return escapeHtml(name === 'RSVP link' && !value ? '#' : value)
+  })
 }
 
 function getTemplate(templateId: unknown) {
@@ -52,8 +54,8 @@ export async function handleEmailApi(request: Request, env: Env, url: URL): Prom
 
   if (url.pathname !== '/api/email/send') return null
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 })
-  if (!env.SENDGRID_API_KEY || !env.SENDGRID_FROM_EMAIL) {
-    return Response.json({ error: 'SendGrid is not configured. Add SENDGRID_API_KEY and SENDGRID_FROM_EMAIL to the admin Worker environment.' }, { status: 503, headers: jsonHeaders })
+  if (!env.BREVO_API_KEY) {
+    return Response.json({ error: 'Email delivery is not configured. Provide BREVO_API_KEY to the admin Worker at runtime.' }, { status: 503, headers: jsonHeaders })
   }
 
   const body = await request.json().catch(() => null) as EmailRequest | null
@@ -84,22 +86,23 @@ export async function handleEmailApi(request: Request, env: Env, url: URL): Prom
     }
   }
   if (recipients.length > 1000) {
-    return Response.json({ error: 'SendGrid allows up to 1,000 recipients per email. Select a smaller group.' }, { status: 400, headers: jsonHeaders })
+    return Response.json({ error: 'You can send to up to 1,000 waitlist recipients at a time.' }, { status: 400, headers: jsonHeaders })
   }
 
-  const response = await fetch('https://api.sendgrid.com/v3/mail/send', {
+  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${env.SENDGRID_API_KEY}`, 'Content-Type': 'application/json' },
+    headers: { 'api-key': env.BREVO_API_KEY, Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      personalizations: recipients.map((email) => ({ to: [{ email }], subject })),
-      from: { email: env.SENDGRID_FROM_EMAIL, name: 'Pasture' },
-      content: [{ type: 'text/html', value: renderTemplate(template.html, fields) }],
+      sender: { email: fromEmail, name: 'Christianah @ Pasture' },
+      subject,
+      htmlContent: renderTemplate(template.html, fields),
+      messageVersions: recipients.map((email) => ({ to: [{ email }] })),
     }),
   })
   if (!response.ok) {
     const details = await response.text().catch(() => '')
-    console.error(`SendGrid send failed (${response.status}): ${details}`)
-    return Response.json({ error: `SendGrid rejected the email (${response.status}). Check the sender address and API key.` }, { status: 502, headers: jsonHeaders })
+    console.error(`Email provider rejected the send (${response.status}): ${details}`)
+    return Response.json({ error: `Email provider rejected the send (${response.status}). Check the sender address and API key.` }, { status: 502, headers: jsonHeaders })
   }
   return Response.json({ ok: true, sent: recipients.length }, { headers: jsonHeaders })
 }

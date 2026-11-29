@@ -14,4 +14,10 @@ Production mode reads and writes the production challenge namespace, and reads t
 
 The admin Worker is only started with `wrangler dev`; there is no deploy script or public admin route. The React app reaches it through Vite's localhost proxy. Events can use the Challenge, Question, or Poll format. Creating an event writes to the selected namespace, and existing IDs are not overwritten.
 
-The **Send emails** tab lets you select an HTML template, edit its placeholders directly in the live preview, and send to selected waitlist signups. Templates are registered in `src/api/email.ts` and stored in `templates/`. Sending uses the same SendGrid v3 Mail Send API as Notesworthy. Before sending, configure `SENDGRID_API_KEY` and a verified `SENDGRID_FROM_EMAIL` in the admin Worker's local environment (for example, in `admin/.dev.vars` from the repository root). Never commit the API key.
+The **Send emails** tab lets you select an HTML template, edit its placeholders directly in the live preview, and send to selected waitlist signups. Choose an entry from the **Prefill from** dropdown to fill the subject, RSVP link, and template fields; add or edit presets in `src/components/recurringEmails.ts`. Templates are registered in `src/api/email.ts` and stored in `templates/`. Sending uses the Brevo transactional email API with inline HTML. The sender is `Christianah @ Pasture <notifications@pasture.place>`; verify that sender or authenticate the domain in Brevo. For local sends, add the API key to `admin/.dev.vars` beside `wrangler.jsonc`:
+
+```dotenv
+BREVO_API_KEY="your-brevo-api-key"
+```
+
+This local-only file is gitignored. Wrangler loads the key into the local Worker runtime; no KV namespace is needed.

@@ -135,6 +135,7 @@ summary span { margin-left: 4px; color: var(--muted); font: 10px 'DM Mono', mono
 
 .email-composer { display: grid; gap: 20px; }
 .email-template-toolbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 14px; }
+.email-preset-picker { grid-column: 1 / -1; max-width: 360px; }
 .email-template-toolbar label { display: grid; gap: 7px; color: #444; font-size: 11px; font-weight: 600; }
 .email-template-toolbar input, .email-template-toolbar select { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #dedede; border-radius: 5px; outline: 0; color: var(--ink); background: #fff; font-size: 12px; font-weight: 400; }
 .email-template-toolbar input:focus, .email-template-toolbar select:focus { border-color: #777; box-shadow: 0 0 0 3px #0000000a; }
@@ -160,6 +161,11 @@ summary span { margin-left: 4px; color: var(--muted); font: 10px 'DM Mono', mono
 .recipient-modal-list label:last-child { border-bottom: 0; }
 .recipient-modal-list input { accent-color: #111; }
 .recipient-modal > .modal-actions { padding: 12px 22px; border-top: 1px solid var(--line); }
+.send-confirm-modal { width: min(440px, 100%); max-height: none; }
+.send-confirm-content { gap: 8px; }
+.send-confirm-content p { margin: 0; color: #555; font-size: 12px; line-height: 1.5; }
+.send-confirm-content p strong { color: var(--ink); font-weight: 600; }
+.send-confirm-actions { align-items: center; }
 
 footer { margin-top: 26px; padding: 22px 0; border-top: 1px solid var(--line); }
 

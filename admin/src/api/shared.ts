@@ -3,8 +3,7 @@ export interface Env {
   CHALLENGES_PRODUCTION: KVNamespace
   WAITLIST_LOCAL: KVNamespace
   WAITLIST_PRODUCTION: KVNamespace
-  SENDGRID_API_KEY?: string
-  SENDGRID_FROM_EMAIL?: string
+  BREVO_API_KEY?: string
 }
 
 export type EventConfig = {

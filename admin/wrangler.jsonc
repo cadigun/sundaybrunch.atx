@@ -4,6 +4,9 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-11-06",
   "workers_dev": false,
+  "secrets": {
+    "required": ["BREVO_API_KEY"]
+  },
   "kv_namespaces": [
     {
       "binding": "CHALLENGES_LOCAL",
