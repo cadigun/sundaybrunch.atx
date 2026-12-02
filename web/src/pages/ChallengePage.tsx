@@ -76,8 +76,8 @@ export const ChallengePage = () => {
     setForm((current) => ({ ...current, [field]: value }))
   }
 
-  const handleClaim = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const handleClaim = async (formEvent: FormEvent<HTMLFormElement>) => {
+    formEvent.preventDefault()
     setError('')
     setIsSubmitting(true)
 
