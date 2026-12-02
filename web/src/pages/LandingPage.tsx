@@ -37,7 +37,7 @@ export const LandingPage = () => {
       <section className="hero page-width">
         <div className="hero-copy">
           <h1>come solo.<br /><em>leave with new friends.</em></h1>
-          <p className="hero-deck">pasture is a social platform for Christians to make friends over coffee, dinner and whatever makes a good plan.</p>
+          <p className="hero-deck">Pasture is a social platform for Christians to make friends over coffee, dinner and whatever makes a good plan.</p>
           <a className="primary-button" href="#signup">I'm interested <ArrowUpRight /></a>
           <p className="hero-note"><span className="live-dot" /> first stop: Austin, TX</p>
         </div>

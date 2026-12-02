@@ -11,7 +11,7 @@ export type MeetupEventDetails = {
 export const coffeeMeetupDetails: MeetupEventDetails | null = {
   name: 'coffee & community',
   startsAt: '2027-01-09T10:00:00',
-  location: 'Medici Roasting - Springdale · 1023 Springdale Rd',
+  location: 'Medici Roasting - Springdale · 1023 Springdale Rd, Austin TX',
   rsvpUrl: 'https://partiful.com/e/03a1UfcYop7lCFiY7jO4',
   rsvpTitle: 'RSVP on Partiful',
 }
@@ -37,14 +37,28 @@ const getCountdownParts = (startsAt: string): CountdownParts | null => {
   }
 }
 
-const formatEventDate = (startsAt: string) => new Intl.DateTimeFormat('en-US', {
-  weekday: 'long',
-  month: 'long',
-  day: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-  timeZone: 'America/Chicago',
-}).format(new Date(startsAt))
+const formatEventDate = (startsAt: string) => {
+  const match = startsAt.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/)
+  if (!match) return ''
+
+  const [, year, month, day, hour, minute] = match
+  const eventDate = new Date(Date.UTC(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+    Number(hour),
+    Number(minute),
+  ))
+
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  }).format(eventDate)
+}
 
 const CountdownUnit = ({ value, label }: { value: number; label: string }) => (
   <div className="meetup-countdown-unit">
