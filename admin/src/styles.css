@@ -83,6 +83,13 @@ h2 { margin: 0; color: var(--ink); font-size: 22px; font-weight: 600; letter-spa
 .email-controls input:focus, .email-controls select:focus, .email-controls textarea:focus { border-color: #777; box-shadow: 0 0 0 3px #0000000a; }
 .event-form textarea, .email-controls textarea { min-height: 76px; resize: vertical; }
 .event-form label small, .email-controls label small { color: var(--muted); font: 9px 'DM Mono', monospace; }
+.participant-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0; padding: 12px 14px; border: 1px solid var(--line); }
+.participant-fields legend { padding: 0 5px; color: var(--ink); font-size: 11px; font-weight: 600; }
+.participant-fields > small { flex-basis: 100%; margin-top: -5px; color: var(--muted); font: 9px 'DM Mono', monospace; }
+.event-form .participant-fields label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.event-form .participant-fields input[type="checkbox"] { appearance: none; width: 15px; height: 15px; min-height: 15px; flex: 0 0 15px; margin: 0; padding: 0; border: 1px solid #aaa; border-radius: 3px; background: #fff; cursor: pointer; }
+.event-form .participant-fields input[type="checkbox"]:checked { border-color: #777; background: #777; box-shadow: none; }
+.event-form .participant-fields input[type="checkbox"]:checked::after { display: block; width: 7px; height: 4px; margin: 3px 0 0 3px; border-bottom: 1.5px solid white; border-left: 1.5px solid white; content: ''; transform: rotate(-45deg); }
 .event-id-field { display: flex; align-items: center; gap: 8px; }
 .event-id-field input { min-width: 0; }
 .prompt-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -105,6 +112,14 @@ th { padding: 7px 9px; border-bottom: 1px solid #c9c9c9; color: var(--muted); ba
 td { padding: 8px 9px; border-top: 1px solid #dedede; color: #555; vertical-align: middle; }
 td strong { color: var(--ink); font-weight: 600; }
 td small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+.poll-winner-row td { background: #f5f0df; color: #333; }
+.winner-star { color: #a47a24; font-size: 14px; }
+.event-detail-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-left: auto; }
+.end-event-button { padding: 6px 9px; border: 1px solid #d5d5d5; border-radius: 4px; color: #555; background: transparent; font: 9px 'DM Mono', monospace; cursor: pointer; }
+.end-event-button:hover:not(:disabled) { border-color: #888; color: #111; background: #f7f7f7; }
+.end-event-button:disabled { cursor: wait; opacity: .5; }
+.poll-correct-answer { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 0; padding: 9px 11px; border-left: 2px solid #a47a24; background: #f5f0df; font-size: 11px; }
+.poll-correct-answer span { color: #57451e; }
 .event-table { min-width: 700px; }
 .event-table tbody tr { transition: background .12s; }
 .event-table tbody tr:hover, .event-table tbody tr.selected { background: #f7f7f7; }
@@ -114,6 +129,8 @@ td small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px
 .event-select:focus-visible, button:focus-visible { outline: 2px solid #777; outline-offset: 3px; }
 .event-state, .status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid #dedede; border-radius: 4px; color: #444; background: transparent; font: 9px 'DM Mono', monospace; text-transform: uppercase; }
 .event-state::before { width: 5px; height: 5px; border-radius: 50%; background: #888; content: ''; }
+.event-state-closed { border-color: #e5b4ad; color: #8d3026; background: #fff0ed; font-weight: 500; }
+.event-state-closed::before { background: #bd493b; }
 .event-copy-actions { display: flex; align-items: center; gap: 6px; }
 .event-copy-button, .event-delete-button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid #e2e2e2; border-radius: 4px; color: #555; background: transparent; font: 9px 'DM Mono', monospace; cursor: pointer; }
 .event-copy-button:hover, .event-delete-button:hover:not(:disabled) { border-color: #999; color: #111; background: #f7f7f7; }

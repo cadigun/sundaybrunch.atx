@@ -1,8 +1,11 @@
 import { formatDate } from '../lib/format'
 import type { Submission } from '../types'
 
-export const SubmissionTable = ({ submissions, format, question }: { submissions: Submission[]; format: 'challenge' | 'question' | 'poll'; question?: string }) => {
+export const SubmissionTable = ({ submissions, format, question, correctOption }: { submissions: Submission[]; format: 'challenge' | 'question' | 'poll'; question?: string; correctOption?: string }) => {
   if (!submissions.length) return <p className="empty">No submissions yet.</p>
+  const winner = format === 'poll' && correctOption
+    ? [...submissions].filter((submission) => submission.selected_option === correctOption).sort((a, b) => (a.correct_at ?? a.claimed_at).localeCompare(b.correct_at ?? b.claimed_at))[0]
+    : undefined
 
   return (
     <div className="table-wrap">
@@ -16,8 +19,12 @@ export const SubmissionTable = ({ submissions, format, question }: { submissions
         </tr></thead>
         <tbody>
           {submissions.map((submission) => (
-            <tr key={submission.claim_id}>
-              <td>{submission.instagram ? <strong>@{submission.instagram}</strong> : <strong>{submission.email}</strong>}{submission.instagram && submission.email && <small>{submission.email}</small>}</td>
+            <tr key={submission.claim_id} className={winner?.claim_id === submission.claim_id ? 'poll-winner-row' : undefined}>
+              <td>
+                {winner?.claim_id === submission.claim_id && <span className="winner-star" title="First correct answer">★ </span>}
+                <strong>{submission.first_name?.trim() || (submission.instagram ? `@${submission.instagram}` : submission.email)}</strong>
+                {(submission.first_name || submission.instagram) && submission.email && <small>{submission.email}</small>}
+              </td>
               {format === 'challenge'
                 ? <><td>{submission.prompt}</td><td>{submission.fun_fact || '—'}</td><td><span className={`status status-${submission.status}`}>{submission.status}</span></td></>
                 : <><td>{question}</td><td>{format === 'poll' ? submission.selected_option : submission.answer}</td></>}

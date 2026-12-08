@@ -26,9 +26,12 @@ export const Dashboard = () => {
   const [loading, setLoading] = useState(true)
   const [reload, setReload] = useState(0)
   const [deletingEventId, setDeletingEventId] = useState<string | null>(null)
+  const [endingEventId, setEndingEventId] = useState<string | null>(null)
+  const [cloningEventId, setCloningEventId] = useState<string | null>(null)
 
   const setStore = (value: Store) => {
     window.localStorage.setItem('pasture-admin-store', value)
+    setSelectedEventId(null)
     setStoreValue(value)
   }
 
@@ -55,8 +58,38 @@ export const Dashboard = () => {
     }
   }
 
+  const endEvent = async (eventId: string) => {
+    setEndingEventId(eventId)
+    try {
+      const response = await fetch(`/admin/api/events/${encodeURIComponent(eventId)}?store=${store}`, { method: 'PATCH' })
+      const body = await response.json()
+      if (!response.ok) throw new Error(body.error ?? 'Could not end event.')
+      setEvents((current) => current.map((event) => event.id === eventId ? { ...event, config: body.config } : event))
+      setError('')
+    } catch (endError) {
+      setError(endError instanceof Error ? endError.message : 'Could not end event.')
+    } finally {
+      setEndingEventId(null)
+    }
+  }
+
+  const cloneEvent = async (eventId: string) => {
+    setCloningEventId(eventId)
+    try {
+      const response = await fetch(`/admin/api/events/${encodeURIComponent(eventId)}?store=${store}`, { method: 'POST' })
+      const body = await response.json()
+      if (!response.ok) throw new Error(body.error ?? 'Could not clone event.')
+      setSelectedEventId(body.id)
+      setReload((value) => value + 1)
+      setError('')
+    } catch (cloneError) {
+      setError(cloneError instanceof Error ? cloneError.message : 'Could not clone event.')
+    } finally {
+      setCloningEventId(null)
+    }
+  }
+
   useEffect(() => {
-    setSelectedEventId(null)
     setLoading(true)
     const request = tab === 'events'
       ? fetch(`/admin/api/events?store=${store}`).then(async (response) => {
@@ -121,7 +154,7 @@ export const Dashboard = () => {
               {loading ? <p className="empty">Loading events…</p> : events.length === 0 ? <p className="empty">No events yet.</p> : (
                 <>
                   <EventTable events={events} selectedId={selectedEventId} store={store} deletingId={deletingEventId} onSelect={setSelectedEventId} onDelete={deleteEvent} />
-                  {selectedEvent ? <EventCard event={selectedEvent} /> : <p className="empty event-selection-hint">Select an event to see its details.</p>}
+                  {selectedEvent ? <EventCard event={selectedEvent} onEnd={endEvent} onClone={cloneEvent} ending={endingEventId === selectedEvent.id} cloning={cloningEventId === selectedEvent.id} /> : <p className="empty event-selection-hint">Select an event to see its details.</p>}
                 </>
               )}
             </section>

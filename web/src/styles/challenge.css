@@ -109,3 +109,8 @@
 .poll-options legend { margin-bottom: 5px; color: rgba(40, 27, 55, .7); font-size: 11px; font-weight: 600; }
 .poll-options label { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid rgba(40, 27, 55, .25); cursor: pointer; }
 .poll-options input { accent-color: var(--deep-ink); }
+.poll-vote-status { display: grid; gap: 7px; margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(40, 27, 55, .2); color: rgba(40, 27, 55, .72); font-size: 11px; }
+.poll-vote-status p { margin: 0; }
+.poll-vote-status strong { color: var(--deep-ink); }
+.poll-change-button { justify-self: start; padding: 0; border: 0; color: var(--deep-ink); background: transparent; font: 10px 'DM Mono', monospace; text-decoration: underline; cursor: pointer; }
+.poll-locked-note { color: var(--deep-ink); font-weight: 700; }

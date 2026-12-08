@@ -25,11 +25,14 @@ export const EventForm = ({ store, onSaved }: { store: 'local' | 'production'; o
   const [id, setId] = useState('')
   const [name, setName] = useState('')
   const [format, setFormat] = useState<'challenge' | 'question' | 'poll'>('challenge')
+  const [participantFields, setParticipantFields] = useState<Array<'email' | 'instagram' | 'first_name'>>(['email', 'instagram'])
   const [startTime, setStartTime] = useState('')
   const [endTime, setEndTime] = useState('')
   const [prompts, setPrompts] = useState<PromptDraft[]>([])
   const [question, setQuestion] = useState('')
   const [pollOptionsText, setPollOptionsText] = useState('')
+  const [correctOption, setCorrectOption] = useState('')
+  const [maxGuesses, setMaxGuesses] = useState('1')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [open, setOpen] = useState(false)
@@ -45,11 +48,13 @@ export const EventForm = ({ store, onSaved }: { store: 'local' | 'production'; o
 
     try {
       if (format === 'challenge' && prompts.length === 0) throw new Error('Add at least one challenge prompt.')
+      if (participantFields.length === 0) throw new Error('Choose at least one participant detail.')
       const options = pollOptionsText.split('\n').map((option) => option.trim()).filter(Boolean)
       if (format === 'poll' && new Set(options).size < 2) throw new Error('Add at least two different poll options.')
       const config: EventConfig = {
         name: name.trim(),
         format,
+        participantFields,
         active: null,
         startTime: startTime ? new Date(startTime).toISOString() : null,
         endTime: endTime ? new Date(endTime).toISOString() : null,
@@ -58,7 +63,7 @@ export const EventForm = ({ store, onSaved }: { store: 'local' | 'production'; o
           return Object.keys(options).length ? { template: template.trim(), options } : template.trim()
         }) : [],
         ...(format === 'question' || format === 'poll' ? { question: question.trim() } : {}),
-        ...(format === 'poll' ? { options: [...new Set(options)] } : {}),
+        ...(format === 'poll' ? { options: [...new Set(options)], ...(correctOption ? { correctOption } : {}), maxGuesses: Number(maxGuesses) || 1 } : {}),
       }
       const response = await fetch('/admin/api/events', {
         method: 'POST',
@@ -71,11 +76,14 @@ export const EventForm = ({ store, onSaved }: { store: 'local' | 'production'; o
       setId('')
       setName('')
       setFormat('challenge')
+      setParticipantFields(['email', 'instagram'])
       setStartTime('')
       setEndTime('')
       setPrompts([])
       setQuestion('')
       setPollOptionsText('')
+      setCorrectOption('')
+      setMaxGuesses('1')
       setOpen(false)
       onSaved()
     } catch (saveError) {
@@ -115,7 +123,12 @@ export const EventForm = ({ store, onSaved }: { store: 'local' | 'production'; o
           </div>
         </>}
         {(format === 'question' || format === 'poll') && <label>{format === 'poll' ? 'Poll question' : 'Question'}<textarea value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={format === 'poll' ? 'What should we do next?' : 'What would you like to ask attendees?'} required /></label>}
-        {format === 'poll' && <label>Answer options, one per line<textarea value={pollOptionsText} onChange={(event) => setPollOptionsText(event.target.value)} placeholder={'Coffee meetup\nPark picnic\nDinner'} required /><small>Add at least two different options.</small></label>}
+        <fieldset className="participant-fields"><legend>Participant details</legend><small>Choose what participants should provide.</small>{([['email', 'Email'], ['instagram', 'Instagram'], ['first_name', 'First name']] as const).map(([field, label]) => <label key={field}><input type="checkbox" checked={participantFields.includes(field)} onChange={() => setParticipantFields((current) => current.includes(field) ? current.filter((value) => value !== field) : [...current, field])} />{label}</label>)}</fieldset>
+        {format === 'poll' && <>
+          <label>Answer options, one per line<textarea value={pollOptionsText} onChange={(event) => { setPollOptionsText(event.target.value); setCorrectOption('') }} placeholder={'Coffee meetup\nPark picnic\nDinner'} required /><small>Add at least two different options.</small></label>
+          <label>Correct answer <small>Optional. Choose this to identify a poll winner.</small><select value={correctOption} onChange={(event) => setCorrectOption(event.target.value)}><option value="">No correct answer</option>{[...new Set(pollOptionsText.split('\n').map((option) => option.trim()).filter(Boolean))].map((option) => <option key={option} value={option}>{option}</option>)}</select></label>
+          <label>Maximum guesses<input type="number" min="1" step="1" value={maxGuesses} onChange={(event) => setMaxGuesses(event.target.value)} required /><small>Participants can submit up to this many votes. Default: 1.</small></label>
+        </>}
         {error && <p className="form-feedback error" role="alert">{error}</p>}
             <div className="modal-actions"><button className="secondary-button" type="button" onClick={() => setOpen(false)}>Cancel</button><button className="refresh-button save-button" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save event'}</button></div>
           </form>

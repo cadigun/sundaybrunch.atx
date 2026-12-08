@@ -6,12 +6,15 @@ import type { AppEnv } from '../types'
 type ChallengeEvent = {
   name?: string
   format?: 'challenge' | 'question' | 'poll'
+  participantFields?: ('email' | 'instagram' | 'first_name')[]
   active?: boolean | null
   startTime?: string | null
   endTime?: string | null
   prompts?: ChallengePrompt[]
   question?: string
   options?: string[]
+  correctOption?: string
+  maxGuesses?: number
 }
 
 type ChallengePrompt = string | {
@@ -24,11 +27,14 @@ type ChallengeClaim = {
   event_id: string
   instagram: string
   email: string
+  first_name?: string
   interest_opt_in: boolean
   prompt_id?: string
   prompt: string
   answer?: string
   selected_option?: string
+  guess_count?: number
+  correct_at?: string | null
   status: 'claimed' | 'completed'
   claimed_at: string
   completed_at: string | null
@@ -38,6 +44,7 @@ type ChallengeClaim = {
 type ClaimRequest = {
   instagram?: string
   email?: string
+  first_name?: string
   interest_opt_in?: boolean
 }
 
@@ -171,8 +178,11 @@ export async function GetChallenge(c: Context<AppEnv>) {
       id: eventId,
       name: event.name ?? 'Pasture challenge',
       format: event.format ?? 'challenge',
+      participant_fields: event.participantFields ?? ['email', 'instagram'],
       question: event.question ?? null,
       options: event.format === 'poll' ? event.options ?? [] : [],
+      correct_answer: event.format === 'poll' ? event.correctOption ?? null : null,
+      max_guesses: event.format === 'poll' ? Math.max(1, Math.floor(event.maxGuesses ?? 1)) : 1,
       open: isOpen(event),
       status: eventStatus(event),
       start_time: event.startTime ?? null,
@@ -194,8 +204,12 @@ export async function ClaimChallenge(c: Context<AppEnv>) {
 
   const instagram = normalizeInstagram(body.instagram ?? '')
   const email = body.email?.trim().toLowerCase() ?? ''
+  const firstName = body.first_name?.trim() ?? ''
+  const fields = event.participantFields ?? ['email', 'instagram']
 
-  if (!email) return c.json({ ok: false, error: 'email is required' }, 400)
+  if (fields.includes('email') && !email) return c.json({ ok: false, error: 'email is required' }, 400)
+  if (fields.includes('instagram') && !instagram) return c.json({ ok: false, error: 'instagram is required' }, 400)
+  if (fields.includes('first_name') && !firstName) return c.json({ ok: false, error: 'first_name is required' }, 400)
   if (instagram && !instagramPattern.test(instagram)) return c.json({ ok: false, error: 'instagram is invalid' }, 400)
   if (email && !emailPattern.test(email)) return c.json({ ok: false, error: 'email is invalid' }, 400)
 
@@ -203,7 +217,7 @@ export async function ClaimChallenge(c: Context<AppEnv>) {
   if (!prompts.length) return c.json({ ok: false, error: 'This challenge has no prompts configured' }, 500)
 
   const kv = getChallenges(c)
-  const identity = await identityHash(instagram || `email:${email}`)
+  const identity = await identityHash(instagram || `email:${email || firstName}`)
   const existingClaimId = await kv.get(participantKey(eventId, identity))
 
   if (existingClaimId) {
@@ -222,6 +236,7 @@ export async function ClaimChallenge(c: Context<AppEnv>) {
     event_id: eventId,
     instagram,
     email,
+    first_name: firstName,
     interest_opt_in: body.interest_opt_in !== false && Boolean(email),
     prompt_id: promptId,
     prompt: resolvePrompt(prompts[Number(promptId) - 1]),
@@ -284,7 +299,11 @@ export async function SubmitEvent(c: Context<AppEnv>) {
 
   const instagram = normalizeInstagram(body.instagram ?? '')
   const email = body.email?.trim().toLowerCase() ?? ''
-  if (!email || !emailPattern.test(email)) return c.json({ ok: false, error: 'A valid email is required' }, 400)
+  const firstName = body.first_name?.trim() ?? ''
+  const fields = event.participantFields ?? ['email', 'instagram']
+  if (fields.includes('email') && (!email || !emailPattern.test(email))) return c.json({ ok: false, error: 'A valid email is required' }, 400)
+  if (fields.includes('instagram') && !instagram) return c.json({ ok: false, error: 'instagram is required' }, 400)
+  if (fields.includes('first_name') && !firstName) return c.json({ ok: false, error: 'first_name is required' }, 400)
   if (instagram && !instagramPattern.test(instagram)) return c.json({ ok: false, error: 'instagram is invalid' }, 400)
 
   let answer: string | undefined
@@ -301,11 +320,25 @@ export async function SubmitEvent(c: Context<AppEnv>) {
   }
 
   const kv = getChallenges(c)
-  const identity = await identityHash(instagram || `email:${email}`)
+  const identity = await identityHash(instagram || `email:${email || firstName}`)
   const existingEntryId = await kv.get(participantKey(eventId, identity))
   if (existingEntryId) {
     const existingEntry = await kv.get<ChallengeClaim>(claimKey(eventId, existingEntryId), 'json')
-    if (existingEntry) return c.json({ ok: true, existing: true, entry: { claim_id: existingEntry.claim_id } })
+    if (existingEntry) {
+      if (format !== 'poll') return c.json({ ok: true, existing: true, entry: { claim_id: existingEntry.claim_id } })
+      const maxGuesses = Math.max(1, Math.floor(event.maxGuesses ?? 1))
+      const guessCount = existingEntry.guess_count ?? 1
+      if (guessCount >= maxGuesses) return c.json({ ok: false, error: 'You’ve used all your guesses. Your vote can’t be changed anymore.' }, 409)
+      const updatedAt = new Date().toISOString()
+      const updatedEntry: ChallengeClaim = {
+        ...existingEntry,
+        selected_option: selectedOption,
+        guess_count: guessCount + 1,
+        correct_at: selectedOption === event.correctOption ? updatedAt : null,
+      }
+      await kv.put(claimKey(eventId, existingEntry.claim_id), JSON.stringify(updatedEntry))
+      return c.json({ ok: true, existing: true, entry: { claim_id: existingEntry.claim_id, selected_option: selectedOption, guess_count: updatedEntry.guess_count, max_guesses: maxGuesses } })
+    }
   }
 
   const now = new Date().toISOString()
@@ -314,16 +347,18 @@ export async function SubmitEvent(c: Context<AppEnv>) {
     event_id: eventId,
     instagram,
     email,
-    interest_opt_in: body.interest_opt_in !== false,
+    first_name: firstName,
+    interest_opt_in: body.interest_opt_in !== false && Boolean(email),
     prompt: event.question ?? '',
     answer,
     selected_option: selectedOption,
+    ...(format === 'poll' ? { guess_count: 1, correct_at: selectedOption === event.correctOption ? now : null } : {}),
     status: 'completed',
     claimed_at: now,
     completed_at: now,
   }
   await kv.put(claimKey(eventId, entry.claim_id), JSON.stringify(entry))
   await kv.put(participantKey(eventId, identity), entry.claim_id)
-  if (entry.interest_opt_in) await addToWaitlist(c, email, instagram, now, 'event')
-  return c.json({ ok: true, existing: false, entry: { claim_id: entry.claim_id } }, 201)
+  if (entry.interest_opt_in && email) await addToWaitlist(c, email, instagram, now, 'event')
+  return c.json({ ok: true, existing: false, entry: { claim_id: entry.claim_id, selected_option: selectedOption, guess_count: format === 'poll' ? 1 : undefined, max_guesses: format === 'poll' ? Math.max(1, Math.floor(event.maxGuesses ?? 1)) : undefined } }, 201)
 }

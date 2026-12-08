@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatDate } from '../lib/format'
+import { formatDate, getEventStatus } from '../lib/format'
 import type { EventData } from '../types'
 
 type Props = {
@@ -37,9 +37,7 @@ export const EventTable = ({ events, selectedId, store, deletingId, onSelect, on
         <thead><tr><th>Event</th><th>Status</th><th>Starts</th><th>Ends</th><th>Submissions</th><th>Actions</th></tr></thead>
         <tbody>
           {events.map((event) => {
-            const status = event.config.active === null || event.config.active === undefined
-              ? 'Scheduled'
-              : event.config.active ? 'Open' : 'Paused'
+            const status = getEventStatus(event.config.startTime, event.config.endTime)
             return (
               <tr key={event.id} className={selectedId === event.id ? 'selected' : ''}>
                 <td>
@@ -47,7 +45,7 @@ export const EventTable = ({ events, selectedId, store, deletingId, onSelect, on
                     <strong>{event.config.name ?? event.id}</strong><small>{formatLabel(event.config.format)} · {event.id}</small>
                   </button>
                 </td>
-                <td><span className="event-state">{status}</span></td>
+                <td><span className={`event-state${status === 'Closed' ? ' event-state-closed' : ''}`}>{status}</span></td>
                 <td>{formatDate(event.config.startTime)}</td>
                 <td>{formatDate(event.config.endTime)}</td>
                 <td>{event.claims.length}</td>

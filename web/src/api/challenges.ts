@@ -8,8 +8,11 @@ export type ChallengeEvent = {
   id: string
   name: string
   format: 'challenge' | 'question' | 'poll'
+  participant_fields?: ('email' | 'instagram' | 'first_name')[]
   question: string | null
   options: string[]
+  correct_answer?: string | null
+  max_guesses: number
   open: boolean
   status: 'upcoming' | 'open' | 'ended' | 'closed'
   start_time: string | null
@@ -36,7 +39,7 @@ async function request<T>(path: string, init?: RequestInit) {
 export const getChallenge = (eventId: string) =>
   request<{ ok: true; event: ChallengeEvent }>(`/challenges/${encodeURIComponent(eventId)}`)
 
-export const claimChallenge = (eventId: string, input: { instagram: string; email: string; interest_opt_in: boolean }) =>
+export const claimChallenge = (eventId: string, input: { instagram: string; email: string; first_name: string; interest_opt_in: boolean }) =>
   request<{ ok: true; claim: ChallengeClaim }>(`/challenges/${encodeURIComponent(eventId)}/claim`, {
     method: 'POST',
     body: JSON.stringify(input),
@@ -49,8 +52,8 @@ export const completeChallenge = (eventId: string, claimId: string, funFact: str
   })
 
 
-export const submitEvent = (eventId: string, input: { instagram: string; email: string; interest_opt_in: boolean; answer?: string; selected_option?: string }) =>
-  request<{ ok: true; existing: boolean; entry: { claim_id: string } }>(`/events/${encodeURIComponent(eventId)}/submit`, {
+export const submitEvent = (eventId: string, input: { instagram: string; email: string; first_name: string; interest_opt_in: boolean; answer?: string; selected_option?: string }) =>
+  request<{ ok: true; existing: boolean; entry: { claim_id: string; selected_option?: string; guess_count?: number; max_guesses?: number } }>(`/events/${encodeURIComponent(eventId)}/submit`, {
     method: 'POST',
     body: JSON.stringify(input),
   })
