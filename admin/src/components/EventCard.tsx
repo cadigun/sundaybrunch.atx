@@ -54,7 +54,7 @@ export const EventCard = ({
               onClick={() => onEnd(event.id)}
               disabled={ending}
             >
-              {ending ? "Ending…" : "End event now"}
+              {ending ? "Ending…" : "End now"}
             </button>
           )}
           <button
@@ -63,29 +63,40 @@ export const EventCard = ({
             onClick={() => onClone(event.id)}
             disabled={cloning}
           >
-            {cloning ? "Cloning…" : "Clone event"}
+            {cloning ? "Cloning…" : "Clone"}
           </button>
         </div>
       </div>
       {config.format === "question" || config.format === "poll" ? (
-        <section className="prompt-details">
-          <strong>
-            {config.format === "poll" ? "Poll question" : "Question"}
-          </strong>
-          <p>{config.question}</p>
-          {config.format === "poll" && (
-            <>
-              <small>Options: {config.options?.join(" · ")}</small>
+        config.format === "poll" ? (
+          <div className="event-poll-details">
+            <div className="event-poll-question">
+              <span>Poll question</span>
+              <strong>{config.question}</strong>
+            </div>
+            <div className="event-poll-facts">
+              <div className="event-poll-fact">
+                <span>Options</span>
+                <p>{config.options?.join(" · ")}</p>
+              </div>
+              <div className="event-poll-fact">
+                <span>Maximum guesses</span>
+                <p>{config.maxGuesses ?? 1}</p>
+              </div>
               {config.correctOption && (
-                <p className="poll-correct-answer">
-                  <strong>Correct answer</strong>
-                  <span>{config.correctOption}</span>
-                </p>
+                <div className="event-poll-correct">
+                  <span>Correct answer</span>
+                  <strong>{config.correctOption}</strong>
+                </div>
               )}
-              <small>Maximum guesses: {config.maxGuesses ?? 1}</small>
-            </>
-          )}
-        </section>
+            </div>
+          </div>
+        ) : (
+          <div className="prompt-details event-prompt-details">
+            <strong>Question</strong>
+            <p>{config.question}</p>
+          </div>
+        )
       ) : (
         <PromptList prompts={config.prompts ?? []} />
       )}

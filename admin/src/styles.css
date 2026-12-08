@@ -637,18 +637,54 @@ td small {
   cursor: wait;
   opacity: 0.5;
 }
-.poll-correct-answer {
+.event-poll-details {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.event-poll-question,
+.event-poll-fact {
+  display: grid;
+  gap: 4px;
+}
+.event-poll-question > span,
+.event-poll-fact > span,
+.event-poll-correct > span {
+  color: var(--muted);
+  font: 9px "DM Mono", monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.event-poll-question > strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.event-poll-facts {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.event-poll-fact > p {
+  margin: 0;
+  color: #444;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.event-poll-correct {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin: 12px 0 0;
-  padding: 9px 11px;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
   border-left: 2px solid #a47a24;
   background: #f5f0df;
-  font-size: 11px;
 }
-.poll-correct-answer span {
+.event-poll-correct > strong {
   color: #57451e;
+  font-size: 11px;
+  font-weight: 600;
 }
 .event-table {
   min-width: 700px;
@@ -777,6 +813,13 @@ button:focus-visible {
 }
 .prompt-details {
   margin: 0 0 18px;
+}
+.event-prompt-details {
+  display: grid;
+  gap: 5px;
+}
+.event-prompt-details > p {
+  margin: 0;
 }
 summary {
   cursor: pointer;
