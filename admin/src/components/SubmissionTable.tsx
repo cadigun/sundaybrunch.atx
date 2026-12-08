@@ -36,11 +36,13 @@ export const SubmissionTable = ({
                 <th>Fun fact</th>
                 <th>Status</th>
               </>
-            ) : (
+            ) : format === "question" ? (
               <>
-                <th>{format === "poll" ? "Poll" : "Question"}</th>
-                <th>{format === "poll" ? "Vote" : "Answer"}</th>
+                <th>Question</th>
+                <th>Answer</th>
               </>
+            ) : (
+              <th>Vote</th>
             )}
             <th>Waitlist</th>
             <th>Submitted</th>
@@ -57,17 +59,17 @@ export const SubmissionTable = ({
               }
             >
               <td>
-                {winner?.claim_id === submission.claim_id && (
-                  <span className="winner-star" title="First correct answer">
-                    ★{" "}
-                  </span>
-                )}
                 <strong>
                   {submission.first_name?.trim() ||
                     (submission.instagram
                       ? `@${submission.instagram}`
                       : submission.email)}
                 </strong>
+                {winner?.claim_id === submission.claim_id && (
+                  <span className="winner-star" title="First correct answer">
+                    {" "}★
+                  </span>
+                )}
                 {(submission.first_name || submission.instagram) &&
                   submission.email && <small>{submission.email}</small>}
               </td>
@@ -81,18 +83,16 @@ export const SubmissionTable = ({
                     </span>
                   </td>
                 </>
-              ) : (
+              ) : format === "question" ? (
                 <>
                   <td>{question}</td>
-                  <td>
-                    {format === "poll"
-                      ? submission.selected_option
-                      : submission.answer}
-                  </td>
+                  <td>{submission.answer}</td>
                 </>
+              ) : (
+                <td>{submission.selected_option}</td>
               )}
               <td>{submission.interest_opt_in ? "Yes" : "No"}</td>
-              <td>{formatDate(submission.claimed_at)}</td>
+              <td>{formatDate(format === "poll" ? submission.vote_updated_at ?? submission.claimed_at : submission.claimed_at)}</td>
             </tr>
           ))}
         </tbody>

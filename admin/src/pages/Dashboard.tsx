@@ -31,7 +31,7 @@ export const Dashboard = () => {
   const [reload, setReload] = useState(0);
   const [deletingEventId, setDeletingEventId] = useState<string | null>(null);
   const [endingEventId, setEndingEventId] = useState<string | null>(null);
-  const [cloningEventId, setCloningEventId] = useState<string | null>(null);
+  const [cloneSourceId, setCloneSourceId] = useState<string | null>(null);
 
   const setStore = (value: Store) => {
     window.localStorage.setItem("pasture-admin-store", value);
@@ -98,28 +98,7 @@ export const Dashboard = () => {
     }
   };
 
-  const cloneEvent = async (eventId: string) => {
-    setCloningEventId(eventId);
-    try {
-      const response = await fetch(
-        `/admin/api/events/${encodeURIComponent(eventId)}?store=${store}`,
-        { method: "POST" },
-      );
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error ?? "Could not clone event.");
-      setSelectedEventId(body.id);
-      setReload((value) => value + 1);
-      setError("");
-    } catch (cloneError) {
-      setError(
-        cloneError instanceof Error
-          ? cloneError.message
-          : "Could not clone event.",
-      );
-    } finally {
-      setCloningEventId(null);
-    }
-  };
+  const cloneEvent = (eventId: string) => setCloneSourceId(eventId);
 
   useEffect(() => {
     setLoading(true);
@@ -240,6 +219,8 @@ export const Dashboard = () => {
                 <EventForm
                   store={store}
                   onSaved={() => setReload((value) => value + 1)}
+                  cloneSource={events.find((event) => event.id === cloneSourceId) ?? null}
+                  onCloneHandled={() => setCloneSourceId(null)}
                 />
               </div>
               {loading ? (
@@ -262,7 +243,6 @@ export const Dashboard = () => {
                       onEnd={endEvent}
                       onClone={cloneEvent}
                       ending={endingEventId === selectedEvent.id}
-                      cloning={cloningEventId === selectedEvent.id}
                     />
                   ) : (
                     <p className="empty event-selection-hint">

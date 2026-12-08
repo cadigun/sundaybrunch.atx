@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import type { EventConfig } from "../types";
+import { useEffect, useState, type FormEvent } from "react";
+import type { EventData, EventConfig } from "../types";
 
 type PromptDraft = { template: string; optionsText: string };
 
@@ -34,9 +34,13 @@ function parseOptions(value: string) {
 export const EventForm = ({
   store,
   onSaved,
+  cloneSource,
+  onCloneHandled,
 }: {
   store: "local" | "production";
   onSaved: () => void;
+  cloneSource: EventData | null;
+  onCloneHandled: () => void;
 }) => {
   const [id, setId] = useState("");
   const [name, setName] = useState("");
@@ -56,6 +60,56 @@ export const EventForm = ({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
+
+  const resetFields = () => {
+    setId("");
+    setName("");
+    setFormat("challenge");
+    setParticipantFields(["email", "instagram"]);
+    setStartTime("");
+    setEndTime("");
+    setPrompts([]);
+    setQuestion("");
+    setPollOptionsText("");
+    setCorrectOption("");
+    setMaxGuesses("1");
+    setError("");
+  };
+
+  useEffect(() => {
+    if (!cloneSource) return;
+    const config = cloneSource.config;
+    setId(generateEventId());
+    setName(config.name ?? cloneSource.id);
+    setFormat(config.format ?? "challenge");
+    setParticipantFields(config.participantFields ?? ["email", "instagram"]);
+    setStartTime("");
+    setEndTime("");
+    setPrompts(
+      (config.prompts ?? []).map((prompt) =>
+        typeof prompt === "string"
+          ? { template: prompt, optionsText: "" }
+          : {
+              template: prompt.template,
+              optionsText: Object.entries(prompt.options ?? {})
+                .map(([name, values]) => `${name}: ${values.join(", ")}`)
+                .join("\n"),
+            },
+      ),
+    );
+    setQuestion(config.question ?? "");
+    setPollOptionsText(config.options?.join("\n") ?? "");
+    setCorrectOption(config.correctOption ?? "");
+    setMaxGuesses(String(config.maxGuesses ?? 1));
+    setError("");
+    setOpen(true);
+  }, [cloneSource]);
+
+  const closeModal = () => {
+    setOpen(false);
+    resetFields();
+    onCloneHandled();
+  };
 
   const updatePrompt = (
     index: number,
@@ -120,18 +174,7 @@ export const EventForm = ({
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? "Could not save event.");
 
-      setId("");
-      setName("");
-      setFormat("challenge");
-      setParticipantFields(["email", "instagram"]);
-      setStartTime("");
-      setEndTime("");
-      setPrompts([]);
-      setQuestion("");
-      setPollOptionsText("");
-      setCorrectOption("");
-      setMaxGuesses("1");
-      setOpen(false);
+      closeModal();
       onSaved();
     } catch (saveError) {
       setError(
@@ -149,7 +192,11 @@ export const EventForm = ({
       <button
         className="refresh-button"
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          resetFields();
+          onCloneHandled();
+          setOpen(true);
+        }}
       >
         Create event
       </button>
@@ -157,7 +204,7 @@ export const EventForm = ({
         <div
           className="modal-backdrop"
           onClick={(event) => {
-            if (event.target === event.currentTarget) setOpen(false);
+            if (event.target === event.currentTarget) closeModal();
           }}
         >
           <section
@@ -166,19 +213,19 @@ export const EventForm = ({
             aria-modal="true"
             aria-labelledby="create-event-title"
             onKeyDown={(event) => {
-              if (event.key === "Escape") setOpen(false);
+              if (event.key === "Escape") closeModal();
             }}
           >
             <header className="modal-header">
               <div>
                 <p className="eyebrow">Events</p>
-                <h2 id="create-event-title">Create event</h2>
+                <h2 id="create-event-title">{cloneSource ? "Clone event" : "Create event"}</h2>
               </div>
               <button
                 className="modal-close"
                 type="button"
                 aria-label="Close dialog"
-                onClick={() => setOpen(false)}
+                onClick={closeModal}
               >
                 ×
               </button>
@@ -430,7 +477,7 @@ export const EventForm = ({
                 <button
                   className="secondary-button"
                   type="button"
-                  onClick={() => setOpen(false)}
+                  onClick={closeModal}
                 >
                   Cancel
                 </button>
@@ -439,7 +486,7 @@ export const EventForm = ({
                   type="submit"
                   disabled={saving}
                 >
-                  {saving ? "Saving…" : "Save event"}
+                  {saving ? "Saving…" : cloneSource ? "Create cloned event" : "Save event"}
                 </button>
               </div>
             </form>

@@ -29,6 +29,7 @@ export type Submission = {
   selected_option?: string;
   guess_count?: number;
   correct_at?: string | null;
+  vote_updated_at?: string;
   fun_fact?: string;
   status: "claimed" | "completed";
   interest_opt_in: boolean;

@@ -552,3 +552,90 @@
   color: var(--deep-ink);
   font-weight: 700;
 }
+.challenge-poll-results .challenge-intro {
+  padding: 28px 0 18px;
+}
+.challenge-poll-results h1 {
+  max-width: 100%;
+  margin-bottom: 14px;
+  font-size: clamp(36px, 9vw, 56px);
+  line-height: 0.96;
+}
+.challenge-poll-results .challenge-copy {
+  font-size: 12px;
+}
+.poll-results-question {
+  margin: 0 0 10px;
+  color: var(--deep-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.poll-results-summary {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.poll-results-summary > p {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  color: rgba(40, 27, 55, 0.72);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.poll-results-summary > p > span {
+  color: rgba(40, 27, 55, 0.54);
+  font-family: "DM Mono", monospace;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.poll-results-summary > p > strong {
+  color: var(--deep-ink);
+  font-weight: 600;
+}
+.poll-results-answer {
+  padding: 9px 11px;
+  border-left: 2px solid #a47a24;
+  background: #f5f0df;
+}
+.poll-results-table-wrap {
+  overflow-x: auto;
+  border-top: 1px solid rgba(40, 27, 55, 0.2);
+}
+.poll-results-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 10px;
+}
+.poll-results-table th {
+  padding: 10px 8px;
+  border-bottom: 1px solid rgba(40, 27, 55, 0.22);
+  color: rgba(40, 27, 55, 0.58);
+  font-family: "DM Mono", monospace;
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.poll-results-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid rgba(40, 27, 55, 0.14);
+  color: rgba(40, 27, 55, 0.76);
+  vertical-align: top;
+}
+.poll-results-winner td {
+  color: var(--deep-ink);
+  background: rgba(255, 255, 255, 0.35);
+  font-weight: 700;
+}
+.poll-results-star {
+  color: #a47a24;
+  font-size: 13px;
+}
+.poll-results-empty {
+  color: rgba(40, 27, 55, 0.56) !important;
+  font-style: italic;
+}

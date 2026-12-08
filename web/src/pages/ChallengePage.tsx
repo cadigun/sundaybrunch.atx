@@ -217,7 +217,72 @@ export const ChallengePage = () => {
           />
         )}
 
-        {(eventState === "upcoming" ||
+        {eventState === "ended" && event?.format === "poll" ? (
+          <section
+            className="challenge-card challenge-poll-results"
+            aria-labelledby="poll-results-title"
+          >
+            <div className="challenge-card-topline">
+              <span>{event.name}</span>
+              <Asterisk />
+            </div>
+            <div className="challenge-intro">
+              <h1 id="poll-results-title">
+                The votes are <em>in.</em>
+              </h1>
+              <p className="poll-results-question">{event.question}</p>
+            </div>
+            <div className="poll-results-summary">
+              <p>
+                <span>Options</span>
+                <strong>{event.options.join(" · ")}</strong>
+              </p>
+              {event.correct_answer && (
+                <p className="poll-results-answer">
+                  <span>Correct answer</span>
+                  <strong>{event.correct_answer}</strong>
+                </p>
+              )}
+            </div>
+            <div className="poll-results-table-wrap">
+              <table className="poll-results-table">
+                <thead>
+                  <tr>
+                    <th>Participant</th>
+                    <th>Vote</th>
+                    <th>Submitted</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(event.poll_submissions ?? []).map((submission, index) => (
+                    <tr
+                      className={submission.winner ? "poll-results-winner" : undefined}
+                      key={`${submission.participant}-${submission.submitted_at}-${index}`}
+                    >
+                      <td>
+                        {submission.participant}
+                        {submission.winner && (
+                          <span className="poll-results-star" aria-label="First correct answer">
+                            {" "}★
+                          </span>
+                        )}
+                      </td>
+                      <td>{submission.vote}</td>
+                      <td>{new Date(submission.submitted_at).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                  {!event.poll_submissions?.length && (
+                    <tr>
+                      <td className="poll-results-empty" colSpan={3}>
+                        No submissions yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ) : (eventState === "upcoming" ||
           eventState === "ended" ||
           eventState === "closed") && (
           <ChallengeStatusCard

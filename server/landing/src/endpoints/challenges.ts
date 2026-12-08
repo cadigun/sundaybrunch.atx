@@ -35,6 +35,7 @@ type ChallengeClaim = {
   selected_option?: string
   guess_count?: number
   correct_at?: string | null
+  vote_updated_at?: string
   status: 'claimed' | 'completed'
   claimed_at: string
   completed_at: string | null
@@ -172,6 +173,33 @@ export async function GetChallenge(c: Context<AppEnv>) {
 
   if (!event) return c.json({ ok: false, error: 'Challenge event not found' }, 404)
 
+  const endTime = event.endTime ? Date.parse(event.endTime) : NaN
+  const pollEnded = event.format === 'poll' && !Number.isNaN(endTime) && endTime <= Date.now()
+  let pollSubmissions: Array<{ participant: string; vote: string; submitted_at: string; winner: boolean }> = []
+  if (pollEnded) {
+    const kv = getChallenges(c)
+    const claims: ChallengeClaim[] = []
+    let cursor: string | undefined
+    do {
+      const page = await kv.list({ prefix: `event:${eventId}:claim:`, cursor })
+      const values = await Promise.all(page.keys.map(({ name }) => kv.get<ChallengeClaim>(name, 'json')))
+      claims.push(...values.filter((claim): claim is ChallengeClaim => Boolean(claim?.selected_option)))
+      cursor = page.list_complete ? undefined : page.cursor
+    } while (cursor)
+    const correctClaims = event.correctOption
+      ? claims.filter((claim) => claim.selected_option === event.correctOption)
+      : []
+    correctClaims.sort((a, b) => (a.correct_at ?? a.claimed_at).localeCompare(b.correct_at ?? b.claimed_at))
+    const winnerId = correctClaims[0]?.claim_id
+    claims.sort((a, b) => (b.claimed_at ?? '').localeCompare(a.claimed_at ?? ''))
+    pollSubmissions = claims.map((claim) => ({
+      participant: claim.first_name?.trim() || (claim.instagram ? `@${claim.instagram}` : claim.email),
+      vote: claim.selected_option ?? '',
+      submitted_at: claim.vote_updated_at ?? claim.claimed_at,
+      winner: claim.claim_id === winnerId,
+    }))
+  }
+
   return c.json({
     ok: true,
     event: {
@@ -183,6 +211,7 @@ export async function GetChallenge(c: Context<AppEnv>) {
       options: event.format === 'poll' ? event.options ?? [] : [],
       correct_answer: event.format === 'poll' ? event.correctOption ?? null : null,
       max_guesses: event.format === 'poll' ? Math.max(1, Math.floor(event.maxGuesses ?? 1)) : 1,
+      poll_submissions: pollSubmissions,
       open: isOpen(event),
       status: eventStatus(event),
       start_time: event.startTime ?? null,
@@ -334,7 +363,12 @@ export async function SubmitEvent(c: Context<AppEnv>) {
         ...existingEntry,
         selected_option: selectedOption,
         guess_count: guessCount + 1,
-        correct_at: selectedOption === event.correctOption ? updatedAt : null,
+        correct_at: selectedOption === event.correctOption
+          ? existingEntry.selected_option === event.correctOption
+            ? existingEntry.correct_at ?? existingEntry.claimed_at
+            : updatedAt
+          : null,
+        vote_updated_at: updatedAt,
       }
       await kv.put(claimKey(eventId, existingEntry.claim_id), JSON.stringify(updatedEntry))
       return c.json({ ok: true, existing: true, entry: { claim_id: existingEntry.claim_id, selected_option: selectedOption, guess_count: updatedEntry.guess_count, max_guesses: maxGuesses } })

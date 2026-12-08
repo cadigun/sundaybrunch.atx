@@ -13,6 +13,12 @@ export type ChallengeEvent = {
   options: string[];
   correct_answer?: string | null;
   max_guesses: number;
+  poll_submissions?: Array<{
+    participant: string;
+    vote: string;
+    submitted_at: string;
+    winner: boolean;
+  }>;
   open: boolean;
   status: "upcoming" | "open" | "ended" | "closed";
   start_time: string | null;

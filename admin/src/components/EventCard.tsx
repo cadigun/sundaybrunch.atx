@@ -8,13 +8,11 @@ export const EventCard = ({
   onEnd,
   onClone,
   ending,
-  cloning,
 }: {
   event: EventData;
   onEnd: (eventId: string) => void;
   onClone: (eventId: string) => void;
   ending: boolean;
-  cloning: boolean;
 }) => {
   const { config, claims } = event;
   const completed = claims.filter(
@@ -61,9 +59,8 @@ export const EventCard = ({
             className="end-event-button"
             type="button"
             onClick={() => onClone(event.id)}
-            disabled={cloning}
           >
-            {cloning ? "Cloning…" : "Clone"}
+            Clone event
           </button>
         </div>
       </div>
