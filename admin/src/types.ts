@@ -1,56 +1,58 @@
-export type PromptConfig = string | {
-  template: string
-  options?: Record<string, string[]>
-}
+export type PromptConfig =
+  | string
+  | {
+      template: string;
+      options?: Record<string, string[]>;
+    };
 
 export type EventConfig = {
-  name?: string
-  format?: 'challenge' | 'question' | 'poll'
-  participantFields?: ('email' | 'instagram' | 'first_name')[]
-  active?: boolean | null
-  startTime?: string | null
-  endTime?: string | null
-  prompts?: PromptConfig[]
-  question?: string
-  options?: string[]
-  correctOption?: string
-  maxGuesses?: number
-}
+  name?: string;
+  format?: "challenge" | "question" | "poll";
+  participantFields?: ("email" | "instagram" | "first_name")[];
+  active?: boolean | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  prompts?: PromptConfig[];
+  question?: string;
+  options?: string[];
+  correctOption?: string;
+  maxGuesses?: number;
+};
 
 export type Submission = {
-  claim_id: string
-  first_name?: string
-  instagram: string
-  email: string
-  prompt: string
-  answer?: string
-  selected_option?: string
-  guess_count?: number
-  correct_at?: string | null
-  fun_fact?: string
-  status: 'claimed' | 'completed'
-  interest_opt_in: boolean
-  claimed_at: string
-  completed_at: string | null
-}
+  claim_id: string;
+  first_name?: string;
+  instagram: string;
+  email: string;
+  prompt: string;
+  answer?: string;
+  selected_option?: string;
+  guess_count?: number;
+  correct_at?: string | null;
+  fun_fact?: string;
+  status: "claimed" | "completed";
+  interest_opt_in: boolean;
+  claimed_at: string;
+  completed_at: string | null;
+};
 
 export type EventData = {
-  id: string
-  config: EventConfig
-  claims: Submission[]
-}
+  id: string;
+  config: EventConfig;
+  claims: Submission[];
+};
 
 export type Snapshot = {
-  refreshedAt: string
-  source: string
-  events: EventData[]
-  waitlist: WaitlistSignup[]
-}
+  refreshedAt: string;
+  source: string;
+  events: EventData[];
+  waitlist: WaitlistSignup[];
+};
 
 export type WaitlistSignup = {
-  email: string
-  city?: string
-  submitted_at: string
-  instagram?: string
-  source?: string
-}
+  email: string;
+  city?: string;
+  submitted_at: string;
+  instagram?: string;
+  source?: string;
+};

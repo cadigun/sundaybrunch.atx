@@ -1,19 +1,22 @@
-import { Asterisk, Instagram } from './icons'
+import { Asterisk, Instagram } from "./icons";
 
 type ChallengeStatusCardProps = {
-  title: string
-  emphasis: string
-  message: string
-  eventName?: string
-  endTime?: string | null
-  live?: 'polite' | 'assertive'
-}
+  title: string;
+  emphasis: string;
+  message: string;
+  eventName?: string;
+  endTime?: string | null;
+  live?: "polite" | "assertive";
+};
 
 const formatEventEndTime = (value: string) => {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return null
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
-}
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+};
 
 export const ChallengeStatusCard = ({
   title,
@@ -21,7 +24,7 @@ export const ChallengeStatusCard = ({
   message,
   eventName,
   endTime,
-  live = 'polite',
+  live = "polite",
 }: ChallengeStatusCardProps) => (
   <section className="challenge-card challenge-status-card" aria-live={live}>
     <div className="challenge-card-topline">
@@ -29,15 +32,29 @@ export const ChallengeStatusCard = ({
       <Asterisk />
     </div>
     <div className="challenge-intro">
-      <h1>{title} <em>{emphasis}</em></h1>
+      <h1>
+        {title} <em>{emphasis}</em>
+      </h1>
       {message && <p className="challenge-copy">{message}</p>}
     </div>
     <div className="complete-reminder challenge-status-follow">
       <Instagram />
-      <p>Follow <a href="https://instagram.com/pasture.place" target="_blank" rel="noreferrer"><strong>@pasture.place</strong></a> for event updates and winner announcements.</p>
+      <p>
+        Follow{" "}
+        <a
+          href="https://instagram.com/pasture.place"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <strong>@pasture.place</strong>
+        </a>{" "}
+        for event updates and winner announcements.
+      </p>
     </div>
     {endTime && formatEventEndTime(endTime) && (
-      <p className="challenge-event-end">Challenge ends {formatEventEndTime(endTime)}</p>
+      <p className="challenge-event-end">
+        Challenge ends {formatEventEndTime(endTime)}
+      </p>
     )}
   </section>
-)
+);
