@@ -6,11 +6,13 @@ import { SubmissionTable } from "./SubmissionTable";
 export const EventCard = ({
   event,
   onEnd,
+  onSetResultsRevealed,
   onClone,
   ending,
 }: {
   event: EventData;
   onEnd: (eventId: string) => void;
+  onSetResultsRevealed: (eventId: string, reveal: boolean) => void;
   onClone: (eventId: string) => void;
   ending: boolean;
 }) => {
@@ -53,6 +55,22 @@ export const EventCard = ({
               disabled={ending}
             >
               {ending ? "Ending…" : "End now"}
+            </button>
+          )}
+          {config.format === "poll" && ended && (
+            <button
+              className="end-event-button"
+              type="button"
+              onClick={() =>
+                onSetResultsRevealed(event.id, !config.revealResults)
+              }
+              disabled={ending}
+            >
+              {ending
+                ? "Updating…"
+                : config.revealResults
+                  ? "Hide results"
+                  : "Reveal results"}
             </button>
           )}
           <button

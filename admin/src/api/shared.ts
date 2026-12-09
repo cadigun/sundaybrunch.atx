@@ -13,6 +13,7 @@ export type EventConfig = {
   active: boolean | null;
   startTime: string | null;
   endTime: string | null;
+  revealResults?: boolean;
   prompts?: (
     | string
     | { template: string; options: Record<string, string[]> }

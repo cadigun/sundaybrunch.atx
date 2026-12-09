@@ -12,6 +12,7 @@ export type EventConfig = {
   active?: boolean | null;
   startTime?: string | null;
   endTime?: string | null;
+  revealResults?: boolean;
   prompts?: PromptConfig[];
   question?: string;
   options?: string[];

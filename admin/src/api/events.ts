@@ -160,6 +160,7 @@ export async function handleEventsApi(
       active: null,
       startTime: null,
       endTime: null,
+      revealResults: false,
     };
     await namespace.put(`event:${newId}`, JSON.stringify(config));
     return Response.json(
@@ -204,6 +205,32 @@ export async function handleEventsApi(
     );
   }
   if (request.method === "PATCH") {
+    const body = (await request.json().catch(() => null)) as {
+      action?: string;
+    } | null;
+    if (body?.action === "reveal" || body?.action === "hide") {
+      if (config.format !== "poll") {
+        return Response.json(
+          { error: "Only poll results can be revealed." },
+          { status: 409, headers: jsonHeaders },
+        );
+      }
+      if (
+        body.action === "reveal" &&
+        (!config.endTime || Date.parse(config.endTime) > Date.now())
+      ) {
+        return Response.json(
+          { error: "End the poll before revealing its results." },
+          { status: 409, headers: jsonHeaders },
+        );
+      }
+      const updated = { ...config, revealResults: body.action === "reveal" };
+      await namespace.put(eventKey, JSON.stringify(updated));
+      return Response.json(
+        { ok: true, config: updated },
+        { headers: jsonHeaders },
+      );
+    }
     if (config.endTime && Date.parse(config.endTime) <= Date.now()) {
       return Response.json(
         { error: "This event has already ended." },

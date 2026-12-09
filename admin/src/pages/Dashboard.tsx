@@ -98,6 +98,40 @@ export const Dashboard = () => {
     }
   };
 
+  const setPollResultsRevealed = async (eventId: string, reveal: boolean) => {
+    setEndingEventId(eventId);
+    try {
+      const response = await fetch(
+        `/admin/api/events/${encodeURIComponent(eventId)}?store=${store}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: reveal ? "reveal" : "hide" }),
+        },
+      );
+      const body = await response.json();
+      if (!response.ok)
+        throw new Error(
+          body.error ??
+            `Could not ${reveal ? "reveal" : "hide"} poll results.`,
+        );
+      setEvents((current) =>
+        current.map((event) =>
+          event.id === eventId ? { ...event, config: body.config } : event,
+        ),
+      );
+      setError("");
+    } catch (revealError) {
+      setError(
+        revealError instanceof Error
+          ? revealError.message
+          : `Could not ${reveal ? "reveal" : "hide"} poll results.`,
+      );
+    } finally {
+      setEndingEventId(null);
+    }
+  };
+
   const cloneEvent = (eventId: string) => setCloneSourceId(eventId);
 
   useEffect(() => {
@@ -241,6 +275,7 @@ export const Dashboard = () => {
                     <EventCard
                       event={selectedEvent}
                       onEnd={endEvent}
+                      onSetResultsRevealed={setPollResultsRevealed}
                       onClone={cloneEvent}
                       ending={endingEventId === selectedEvent.id}
                     />

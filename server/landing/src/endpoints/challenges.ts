@@ -15,6 +15,7 @@ type ChallengeEvent = {
   options?: string[]
   correctOption?: string
   maxGuesses?: number
+  revealResults?: boolean
 }
 
 type ChallengePrompt = string | {
@@ -175,6 +176,7 @@ export async function GetChallenge(c: Context<AppEnv>) {
 
   const endTime = event.endTime ? Date.parse(event.endTime) : NaN
   const pollEnded = event.format === 'poll' && !Number.isNaN(endTime) && endTime <= Date.now()
+  const pollRevealed = pollEnded && event.revealResults === true
   let pollSubmissions: Array<{ participant: string; vote: string; submitted_at: string; winner: boolean }> = []
   if (pollEnded) {
     const kv = getChallenges(c)
@@ -209,9 +211,10 @@ export async function GetChallenge(c: Context<AppEnv>) {
       participant_fields: event.participantFields ?? ['email', 'instagram'],
       question: event.question ?? null,
       options: event.format === 'poll' ? event.options ?? [] : [],
-      correct_answer: event.format === 'poll' ? event.correctOption ?? null : null,
+      correct_answer: pollRevealed ? event.correctOption ?? null : null,
       max_guesses: event.format === 'poll' ? Math.max(1, Math.floor(event.maxGuesses ?? 1)) : 1,
       poll_submissions: pollSubmissions,
+      reveal_results: pollRevealed,
       open: isOpen(event),
       status: eventStatus(event),
       start_time: event.startTime ?? null,

@@ -19,6 +19,7 @@ export type ChallengeEvent = {
     submitted_at: string;
     winner: boolean;
   }>;
+  reveal_results?: boolean;
   open: boolean;
   status: "upcoming" | "open" | "ended" | "closed";
   start_time: string | null;

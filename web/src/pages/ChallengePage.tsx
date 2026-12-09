@@ -217,7 +217,7 @@ export const ChallengePage = () => {
           />
         )}
 
-        {eventState === "ended" && event?.format === "poll" ? (
+        {eventState === "ended" && event?.format === "poll" && event.reveal_results ? (
           <section
             className="challenge-card challenge-poll-results"
             aria-labelledby="poll-results-title"
