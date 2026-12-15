@@ -446,6 +446,229 @@ h2 em {
   text-transform: uppercase;
 }
 
+.dinner-waitlist-page {
+  min-height: 100svh;
+  padding: 0 24px 72px;
+  color: var(--ink);
+}
+.dinner-waitlist-header {
+  width: min(100%, 1120px);
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 auto;
+}
+.dinner-waitlist-brand {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.1em;
+}
+.dinner-waitlist-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-family: "DM Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.dinner-waitlist-back svg {
+  width: 13px;
+  height: 13px;
+  transform: rotate(225deg);
+}
+.dinner-waitlist-card {
+  width: min(100%, 650px);
+  margin: 54px auto 0;
+  padding: clamp(28px, 5vw, 54px);
+  color: var(--deep-ink);
+  background: #eadbd2;
+  border-radius: 28px;
+}
+.dinner-waitlist-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 23px;
+  color: rgba(40, 27, 55, 0.65);
+  font-family: "DM Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.dinner-waitlist-kicker span {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border: 1px solid rgba(40, 27, 55, 0.3);
+  border-radius: 50%;
+}
+.dinner-waitlist-kicker svg {
+  width: 13px;
+  height: 13px;
+  color: #b45b50;
+}
+.dinner-waitlist-card h1 {
+  margin: 0 0 14px;
+  color: var(--deep-ink);
+  font-size: clamp(48px, 9vw, 72px);
+  line-height: 0.92;
+}
+.dinner-waitlist-card h1 em {
+  color: #745e91;
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.07em;
+}
+.dinner-waitlist-description {
+  max-width: 465px;
+  margin: 0 0 28px;
+  color: rgba(40, 27, 55, 0.72);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.dinner-waitlist-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 14px;
+}
+.dinner-waitlist-form label {
+  display: grid;
+  gap: 7px;
+  color: rgba(40, 27, 55, 0.78);
+  font-family: "DM Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.dinner-waitlist-form input,
+.dinner-waitlist-form select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 13px;
+  border: 1px solid rgba(40, 27, 55, 0.3);
+  border-radius: 0;
+  outline: none;
+  color: var(--deep-ink);
+  background: rgba(255, 244, 232, 0.48);
+  font-family: "Manrope", sans-serif;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.dinner-waitlist-form input:focus,
+.dinner-waitlist-form select:focus {
+  border-color: #745e91;
+  box-shadow: 0 0 0 2px rgba(116, 94, 145, 0.15);
+}
+.dinner-budget-field {
+  grid-column: 1 / -1;
+  padding-top: 3px;
+}
+.dinner-budget-field > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(40, 27, 55, 0.78);
+  font-family: "DM Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.dinner-budget-field output {
+  color: #745e91;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.dinner-waitlist-form input[type="range"] {
+  min-height: auto;
+  height: 24px;
+  margin: 11px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: #745e91;
+  cursor: pointer;
+}
+.dinner-budget-range {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  color: rgba(40, 27, 55, 0.6);
+  font-family: "DM Mono", monospace;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+.dinner-waitlist-submit {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  grid-column: 1 / -1;
+  margin-top: 5px;
+  padding: 0 16px;
+  border: 0;
+  color: var(--ink);
+  background: var(--deep-ink);
+  cursor: pointer;
+  font-family: "Instrument Serif", serif;
+  font-size: 19px;
+  text-align: left;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.dinner-waitlist-submit:hover {
+  background: #49385e;
+  transform: translateY(-2px);
+}
+.dinner-waitlist-submit svg {
+  width: 16px;
+  height: 16px;
+}
+.dinner-waitlist-return {
+  text-decoration: none;
+}
+.dinner-waitlist-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid rgba(40, 27, 55, 0.22);
+}
+.dinner-waitlist-success > svg {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  color: #b45b50;
+}
+.dinner-waitlist-success-kicker {
+  margin: 0 0 7px;
+  color: #745e91;
+  font-family: "DM Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.dinner-waitlist-success h2 {
+  margin: 0 0 7px;
+  font-family: "Instrument Serif", serif;
+  font-size: 27px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+.dinner-waitlist-success div > p:last-child {
+  margin: 0;
+  color: rgba(40, 27, 55, 0.72);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
 .one-line {
   display: flex;
   align-items: center;
@@ -750,6 +973,29 @@ h2 em {
 }
 
 @media (max-width: 490px) {
+  .dinner-waitlist-page {
+    padding: 0 16px 40px;
+  }
+  .dinner-waitlist-header {
+    height: 76px;
+  }
+  .dinner-waitlist-back {
+    gap: 4px;
+    font-size: 7px;
+  }
+  .dinner-waitlist-card {
+    margin-top: 28px;
+    padding: 25px 20px;
+    border-radius: 22px;
+  }
+  .dinner-waitlist-kicker {
+    margin-bottom: 18px;
+    font-size: 8px;
+  }
+  .dinner-waitlist-form {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
   .brand {
     font-size: 21px;
   }

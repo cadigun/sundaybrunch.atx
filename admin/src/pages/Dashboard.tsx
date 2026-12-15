@@ -45,7 +45,7 @@ export const Dashboard = () => {
     submissionCount: number,
   ) => {
     const confirmed = window.confirm(
-      `Delete "${eventName}" and its ${submissionCount} submissions? The event and its submissions cannot be restored.`,
+      `Delete "${eventName}" and its ${submissionCount} submissions? The prompt and its submissions cannot be restored.`,
     );
     if (!confirmed) return;
 
@@ -59,7 +59,7 @@ export const Dashboard = () => {
       );
       const body = await response.json();
       if (!response.ok)
-        throw new Error(body.error ?? "Could not delete event.");
+        throw new Error(body.error ?? "Could not delete prompt.");
       setEvents((current) => current.filter((event) => event.id !== eventId));
       setSelectedEventId((current) => (current === eventId ? null : current));
       setError("");
@@ -67,7 +67,7 @@ export const Dashboard = () => {
       setError(
         deleteError instanceof Error
           ? deleteError.message
-          : "Could not delete event.",
+          : "Could not delete prompt.",
       );
     } finally {
       setDeletingEventId(null);
@@ -82,7 +82,7 @@ export const Dashboard = () => {
         { method: "PATCH" },
       );
       const body = await response.json();
-      if (!response.ok) throw new Error(body.error ?? "Could not end event.");
+      if (!response.ok) throw new Error(body.error ?? "Could not end prompt.");
       setEvents((current) =>
         current.map((event) =>
           event.id === eventId ? { ...event, config: body.config } : event,
@@ -91,7 +91,7 @@ export const Dashboard = () => {
       setError("");
     } catch (endError) {
       setError(
-        endError instanceof Error ? endError.message : "Could not end event.",
+        endError instanceof Error ? endError.message : "Could not end prompt.",
       );
     } finally {
       setEndingEventId(null);
@@ -141,7 +141,7 @@ export const Dashboard = () => {
         ? fetch(`/admin/api/events?store=${store}`).then(async (response) => {
             const body = await response.json();
             if (!response.ok)
-              throw new Error(body.error ?? "Could not load events.");
+              throw new Error(body.error ?? "Could not load prompts.");
             setEvents(Array.isArray(body.events) ? body.events : []);
           })
         : tab === "waitlist"
@@ -158,7 +158,7 @@ export const Dashboard = () => {
                 async (response) => {
                   const body = await response.json();
                   if (!response.ok)
-                    throw new Error(body.error ?? "Could not load events.");
+                    throw new Error(body.error ?? "Could not load prompts.");
                   setEvents(Array.isArray(body.events) ? body.events : []);
                 },
               ),
@@ -181,7 +181,7 @@ export const Dashboard = () => {
   const selectedEvent = events.find((event) => event.id === selectedEventId);
   const pageTitle =
     tab === "events"
-      ? "Events"
+      ? "Prompts"
       : tab === "waitlist"
         ? "Waitlist"
         : "Send emails";
@@ -198,7 +198,7 @@ export const Dashboard = () => {
             className={tab === "events" ? "side-link active" : "side-link"}
             aria-current={tab === "events" ? "page" : undefined}
           >
-            Events
+            Prompts
           </a>
           <a
             href="/waitlist"
@@ -258,9 +258,9 @@ export const Dashboard = () => {
                 />
               </div>
               {loading ? (
-                <p className="empty">Loading events…</p>
+                <p className="empty">Loading prompts…</p>
               ) : events.length === 0 ? (
-                <p className="empty">No events yet.</p>
+                <p className="empty">No prompts yet.</p>
               ) : (
                 <>
                   <EventTable
@@ -281,7 +281,7 @@ export const Dashboard = () => {
                     />
                   ) : (
                     <p className="empty event-selection-hint">
-                      Select an event to see its details.
+                      Select a prompt to see its details.
                     </p>
                   )}
                 </>

@@ -27,7 +27,7 @@ export const EventCard = ({
     <section className="event-card event-details">
       <header className="event-head">
         <div>
-          <p className="eyebrow">Event / {event.id}</p>
+          <p className="eyebrow">Prompt / {event.id}</p>
           <h2>{config.name ?? event.id}</h2>
         </div>
         <div className="event-stats">
@@ -78,7 +78,7 @@ export const EventCard = ({
             type="button"
             onClick={() => onClone(event.id)}
           >
-            Clone event
+            Clone prompt
           </button>
         </div>
       </div>
