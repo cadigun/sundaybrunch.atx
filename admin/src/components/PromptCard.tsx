@@ -43,7 +43,7 @@ export const PromptCard = ({
       </header>
       <div className="event-meta">
         <span>{formatLabel(config.format)}</span>
-        <span className={`event-state${ended ? " event-state-closed" : ""}`}>
+        <span className={`rounded-full border px-2 py-1 font-mono text-[9px] uppercase ${ended ? "border-rose-200 bg-rose-50 text-rose-800" : "border-stone-200 bg-stone-50 text-stone-600"}`}>
           {activeLabel}
         </span>
         <div className="event-detail-actions">
@@ -130,5 +130,5 @@ function formatLabel(format: string | undefined) {
     ? "Question"
     : format === "poll"
       ? "Poll"
-      : "Icebreaker";
+      : "Challenge";
 }

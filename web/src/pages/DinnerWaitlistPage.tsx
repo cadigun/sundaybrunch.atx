@@ -17,76 +17,79 @@ export const DinnerWaitlistPage = () => {
   };
 
   return (
-    <main className="dinner-waitlist-page">
-      <header className="dinner-waitlist-header">
-        <Link className="dinner-waitlist-brand" to="/" aria-label="Pasture home">
+    <main className="min-h-screen px-4 pb-10 text-[#fff4e8] sm:px-6 sm:pb-[72px]">
+      <header className="mx-auto flex h-[76px] w-full max-w-5xl items-center justify-between sm:h-[92px]">
+        <Link className="text-[21px] font-extrabold tracking-[-0.1em] sm:text-[25px]" to="/" aria-label="Pasture home">
           pasture
         </Link>
-        <Link className="dinner-waitlist-back" to="/#dinner">
+        <Link className="inline-flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.08em] text-[#c5b7d0] sm:gap-2 sm:text-[9px]" to="/#dinner">
           <ArrowUpRight /> back to next events
         </Link>
       </header>
 
-      <section className="dinner-waitlist-card" aria-labelledby="waitlist-title">
-        <div className="dinner-waitlist-kicker">
-          <span><Asterisk /></span> next event · date coming soon
+      <section className="mx-auto mt-7 w-full max-w-[650px] rounded-[22px] bg-[#eadbd2] p-5 text-[#281b37] sm:mt-[54px] sm:rounded-[28px] sm:p-[clamp(28px,5vw,54px)]" aria-labelledby="waitlist-title">
+        <div className="mb-[18px] flex items-center gap-2 font-mono text-[8px] uppercase tracking-[0.1em] text-[#281b37]/65 sm:mb-[23px] sm:text-[9px]">
+          <span className="grid size-[23px] place-items-center rounded-full border border-[#281b37]/30 text-[#b45b50]"><Asterisk /></span> next event · date coming soon
         </div>
-        <h1 id="waitlist-title">
-          A Pasture <em>Dinner.</em>
+        <h1 className="mb-3.5 text-[clamp(48px,9vw,72px)] leading-[0.92] tracking-[-0.08em]" id="waitlist-title">
+          A Pasture <em className="font-serif font-normal italic tracking-[-0.07em] text-[#745e91]">Dinner.</em>
         </h1>
-        <p className="dinner-waitlist-description">
+        <p className="mb-7 max-w-[465px] text-[13px] leading-[1.7] text-[#281b37]/75">
           Tell us a little about yourself and we’ll get in touch with the date
           and dinner plans.
         </p>
 
         {submitted ? (
-          <div className="dinner-waitlist-success" role="status">
-            <Checkmark />
+          <div className="flex items-start gap-4 border border-[#281b37]/20 p-[22px]" role="status">
+            <Checkmark className="size-[22px] shrink-0 text-[#b45b50]" />
             <div>
-              <p className="dinner-waitlist-success-kicker">you’re on the list.</p>
-              <h2>We’ll be in touch soon.</h2>
-              <p>Thanks for your interest in joining us around the table.</p>
+              <p className="mb-2 font-mono text-[9px] uppercase tracking-[0.1em] text-[#745e91]">you’re on the list.</p>
+              <h2 className="mb-2 font-serif text-[27px] font-normal tracking-[-0.04em]">We’ll be in touch soon.</h2>
+              <p className="m-0 text-xs leading-[1.6] text-[#281b37]/75">Thanks for your interest in joining us around the table.</p>
             </div>
           </div>
         ) : (
-          <form className="dinner-waitlist-form" onSubmit={handleSubmit}>
-            <label>
+          <form className="grid grid-cols-1 gap-x-3.5 gap-y-3.5 sm:grid-cols-2 sm:gap-y-[17px]" onSubmit={handleSubmit}>
+            <label className="grid gap-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-[#281b37]/80">
               Your name
-              <input name="name" type="text" autoComplete="name" required />
+              <input className="min-h-12 w-full border border-[#281b37]/30 bg-[#fff4e8]/50 px-3 text-[13px] normal-case text-[#281b37] outline-none focus:border-[#745e91] focus:ring-2 focus:ring-[#745e91]/15" name="name" type="text" autoComplete="name" required />
             </label>
-            <label>
+            <label className="grid gap-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-[#281b37]/80">
               Email address
               <input
+                className="min-h-12 w-full border border-[#281b37]/30 bg-[#fff4e8]/50 px-3 text-[13px] normal-case text-[#281b37] outline-none focus:border-[#745e91] focus:ring-2 focus:ring-[#745e91]/15"
                 name="email"
                 type="email"
                 autoComplete="email"
                 required
               />
             </label>
-            <label>
+            <label className="grid gap-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-[#281b37]/80">
               Phone number
               <input
+                className="min-h-12 w-full border border-[#281b37]/30 bg-[#fff4e8]/50 px-3 text-[13px] normal-case text-[#281b37] outline-none focus:border-[#745e91] focus:ring-2 focus:ring-[#745e91]/15"
                 name="phone"
                 type="tel"
                 autoComplete="tel"
                 required
               />
             </label>
-            <label>
+            <label className="grid gap-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-[#281b37]/80">
               Age range
-              <select name="ageRange" defaultValue="" required>
+              <select className="min-h-12 w-full border border-[#281b37]/30 bg-[#fff4e8]/50 px-3 text-[13px] normal-case text-[#281b37] outline-none focus:border-[#745e91] focus:ring-2 focus:ring-[#745e91]/15" name="ageRange" defaultValue="" required>
                 <option value="" disabled>Select your age range</option>
                 {ageRanges.map((range) => (
                   <option key={range} value={range}>{range}</option>
                 ))}
               </select>
             </label>
-            <div className="dinner-budget-field">
-              <label htmlFor="dinner-max-budget">
+            <div className="col-span-full pt-1">
+              <label className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.06em] text-[#281b37]/80" htmlFor="dinner-max-budget">
                 <span>Maximum budget per person</span>
-                <output htmlFor="dinner-max-budget">${maxBudget}</output>
+                <output className="text-[13px] font-medium normal-case text-[#745e91]" htmlFor="dinner-max-budget">${maxBudget}</output>
               </label>
               <input
+                className="mt-2.5 h-6 w-full accent-[#745e91]"
                 id="dinner-max-budget"
                 name="maxBudget"
                 type="range"
@@ -96,11 +99,11 @@ export const DinnerWaitlistPage = () => {
                 value={maxBudget}
                 onChange={(event) => setMaxBudget(Number(event.target.value))}
               />
-              <div className="dinner-budget-range" aria-hidden="true">
+              <div className="mt-0.5 flex justify-between font-mono text-[8px] tracking-[0.08em] text-[#281b37]/60" aria-hidden="true">
                 <span>$20</span><span>$100</span>
               </div>
             </div>
-            <button className="dinner-waitlist-submit" type="submit">
+            <button className="col-span-full mt-1.5 flex min-h-[50px] items-center justify-between gap-3 bg-[#281b37] px-4 font-serif text-[19px] text-[#fff4e8] transition hover:-translate-y-0.5 hover:bg-[#49385e]" type="submit">
               Join the waitlist <ArrowUpRight />
             </button>
           </form>

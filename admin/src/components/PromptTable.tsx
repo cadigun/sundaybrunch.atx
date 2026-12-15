@@ -78,7 +78,7 @@ export const PromptTable = ({
                 </td>
                 <td>
                   <span
-                    className={`event-state${status === "Closed" ? " event-state-closed" : ""}`}
+                    className={`rounded-full border px-2 py-1 font-mono text-[9px] uppercase ${status === "Closed" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-stone-200 bg-stone-50 text-stone-600"}`}
                   >
                     {status}
                   </span>
@@ -176,7 +176,7 @@ function formatLabel(format: string | undefined) {
     ? "Question"
     : format === "poll"
       ? "Poll"
-      : "Icebreaker";
+      : "Challenge";
 }
 
 function CopyIcon() {

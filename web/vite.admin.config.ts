@@ -1,13 +1,14 @@
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 
 const webDir = import.meta.dirname
 
 export default defineConfig({
   root: resolve(webDir, '../admin'),
   cacheDir: resolve(webDir, 'node_modules/.vite-admin'),
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       react: resolve(webDir, 'node_modules/react'),

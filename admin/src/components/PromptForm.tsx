@@ -130,7 +130,7 @@ export const PromptForm = ({
 
     try {
       if (format === "challenge" && prompts.length === 0)
-        throw new Error("Add at least one icebreaker.");
+        throw new Error("Add at least one challenge.");
       if (participantFields.length === 0)
         throw new Error("Choose at least one participant detail.");
       const options = pollOptionsText
@@ -278,7 +278,7 @@ export const PromptForm = ({
                       setError("");
                     }}
                   >
-                    <option value="challenge">Icebreaker</option>
+                    <option value="challenge">Challenge</option>
                     <option value="question">Question</option>
                     <option value="poll">Poll</option>
                   </select>

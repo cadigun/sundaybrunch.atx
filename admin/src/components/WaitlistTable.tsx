@@ -4,15 +4,9 @@ import type { WaitlistSignup } from "../types";
 export const WaitlistTable = ({ signups }: { signups: WaitlistSignup[] }) => (
   <section className="event-card waitlist-card">
     <header className="event-head">
-      <div>
-        <p className="eyebrow">Canonical list</p>
-        <h2>Waitlist</h2>
-      </div>
       <div className="event-stats">
-        <div>
           <strong>{signups.length}</strong>
           <span>signups</span>
-        </div>
       </div>
     </header>
     {!signups.length ? (

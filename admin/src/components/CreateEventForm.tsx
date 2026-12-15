@@ -92,59 +92,59 @@ export const CreateEventForm = ({ onSaved }: { onSaved: () => void }) => {
               <button className="modal-close" type="button" aria-label="Close dialog" onClick={close}>×</button>
             </header>
             <form className="event-form" onSubmit={submit}>
-              <div className="form-grid">
-                <label>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                   Title
-                  <input value={form.title} onChange={(event) => update("title", event.target.value)} required />
+                  <input className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200" value={form.title} onChange={(event) => update("title", event.target.value)} required />
                 </label>
-                <label>
+                <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                   Starts
-                  <input type="datetime-local" value={form.start_time} onChange={(event) => update("start_time", event.target.value)} required />
+                  <input className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200" type="datetime-local" value={form.start_time} onChange={(event) => update("start_time", event.target.value)} required />
                 </label>
               </div>
-              <div className="form-grid">
-                <label>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                   Location
-                  <input value={form.location} onChange={(event) => update("location", event.target.value)} required />
+                  <input className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200" value={form.location} onChange={(event) => update("location", event.target.value)} required />
                 </label>
-                <label>
+                <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                   Region code
-                  <select value={form.region_code} onChange={(event) => update("region_code", event.target.value)} required>
+                  <select className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200" value={form.region_code} onChange={(event) => update("region_code", event.target.value)} required>
                     <option value="atx">ATX</option>
                   </select>
                 </label>
               </div>
-              <div className="form-grid">
-                <label>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                   Tags
-                  <input value={tagsText} onChange={(event) => setTagsText(event.target.value)} placeholder="Add custom tags, separated by commas" />
-                  <div className="event-tags" aria-label="Suggested tags">
+                  <input className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200" value={tagsText} onChange={(event) => setTagsText(event.target.value)} placeholder="Add custom tags, separated by commas" />
+                  <div className="flex flex-wrap gap-1.5" aria-label="Suggested tags">
                     {suggestedTags.map((tag) => {
                       const selected = tagsText.split(",").some((value) => value.trim().toLowerCase() === tag);
                       return (
-                        <button className="event-tag" type="button" key={tag} aria-pressed={selected} onClick={() => toggleSuggestedTag(tag)}>
+                        <button className={`cursor-pointer rounded-full border px-2 py-1 font-mono text-[9px] lowercase hover:bg-stone-100 ${selected ? "border-stone-900 bg-stone-200 text-stone-900" : "border-stone-300 bg-white text-stone-600"}`} type="button" key={tag} aria-pressed={selected} onClick={() => toggleSuggestedTag(tag)}>
                           {tag}
                         </button>
                       );
                     })}
                   </div>
                 </label>
-                <label>
+                <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                   Status
-                  <select value={form.status} onChange={(event) => update("status", event.target.value as EventDraft["status"])}>
+                  <select className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200" value={form.status} onChange={(event) => update("status", event.target.value as EventDraft["status"])}>
                     <option value="pending">Pending</option>
                     <option value="open">Open</option>
                     <option value="closed">Closed</option>
                   </select>
                 </label>
-                <label>
+                <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                   RSVP link label
-                  <input value={form.url_label ?? ""} onChange={(event) => update("url_label", event.target.value)} placeholder="RSVP on Partiful" />
+                  <input className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200" value={form.url_label ?? ""} onChange={(event) => update("url_label", event.target.value)} placeholder="RSVP on Partiful" />
                 </label>
               </div>
-              <label>
+              <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                 RSVP URL
-                <input type="url" value={form.url} onChange={(event) => update("url", event.target.value)} placeholder="https://…" required />
+                <input className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200" type="url" value={form.url} onChange={(event) => update("url", event.target.value)} placeholder="https://…" required />
               </label>
               {error && <p className="form-feedback error" role="alert">{error}</p>}
               <div className="modal-actions">

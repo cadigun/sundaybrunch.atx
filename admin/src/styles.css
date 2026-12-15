@@ -1,5 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import "tailwindcss";
 
+@layer components {
 :root {
   color-scheme: light;
   font-family:
@@ -722,7 +724,6 @@ button:focus-visible {
   outline: 2px solid #777;
   outline-offset: 3px;
 }
-.event-state,
 .status {
   display: inline-flex;
   align-items: center;
@@ -736,22 +737,6 @@ button:focus-visible {
     9px "DM Mono",
     monospace;
   text-transform: uppercase;
-}
-.event-state::before {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #888;
-  content: "";
-}
-.event-state-closed {
-  border-color: #e5b4ad;
-  color: #8d3026;
-  background: #fff0ed;
-  font-weight: 500;
-}
-.event-state-closed::before {
-  background: #bd493b;
 }
 .event-copy-actions {
   display: flex;
@@ -1191,56 +1176,4 @@ footer {
     height: 68vh;
   }
 }
-
-
-.events-table {
-  min-width: 860px;
-}
-.events-table-link {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-
-.events-filters {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  margin: 18px 0;
-}
-.events-filters label {
-  display: grid;
-  gap: 6px;
-  color: var(--muted);
-  font: 9px "DM Mono", monospace;
-  text-transform: uppercase;
-}
-.events-filters select {
-  min-width: 145px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--ink);
-  background: var(--surface);
-  font: 11px Manrope, sans-serif;
-}
-.events-filters p {
-  margin: 0 0 10px auto;
-  color: var(--muted);
-  font: 9px "DM Mono", monospace;
-}
-.event-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.event-tag {
-  padding: 4px 7px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  font: 8px "DM Mono", monospace;
-  text-transform: lowercase;
 }

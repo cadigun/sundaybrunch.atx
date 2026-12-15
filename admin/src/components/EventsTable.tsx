@@ -32,24 +32,24 @@ export const EventsTable = ({ events }: { events: EventRecord[] }) => {
         </div>
       </header>
       {events.length > 0 && (
-        <div className="events-filters">
-          <label>
+        <div className="my-4 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
+          <label className="grid gap-1.5 font-mono text-[9px] uppercase text-stone-500">
             Status
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}>
+            <select className="min-h-9 min-w-36 rounded border border-stone-200 bg-white px-3 text-xs text-stone-900" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}>
               <option value="all">All statuses</option>
               <option value="pending">Pending</option>
               <option value="open">Open</option>
               <option value="closed">Closed</option>
             </select>
           </label>
-          <label>
+          <label className="grid gap-1.5 font-mono text-[9px] uppercase text-stone-500">
             Tag
-            <select value={tagFilter} onChange={(event) => setTagFilter(event.target.value)}>
+            <select className="min-h-9 min-w-36 rounded border border-stone-200 bg-white px-3 text-xs text-stone-900" value={tagFilter} onChange={(event) => setTagFilter(event.target.value)}>
               <option value="all">All tags</option>
               {availableTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
             </select>
           </label>
-          <p>{visibleEvents.length} shown</p>
+          <p className="m-0 self-end font-mono text-[9px] text-stone-500">{visibleEvents.length} shown</p>
         </div>
       )}
       {!events.length ? (
@@ -58,7 +58,7 @@ export const EventsTable = ({ events }: { events: EventRecord[] }) => {
         <p className="empty">No events match those filters.</p>
       ) : (
         <div className="table-wrap">
-          <table className="events-table">
+          <table className="min-w-[860px]">
             <thead>
               <tr>
                 <th>Title</th>
@@ -78,19 +78,19 @@ export const EventsTable = ({ events }: { events: EventRecord[] }) => {
                   <td>{event.location}</td>
                   <td>{event.region_code.toUpperCase()}</td>
                   <td>
-                    <div className="event-tags">
+                    <div className="flex flex-wrap items-center gap-1">
                       {event.tags.length ? event.tags.map((tag) => (
-                        <span className="event-tag" key={tag}>{tag}</span>
+                        <span className="rounded-full border border-stone-300 bg-stone-50 px-2 py-1 font-mono text-[9px] lowercase text-stone-600" key={tag}>{tag}</span>
                       )) : "—"}
                     </div>
                   </td>
                   <td>
-                    <span className={`event-state${event.status === "closed" ? " event-state-closed" : ""}`}>
+                    <span className={`rounded-full border px-2 py-1 font-mono text-[9px] uppercase ${event.status === "closed" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-stone-200 bg-stone-50 text-stone-600"}`}>
                       {event.status}
                     </span>
                   </td>
                   <td>
-                    <a className="events-table-link" href={event.url} target="_blank" rel="noreferrer">
+                    <a className="text-stone-900 underline underline-offset-2" href={event.url} target="_blank" rel="noreferrer">
                       {event.url_label || "Open"}
                     </a>
                   </td>

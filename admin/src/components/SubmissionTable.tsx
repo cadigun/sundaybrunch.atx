@@ -32,7 +32,7 @@ export const SubmissionTable = ({
             <th>Participant</th>
             {format === "challenge" ? (
               <>
-                <th>Assigned icebreaker</th>
+                <th>Assigned challenge</th>
                 <th>Fun fact</th>
                 <th>Status</th>
               </>

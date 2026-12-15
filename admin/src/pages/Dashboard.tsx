@@ -238,9 +238,8 @@ export const Dashboard = () => {
       </aside>
 
       <div className="main-panel">
-        <header className="main-header">
-          <h1>{pageTitle}</h1>
-{tab !== "events" && (
+        <header className="main-header flex justify-right">
+          <div/>
           <div
             className="environment-toggle"
             role="group"
@@ -259,7 +258,6 @@ export const Dashboard = () => {
               Production
             </button>
           </div>
-          )}
         </header>
 
         <div className="main-content">
