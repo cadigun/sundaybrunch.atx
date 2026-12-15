@@ -147,7 +147,7 @@ export const EventPreview = ({ events }: { events: PreviewEvent[] }) => {
 
   return (
     <section
-      className={`mx-auto mb-6 mt-2 w-[min(1220px,calc(100%-96px))] rounded-[22px] border
+      className={`mx-auto mb-6 mt-2 w-[min(980px,calc(100%-64px))] rounded-[22px] border
         border-[rgba(255,244,232,0.2)] bg-[rgba(255,244,232,0.035)] px-7 py-5 max-[800px]:px-[18px]
         max-[560px]:w-[calc(100%-40px)]`}
       aria-labelledby="upcoming-title"
