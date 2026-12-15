@@ -118,11 +118,11 @@ export const CreateEventForm = ({ onSaved }: { onSaved: () => void }) => {
                 <label>
                   Tags
                   <input value={tagsText} onChange={(event) => setTagsText(event.target.value)} placeholder="Add custom tags, separated by commas" />
-                  <div className="event-tag-suggestions" aria-label="Suggested tags">
+                  <div className="event-tags" aria-label="Suggested tags">
                     {suggestedTags.map((tag) => {
                       const selected = tagsText.split(",").some((value) => value.trim().toLowerCase() === tag);
                       return (
-                        <button className={`event-tag event-tag-suggestion${selected ? " is-selected" : ""}`} type="button" key={tag} aria-pressed={selected} onClick={() => toggleSuggestedTag(tag)}>
+                        <button className="event-tag" type="button" key={tag} aria-pressed={selected} onClick={() => toggleSuggestedTag(tag)}>
                           {tag}
                         </button>
                       );

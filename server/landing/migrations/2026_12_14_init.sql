@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS events (
   location TEXT NOT NULL,
   region_code TEXT NOT NULL, -- e.g. atx
   status TEXT NOT NULL, -- pending, open, closed
-  url TEXT NOT NULL,
+  url TEXT,
   url_label TEXT
 );
 

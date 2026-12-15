@@ -1244,19 +1244,3 @@ footer {
   font: 8px "DM Mono", monospace;
   text-transform: lowercase;
 }
-
-.event-tag-suggestions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.event-tag-suggestion {
-  cursor: pointer;
-  background: transparent;
-}
-.event-tag-suggestion:hover,
-.event-tag-suggestion.is-selected {
-  border-color: var(--accent);
-  color: var(--ink);
-}
