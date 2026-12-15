@@ -116,7 +116,7 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
             </span>
           )}
         </span>
-        <span className="block truncate font-serif text-[clamp(16px,2.4vw,18px)] leading-[1.1] tracking-[0.04em] text-[rgba(255,244,232,0.88)]">
+        <span className="block truncate font-sans text-[clamp(16px,2.4vw,18px)] font-medium leading-[1.2] tracking-[0.01em] text-[rgba(255,244,232,0.88)]">
           <EventName name={event.name} />
         </span>
         {event.description && (
