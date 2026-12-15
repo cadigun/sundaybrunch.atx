@@ -4,7 +4,7 @@ import type { PromptConfig } from "../types";
 export const PromptList = ({ prompts }: { prompts: PromptConfig[] }) => (
   <details className="prompt-details">
     <summary>
-      Prompt pool <span>{prompts.length}</span>
+      Icebreakers <span>{prompts.length}</span>
     </summary>
     <ul>
       {prompts.map((prompt, index) => (

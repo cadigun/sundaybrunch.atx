@@ -1,19 +1,24 @@
 import { useEffect, useState } from "react";
-import { EventCard } from "../components/EventCard";
-import { EventForm } from "../components/EventForm";
-import { EventTable } from "../components/EventTable";
+import { PromptCard } from "../components/PromptCard";
+import { PromptForm } from "../components/PromptForm";
+import { PromptTable } from "../components/PromptTable";
 import { EmailComposer } from "../components/EmailComposer";
 import { WaitlistTable } from "../components/WaitlistTable";
-import type { EventData, WaitlistSignup } from "../types";
+import type { PromptData, WaitlistSignup } from "../types";
 
-type Tab = "events" | "waitlist" | "email";
+type Tab = "prompts" | "waitlist" | "email";
 type Store = "local" | "production";
 
 function tabFromPath(): Tab {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/events") {
+    window.history.replaceState(null, "", "/prompts");
+    return "prompts";
+  }
+  if (path === "/prompts") return "prompts";
   if (path === "/waitlist") return "waitlist";
   if (path === "/emails" || path === "/email") return "email";
-  return "events";
+  return "prompts";
 }
 
 export const Dashboard = () => {
@@ -23,36 +28,36 @@ export const Dashboard = () => {
       ? "production"
       : "local",
   );
-  const [events, setEvents] = useState<EventData[]>([]);
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const [prompts, setPrompts] = useState<PromptData[]>([]);
+  const [selectedPromptId, setSelectedPromptId] = useState<string | null>(null);
   const [signups, setSignups] = useState<WaitlistSignup[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
-  const [deletingEventId, setDeletingEventId] = useState<string | null>(null);
-  const [endingEventId, setEndingEventId] = useState<string | null>(null);
+  const [deletingPromptId, setDeletingPromptId] = useState<string | null>(null);
+  const [endingPromptId, setEndingPromptId] = useState<string | null>(null);
   const [cloneSourceId, setCloneSourceId] = useState<string | null>(null);
 
   const setStore = (value: Store) => {
     window.localStorage.setItem("pasture-admin-store", value);
-    setSelectedEventId(null);
+    setSelectedPromptId(null);
     setStoreValue(value);
   };
 
-  const deleteEvent = async (
-    eventId: string,
-    eventName: string,
+  const deletePrompt = async (
+    promptId: string,
+    promptName: string,
     submissionCount: number,
   ) => {
     const confirmed = window.confirm(
-      `Delete "${eventName}" and its ${submissionCount} submissions? The prompt and its submissions cannot be restored.`,
+      `Delete "${promptName}" and its ${submissionCount} submissions? The prompt and its submissions cannot be restored.`,
     );
     if (!confirmed) return;
 
-    setDeletingEventId(eventId);
+    setDeletingPromptId(promptId);
     try {
       const response = await fetch(
-        `/admin/api/events/${encodeURIComponent(eventId)}?store=${store}`,
+        `/admin/api/events/${encodeURIComponent(promptId)}?store=${store}`,
         {
           method: "DELETE",
         },
@@ -60,8 +65,8 @@ export const Dashboard = () => {
       const body = await response.json();
       if (!response.ok)
         throw new Error(body.error ?? "Could not delete prompt.");
-      setEvents((current) => current.filter((event) => event.id !== eventId));
-      setSelectedEventId((current) => (current === eventId ? null : current));
+      setPrompts((current) => current.filter((prompt) => prompt.id !== promptId));
+      setSelectedPromptId((current) => (current === promptId ? null : current));
       setError("");
     } catch (deleteError) {
       setError(
@@ -70,22 +75,22 @@ export const Dashboard = () => {
           : "Could not delete prompt.",
       );
     } finally {
-      setDeletingEventId(null);
+      setDeletingPromptId(null);
     }
   };
 
-  const endEvent = async (eventId: string) => {
-    setEndingEventId(eventId);
+  const endPrompt = async (promptId: string) => {
+    setEndingPromptId(promptId);
     try {
       const response = await fetch(
-        `/admin/api/events/${encodeURIComponent(eventId)}?store=${store}`,
+        `/admin/api/events/${encodeURIComponent(promptId)}?store=${store}`,
         { method: "PATCH" },
       );
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? "Could not end prompt.");
-      setEvents((current) =>
-        current.map((event) =>
-          event.id === eventId ? { ...event, config: body.config } : event,
+      setPrompts((current) =>
+        current.map((prompt) =>
+          prompt.id === promptId ? { ...prompt, config: body.config } : prompt,
         ),
       );
       setError("");
@@ -94,15 +99,15 @@ export const Dashboard = () => {
         endError instanceof Error ? endError.message : "Could not end prompt.",
       );
     } finally {
-      setEndingEventId(null);
+      setEndingPromptId(null);
     }
   };
 
-  const setPollResultsRevealed = async (eventId: string, reveal: boolean) => {
-    setEndingEventId(eventId);
+  const setPollResultsRevealed = async (promptId: string, reveal: boolean) => {
+    setEndingPromptId(promptId);
     try {
       const response = await fetch(
-        `/admin/api/events/${encodeURIComponent(eventId)}?store=${store}`,
+        `/admin/api/events/${encodeURIComponent(promptId)}?store=${store}`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -115,9 +120,9 @@ export const Dashboard = () => {
           body.error ??
             `Could not ${reveal ? "reveal" : "hide"} poll results.`,
         );
-      setEvents((current) =>
-        current.map((event) =>
-          event.id === eventId ? { ...event, config: body.config } : event,
+      setPrompts((current) =>
+        current.map((prompt) =>
+          prompt.id === promptId ? { ...prompt, config: body.config } : prompt,
         ),
       );
       setError("");
@@ -128,21 +133,21 @@ export const Dashboard = () => {
           : `Could not ${reveal ? "reveal" : "hide"} poll results.`,
       );
     } finally {
-      setEndingEventId(null);
+      setEndingPromptId(null);
     }
   };
 
-  const cloneEvent = (eventId: string) => setCloneSourceId(eventId);
+  const clonePrompt = (promptId: string) => setCloneSourceId(promptId);
 
   useEffect(() => {
     setLoading(true);
     const request =
-      tab === "events"
+      tab === "prompts"
         ? fetch(`/admin/api/events?store=${store}`).then(async (response) => {
             const body = await response.json();
             if (!response.ok)
               throw new Error(body.error ?? "Could not load prompts.");
-            setEvents(Array.isArray(body.events) ? body.events : []);
+            setPrompts(Array.isArray(body.events) ? body.events : []);
           })
         : tab === "waitlist"
           ? fetch(`/admin/api/waitlist?store=${store}`).then(
@@ -159,7 +164,7 @@ export const Dashboard = () => {
                   const body = await response.json();
                   if (!response.ok)
                     throw new Error(body.error ?? "Could not load prompts.");
-                  setEvents(Array.isArray(body.events) ? body.events : []);
+                  setPrompts(Array.isArray(body.events) ? body.events : []);
                 },
               ),
               fetch(`/admin/api/waitlist?store=${store}`).then(
@@ -178,9 +183,9 @@ export const Dashboard = () => {
       .finally(() => setLoading(false));
   }, [tab, store, reload]);
 
-  const selectedEvent = events.find((event) => event.id === selectedEventId);
+  const selectedPrompt = prompts.find((prompt) => prompt.id === selectedPromptId);
   const pageTitle =
-    tab === "events"
+    tab === "prompts"
       ? "Prompts"
       : tab === "waitlist"
         ? "Waitlist"
@@ -194,9 +199,9 @@ export const Dashboard = () => {
         <p className="sidebar-label">Workspace</p>
         <nav className="side-nav" aria-label="Admin sections">
           <a
-            href="/events"
-            className={tab === "events" ? "side-link active" : "side-link"}
-            aria-current={tab === "events" ? "page" : undefined}
+            href="/prompts"
+            className={tab === "prompts" ? "side-link active" : "side-link"}
+            aria-current={tab === "prompts" ? "page" : undefined}
           >
             Prompts
           </a>
@@ -247,37 +252,37 @@ export const Dashboard = () => {
             </p>
           )}
 
-          {tab === "events" && (
+          {tab === "prompts" && (
             <section className="admin-section">
               <div className="content-actions">
-                <EventForm
+                <PromptForm
                   store={store}
                   onSaved={() => setReload((value) => value + 1)}
-                  cloneSource={events.find((event) => event.id === cloneSourceId) ?? null}
+                  cloneSource={prompts.find((prompt) => prompt.id === cloneSourceId) ?? null}
                   onCloneHandled={() => setCloneSourceId(null)}
                 />
               </div>
               {loading ? (
                 <p className="empty">Loading prompts…</p>
-              ) : events.length === 0 ? (
+              ) : prompts.length === 0 ? (
                 <p className="empty">No prompts yet.</p>
               ) : (
                 <>
-                  <EventTable
-                    events={events}
-                    selectedId={selectedEventId}
+                  <PromptTable
+                    prompts={prompts}
+                    selectedId={selectedPromptId}
                     store={store}
-                    deletingId={deletingEventId}
-                    onSelect={setSelectedEventId}
-                    onDelete={deleteEvent}
+                    deletingId={deletingPromptId}
+                    onSelect={setSelectedPromptId}
+                    onDelete={deletePrompt}
                   />
-                  {selectedEvent ? (
-                    <EventCard
-                      event={selectedEvent}
-                      onEnd={endEvent}
+                  {selectedPrompt ? (
+                    <PromptCard
+                      prompt={selectedPrompt}
+                      onEnd={endPrompt}
                       onSetResultsRevealed={setPollResultsRevealed}
-                      onClone={cloneEvent}
-                      ending={endingEventId === selectedEvent.id}
+                      onClone={clonePrompt}
+                      ending={endingPromptId === selectedPrompt.id}
                     />
                   ) : (
                     <p className="empty event-selection-hint">

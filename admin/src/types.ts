@@ -38,7 +38,7 @@ export type Submission = {
   completed_at: string | null;
 };
 
-export type EventData = {
+export type PromptData = {
   id: string;
   config: EventConfig;
   claims: Submission[];
@@ -47,7 +47,7 @@ export type EventData = {
 export type Snapshot = {
   refreshedAt: string;
   source: string;
-  events: EventData[];
+  events: PromptData[];
   waitlist: WaitlistSignup[];
 };
 
