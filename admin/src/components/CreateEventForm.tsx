@@ -75,23 +75,23 @@ export const CreateEventForm = ({ onSaved }: { onSaved: () => void }) => {
   };
 
   return (
-    <div className="event-form-launcher">
-      <button className="refresh-button" type="button" onClick={() => setOpen(true)}>
+    <div className="flex justify-end">
+      <button className="min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff] bg-[var(--ink)] text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s] [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.45]" type="button" onClick={() => setOpen(true)}>
         Create event
       </button>
       {open && (
-        <div className="modal-backdrop" onClick={(event) => {
+        <div className="fixed [inset:0] z-[20] grid [place-items:center] p-[22px] bg-[#00000066]" onClick={(event) => {
           if (event.target === event.currentTarget) close();
         }}>
-          <section className="event-modal" role="dialog" aria-modal="true" aria-labelledby="create-event-title">
-            <header className="modal-header">
+          <section className="w-[min(640px,_100%)] max-h-[min(850px,_calc(100vh_-_32px))] [overflow-y:auto] border-[1px_solid_var(--line)] rounded-[8px] bg-[#fff] shadow-[0_24px_80px_#00000030]" role="dialog" aria-modal="true" aria-labelledby="create-event-title">
+            <header className="sticky top-[0] z-[1] flex items-center justify-between p-4 sm:p-5 [border-bottom:1px_solid_var(--line)] bg-[#fff] [&_.eyebrow]:mb-[5px] [&_h2]:text-[20px]">
               <div>
-                <p className="eyebrow">Events</p>
-                <h2 id="create-event-title">Create event</h2>
+                <p className="m-[0_0_8px] text-[color:var(--muted)] text-[10px] font-mono tracking-[0.09em] uppercase eyebrow">Events</p>
+                <h2 id="create-event-title" className="m-0 text-[22px] font-semibold tracking-[-0.055em] text-[var(--ink)]">Create event</h2>
               </div>
-              <button className="modal-close" type="button" aria-label="Close dialog" onClick={close}>×</button>
+              <button className="grid w-[34px] h-[34px] [place-items:center] border-[1px_solid_var(--line)] rounded-[6px] text-[color:#555] bg-[#fff] text-[23px] leading-[1] cursor-pointer [&:hover]:text-[color:#111] [&:hover]:bg-[#f5f5f5]" type="button" aria-label="Close dialog" onClick={close}>×</button>
             </header>
-            <form className="event-form" onSubmit={submit}>
+            <form className="grid gap-4 p-4 sm:gap-5 sm:p-5" onSubmit={submit}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                   Title
@@ -146,10 +146,10 @@ export const CreateEventForm = ({ onSaved }: { onSaved: () => void }) => {
                 RSVP URL
                 <input className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200" type="url" value={form.url} onChange={(event) => update("url", event.target.value)} placeholder="https://…" required />
               </label>
-              {error && <p className="form-feedback error" role="alert">{error}</p>}
-              <div className="modal-actions">
-                <button className="secondary-button" type="button" onClick={close}>Cancel</button>
-                <button className="refresh-button save-button" type="submit" disabled={saving}>
+              {error && <p className="m-[0] text-[color:#444] text-[11px] [&.success]:text-[color:#333] text-[color:#333] error" role="alert">{error}</p>}
+              <div className="flex justify-end gap-2 pt-[5px] modal-actions">
+                <button className="min-h-[39px] p-[0_16px] border-[1px_solid_var(--line)] rounded-[5px] text-[color:#333] bg-[#fff] text-[11px] cursor-pointer [&:hover]:bg-[#f5f5f5]" type="button" onClick={close}>Cancel</button>
+                <button className="min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff] bg-[var(--ink)] text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s] [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.45] [justify-self:start]" type="submit" disabled={saving}>
                   {saving ? "Saving…" : "Create event"}
                 </button>
               </div>

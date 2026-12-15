@@ -50,7 +50,7 @@ export const Dashboard = () => {
     submissionCount: number,
   ) => {
     const confirmed = window.confirm(
-      `Delete "${promptName}" and its ${submissionCount} submissions? The prompt and its submissions cannot be restored.`,
+      `Delete "${promptName}" and its${submissionCount} submissions? The prompt and its submissions cannot be restored.`,
     );
     if (!confirmed) return;
 
@@ -118,7 +118,7 @@ export const Dashboard = () => {
       if (!response.ok)
         throw new Error(
           body.error ??
-            `Could not ${reveal ? "reveal" : "hide"} poll results.`,
+            `Could not${reveal ? "reveal" : "hide"} poll results.`,
         );
       setPrompts((current) =>
         current.map((prompt) =>
@@ -130,7 +130,7 @@ export const Dashboard = () => {
       setError(
         revealError instanceof Error
           ? revealError.message
-          : `Could not ${reveal ? "reveal" : "hide"} poll results.`,
+          : `Could not${reveal ? "reveal" : "hide"} poll results.`,
       );
     } finally {
       setEndingPromptId(null);
@@ -199,37 +199,37 @@ export const Dashboard = () => {
         ? "Waitlist"
         : "Send emails";
   return (
-    <main className="admin-layout">
-      <aside className="sidebar">
-        <a className="brand" href="#">
+    <main className="flex min-h-screen max-[680px]:block">
+      <aside className="sticky top-[0] flex [flex:0_0_250px] flex-col w-[250px] h-screen p-[0_15px_18px] [border-right:1px_solid_#dcdede] bg-[#eceeee] max-[900px]:[flex-basis:210px] max-[900px]:w-[210px] max-[680px]:[position:static] max-[680px]:flex max-[680px]:w-full max-[680px]:h-[auto] max-[680px]:p-[0_12px_8px] max-[680px]:[border-right:0] max-[680px]:[border-bottom:1px_solid_#dcdede]">
+        <a className="block flex-none p-[23px_11px] [border-bottom:1px_solid_#dcdede] text-[color:var(--ink)] text-[19px] font-extrabold tracking-[-0.075em] [text-decoration:none] [&_span]:text-[color:var(--muted)] [&_span]:text-[11px] [&_span]:font-medium [&_span]:tracking-[-0.02em] max-[680px]:p-[13px_4px_10px] max-[680px]:border-[0] max-[680px]:text-[18px]" href="#">
           pasture<span> / admin</span>
         </a>
-        <p className="sidebar-label">Workspace</p>
-        <nav className="side-nav" aria-label="Admin sections">
+        <p className="m-[27px_11px_11px] text-[color:var(--muted)] text-[9px] font-mono tracking-[0.08em] uppercase max-[680px]:hidden">Workspace</p>
+        <nav className="grid gap-[3px] max-[680px]:flex max-[680px]:gap-[3px] max-[680px]:[overflow-x:auto]" aria-label="Admin sections">
           <a
             href="/events"
-            className={tab === "events" ? "side-link active" : "side-link"}
+            className={tab === "events" ? "block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active" : "block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap"}
             aria-current={tab === "events" ? "page" : undefined}
           >
             Events
           </a>
           <a
             href="/prompts"
-            className={tab === "prompts" ? "side-link active" : "side-link"}
+            className={tab === "prompts" ? "block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active" : "block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap"}
             aria-current={tab === "prompts" ? "page" : undefined}
           >
             Prompts
           </a>
           <a
             href="/waitlist"
-            className={tab === "waitlist" ? "side-link active" : "side-link"}
+            className={tab === "waitlist" ? "block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active" : "block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap"}
             aria-current={tab === "waitlist" ? "page" : undefined}
           >
             Waitlist
           </a>
           <a
             href="/emails"
-            className={tab === "email" ? "side-link active" : "side-link"}
+            className={tab === "email" ? "block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active" : "block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap"}
             aria-current={tab === "email" ? "page" : undefined}
           >
             Send emails
@@ -237,11 +237,11 @@ export const Dashboard = () => {
         </nav>
       </aside>
 
-      <div className="main-panel">
-        <header className="main-header flex justify-right">
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-[0] z-[5] flex items-center justify-between min-h-[76px] p-[0_30px] [border-bottom:1px_solid_var(--line)] bg-[var(--canvas)] [&_h1]:m-[0] [&_h1]:text-[color:var(--ink)] [&_h1]:text-[24px] [&_h1]:font-semibold [&_h1]:tracking-[-0.055em] max-[900px]:[padding-inline:22px] max-[680px]:[position:static] max-[680px]:min-h-[60px] max-[680px]:p-[0_16px] max-[680px]:[&_h1]:text-[21px] flex justify-between">
           <div/>
           <div
-            className="environment-toggle"
+            className="inline-flex items-center gap-[7px] p-[0] border-[0] bg-transparent [&_button]:p-[8px_13px] [&_button]:border-[0] [&_button]:rounded-full [&_button]:text-[color:#666] [&_button]:bg-transparent [&_button]:text-[10px] [&_button]:font-mono [&_button]:cursor-pointer [&_button.selected]:text-[color:#fff] [&_button.selected]:bg-[var(--ink)] max-[680px]:[&_button]:p-[7px_9px] max-[680px]:[&_button]:text-[9px]"
             role="group"
             aria-label="Data environment"
           >
@@ -260,14 +260,14 @@ export const Dashboard = () => {
           </div>
         </header>
 
-        <div className="main-content">
+        <div className="w-[min(1500px,_100%)] p-[22px_30px_40px] max-[900px]:[padding-inline:22px] max-[680px]:p-[16px_16px_30px]">
           {tab === "events" && (
-            <section className="admin-section">
-              <div className="content-actions">
+            <section className="grid gap-4 pb-[42px]">
+              <div className="flex justify-end">
                 <CreateEventForm onSaved={() => setReload((value) => value + 1)} />
               </div>
               {loading ? (
-                <p className="empty">Loading events…</p>
+                <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">Loading events…</p>
               ) : (
                 <EventsTable events={events} />
               )}
@@ -275,8 +275,8 @@ export const Dashboard = () => {
           )}
 
           {tab === "prompts" && (
-            <section className="admin-section">
-              <div className="content-actions">
+            <section className="grid gap-4 pb-[42px]">
+              <div className="flex justify-end">
                 <PromptForm
                   store={store}
                   onSaved={() => setReload((value) => value + 1)}
@@ -285,9 +285,9 @@ export const Dashboard = () => {
                 />
               </div>
               {loading ? (
-                <p className="empty">Loading prompts…</p>
+                <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">Loading prompts…</p>
               ) : prompts.length === 0 ? (
-                <p className="empty">No prompts yet.</p>
+                <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">No prompts yet.</p>
               ) : (
                 <>
                   <PromptTable
@@ -313,9 +313,9 @@ export const Dashboard = () => {
           )}
 
           {tab === "waitlist" && (
-            <section className="admin-section">
+            <section className="grid gap-4 pb-[42px]">
               {loading ? (
-                <p className="empty">Loading waitlist…</p>
+                <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">Loading waitlist…</p>
               ) : (
                 <WaitlistTable signups={signups} />
               )}
@@ -323,9 +323,9 @@ export const Dashboard = () => {
           )}
 
           {tab === "email" && (
-            <section className="admin-section">
+            <section className="grid gap-4 pb-[42px]">
               {loading ? (
-                <p className="empty">Loading recipients…</p>
+                <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">Loading recipients…</p>
               ) : (
                 <EmailComposer key={store} signups={signups} store={store} />
               )}

@@ -18,13 +18,13 @@ export const EventsTable = ({ events }: { events: EventRecord[] }) => {
   );
 
   return (
-    <section className="event-card">
-      <header className="event-head">
+    <section className="p-[20px_0] border-[0] [border-bottom:1px_solid_var(--line)] rounded-[0] bg-[var(--surface)] shadow-[none] max-[680px]:p-[17px_0] max-[680px]:rounded-[0]">
+      <header className="flex items-center justify-between gap-[20px] [&_.eyebrow]:mb-[8px] max-[680px]:items-start max-[680px]:flex-col max-[680px]:gap-[14px]">
         <div>
-          <p className="eyebrow">Upcoming gatherings</p>
-          <h2>Events</h2>
+          <p className="m-[0_0_8px] text-[color:var(--muted)] text-[10px] font-mono tracking-[0.09em] uppercase eyebrow">Upcoming gatherings</p>
+          <h2 className="m-0 text-[22px] font-semibold tracking-[-0.055em] text-[var(--ink)]">Events</h2>
         </div>
-        <div className="event-stats">
+        <div className="flex gap-[22px] [&_div]:grid [&_div]:gap-[3px] [&_div]:text-right [&_strong]:text-[color:var(--ink)] [&_strong]:text-[24px] [&_strong]:font-medium [&_strong]:leading-[1] [&_strong]:tracking-[-0.07em] [&_span]:text-[color:var(--muted)] [&_span]:text-[9px] [&_span]:font-mono [&_span]:uppercase max-[680px]:[&_div]:text-left max-[680px]:[&_strong]:text-[21px]">
           <div>
             <strong>{events.length}</strong>
             <span>events</span>
@@ -53,43 +53,44 @@ export const EventsTable = ({ events }: { events: EventRecord[] }) => {
         </div>
       )}
       {!events.length ? (
-        <p className="empty">No events yet.</p>
+        <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">No events yet.</p>
       ) : !visibleEvents.length ? (
-        <p className="empty">No events match those filters.</p>
+        <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">No events match those filters.</p>
       ) : (
-        <div className="table-wrap">
-          <table className="min-w-[860px]">
+        <div className="[overflow-x:auto] border-[0] rounded-[0] bg-transparent">
+          <table className="min-w-[860px] w-full border-collapse text-left text-[11px]">
             <thead>
               <tr>
-                <th>Title</th>
-                <th>Starts</th>
-                <th>Location</th>
-                <th>Region</th>
-                <th>Tags</th>
-                <th>Status</th>
-                <th>Link</th>
+                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Title</th>
+                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Starts</th>
+                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Location</th>
+                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Region</th>
+                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Tags</th>
+                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Status</th>
+                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Link</th>
               </tr>
             </thead>
             <tbody>
               {visibleEvents.map((event) => (
                 <tr key={event.id}>
-                  <td><strong>{event.title}</strong></td>
-                  <td>{formatDate(event.start_time)}</td>
-                  <td>{event.location}</td>
-                  <td>{event.region_code.toUpperCase()}</td>
-                  <td>
+                  <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">
+                <strong className="font-semibold text-[var(--ink)]">{event.title}</strong></td>
+                  <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">{formatDate(event.start_time)}</td>
+                  <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">{event.location}</td>
+                  <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">{event.region_code.toUpperCase()}</td>
+                  <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">
                     <div className="flex flex-wrap items-center gap-1">
                       {event.tags.length ? event.tags.map((tag) => (
                         <span className="rounded-full border border-stone-300 bg-stone-50 px-2 py-1 font-mono text-[9px] lowercase text-stone-600" key={tag}>{tag}</span>
                       )) : "—"}
                     </div>
                   </td>
-                  <td>
+                  <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">
                     <span className={`rounded-full border px-2 py-1 font-mono text-[9px] uppercase ${event.status === "closed" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-stone-200 bg-stone-50 text-stone-600"}`}>
                       {event.status}
                     </span>
                   </td>
-                  <td>
+                  <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">
                     <a className="text-stone-900 underline underline-offset-2" href={event.url} target="_blank" rel="noreferrer">
                       {event.url_label || "Open"}
                     </a>

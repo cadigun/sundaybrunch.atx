@@ -12,7 +12,7 @@ export const SubmissionTable = ({
   question?: string;
   correctOption?: string;
 }) => {
-  if (!submissions.length) return <p className="empty">No submissions yet.</p>;
+  if (!submissions.length) return <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">No submissions yet.</p>;
   const winner =
     format === "poll" && correctOption
       ? [...submissions]
@@ -25,27 +25,27 @@ export const SubmissionTable = ({
       : undefined;
 
   return (
-    <div className="table-wrap">
-      <table>
+    <div className="[overflow-x:auto] border-[0] rounded-[0] bg-transparent">
+      <table className="w-full border-collapse text-left text-[11px]">
         <thead>
           <tr>
-            <th>Participant</th>
+            <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Participant</th>
             {format === "challenge" ? (
               <>
-                <th>Assigned challenge</th>
-                <th>Fun fact</th>
-                <th>Status</th>
+                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Assigned challenge</th>
+                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Fun fact</th>
+                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Status</th>
               </>
             ) : format === "question" ? (
               <>
-                <th>Question</th>
-                <th>Answer</th>
+                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Question</th>
+                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Answer</th>
               </>
             ) : (
-              <th>Vote</th>
+              <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Vote</th>
             )}
-            <th>Waitlist</th>
-            <th>Submitted</th>
+            <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Waitlist</th>
+            <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Submitted</th>
           </tr>
         </thead>
         <tbody>
@@ -54,19 +54,19 @@ export const SubmissionTable = ({
               key={submission.claim_id}
               className={
                 winner?.claim_id === submission.claim_id
-                  ? "poll-winner-row"
+                  ? "[&_td]:bg-[#f5f0df] [&_td]:text-[color:#333]"
                   : undefined
               }
             >
-              <td>
-                <strong>
+              <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">
+                <strong className="font-semibold text-[var(--ink)]">
                   {submission.first_name?.trim() ||
                     (submission.instagram
                       ? `@${submission.instagram}`
                       : submission.email)}
                 </strong>
                 {winner?.claim_id === submission.claim_id && (
-                  <span className="winner-star" title="First correct answer">
+                  <span className="text-[color:#a47a24] text-[14px]" title="First correct answer">
                     {" "}★
                   </span>
                 )}
@@ -75,24 +75,24 @@ export const SubmissionTable = ({
               </td>
               {format === "challenge" ? (
                 <>
-                  <td>{submission.prompt}</td>
-                  <td>{submission.fun_fact || "—"}</td>
-                  <td>
-                    <span className={`status status-${submission.status}`}>
+                  <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">{submission.prompt}</td>
+                  <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">{submission.fun_fact || "—"}</td>
+                  <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">
+                    <span className={`inline-flex items-center gap-1.5 p-[5px_8px] border-[1px_solid_#dedede] rounded-[4px] text-[color:#444] bg-transparent text-[9px] font-mono uppercase ${submission.status === "completed" ? "border-[#d7d7d7] bg-[#f1f1f1] text-[#222]" : "border-[#dedede] text-[#444]"}`}>
                       {submission.status}
                     </span>
                   </td>
                 </>
               ) : format === "question" ? (
                 <>
-                  <td>{question}</td>
-                  <td>{submission.answer}</td>
+                  <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">{question}</td>
+                  <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">{submission.answer}</td>
                 </>
               ) : (
-                <td>{submission.selected_option}</td>
+                <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">{submission.selected_option}</td>
               )}
-              <td>{submission.interest_opt_in ? "Yes" : "No"}</td>
-              <td>{formatDate(format === "poll" ? submission.vote_updated_at ?? submission.claimed_at : submission.claimed_at)}</td>
+              <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">{submission.interest_opt_in ? "Yes" : "No"}</td>
+              <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">{formatDate(format === "poll" ? submission.vote_updated_at ?? submission.claimed_at : submission.claimed_at)}</td>
             </tr>
           ))}
         </tbody>

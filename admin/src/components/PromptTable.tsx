@@ -40,16 +40,16 @@ export const PromptTable = ({
   };
 
   return (
-    <div className="table-wrap event-table-wrap">
-      <table className="event-table">
+    <div className="[overflow-x:auto] border-[0] rounded-[0] bg-transparent event-table-wrap">
+      <table className="min-w-[700px] [&_tbody_tr]:[transition:background_0.12s] [&_tbody_tr:hover]:bg-[#f7f7f7] [&_tbody_tr.selected]:bg-[#f7f7f7] w-full border-collapse text-left text-[11px]">
         <thead>
           <tr>
-            <th>Prompt</th>
-            <th>Status</th>
-            <th>Starts</th>
-            <th>Ends</th>
-            <th>Submissions</th>
-            <th>Actions</th>
+            <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Prompt</th>
+            <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Status</th>
+            <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Starts</th>
+            <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Ends</th>
+            <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Submissions</th>
+            <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -63,9 +63,9 @@ export const PromptTable = ({
                 key={prompt.id}
                 className={selectedId === prompt.id ? "selected" : ""}
               >
-                <td>
+                <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">
                   <button
-                    className="event-select"
+                    className="grid gap-1 p-[0] border-[0] text-[color:var(--ink)] bg-transparent text-left cursor-pointer [&_strong]:font-sans [&_small]:text-[color:var(--muted)] [&_small]:text-[9px] [&_small]:font-mono [&:focus-visible]:[outline:2px_solid_#777] [&:focus-visible]:[outline-offset:3px]"
                     type="button"
                     aria-pressed={selectedId === prompt.id}
                     onClick={() => onSelect(prompt.id)}
@@ -76,23 +76,23 @@ export const PromptTable = ({
                     </small>
                   </button>
                 </td>
-                <td>
+                <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">
                   <span
                     className={`rounded-full border px-2 py-1 font-mono text-[9px] uppercase ${status === "Closed" ? "border-rose-200 bg-rose-50 text-rose-800" : "border-stone-200 bg-stone-50 text-stone-600"}`}
                   >
                     {status}
                   </span>
                 </td>
-                <td>{formatDate(prompt.config.startTime)}</td>
-                <td>{formatDate(prompt.config.endTime)}</td>
-                <td>{prompt.claims.length}</td>
-                <td>
-                  <div className="event-copy-actions">
+                <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">{formatDate(prompt.config.startTime)}</td>
+                <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">{formatDate(prompt.config.endTime)}</td>
+                <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">{prompt.claims.length}</td>
+                <td className="border-t border-[#dedede] px-[9px] py-2 align-middle text-[#555]">
+                  <div className="flex items-center gap-1.5 max-[680px]:flex-wrap">
                     <button
                       className={
                         copied === `${prompt.id}:id`
-                          ? "event-copy-button copied"
-                          : "event-copy-button"
+                          ? "inline-flex items-center gap-1.5 p-[6px_9px] border-[1px_solid_#e2e2e2] rounded-[4px] text-[color:#555] bg-transparent text-[9px] font-mono cursor-pointer [&:hover]:border-[color:#999] [&:hover]:text-[color:#111] [&:hover]:bg-[#f7f7f7] [&.copied]:border-[color:#888] [&.copied]:text-[color:#111] [&.copied]:bg-[#f1f1f1] [&_svg]:w-[12px] [&_svg]:h-[12px] [&_svg]:[fill:none] [&_svg]:[stroke:currentColor] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:1.5] copied"
+                          : "inline-flex items-center gap-1.5 p-[6px_9px] border-[1px_solid_#e2e2e2] rounded-[4px] text-[color:#555] bg-transparent text-[9px] font-mono cursor-pointer [&:hover]:border-[color:#999] [&:hover]:text-[color:#111] [&:hover]:bg-[#f7f7f7] [&.copied]:border-[color:#888] [&.copied]:text-[color:#111] [&.copied]:bg-[#f1f1f1] [&_svg]:w-[12px] [&_svg]:h-[12px] [&_svg]:[fill:none] [&_svg]:[stroke:currentColor] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:1.5]"
                       }
                       type="button"
                       aria-label={
@@ -115,8 +115,8 @@ export const PromptTable = ({
                     <button
                       className={
                         copied === `${prompt.id}:url`
-                          ? "event-copy-button copied"
-                          : "event-copy-button"
+                          ? "inline-flex items-center gap-1.5 p-[6px_9px] border-[1px_solid_#e2e2e2] rounded-[4px] text-[color:#555] bg-transparent text-[9px] font-mono cursor-pointer [&:hover]:border-[color:#999] [&:hover]:text-[color:#111] [&:hover]:bg-[#f7f7f7] [&.copied]:border-[color:#888] [&.copied]:text-[color:#111] [&.copied]:bg-[#f1f1f1] [&_svg]:w-[12px] [&_svg]:h-[12px] [&_svg]:[fill:none] [&_svg]:[stroke:currentColor] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:1.5] copied"
+                          : "inline-flex items-center gap-1.5 p-[6px_9px] border-[1px_solid_#e2e2e2] rounded-[4px] text-[color:#555] bg-transparent text-[9px] font-mono cursor-pointer [&:hover]:border-[color:#999] [&:hover]:text-[color:#111] [&:hover]:bg-[#f7f7f7] [&.copied]:border-[color:#888] [&.copied]:text-[color:#111] [&.copied]:bg-[#f1f1f1] [&_svg]:w-[12px] [&_svg]:h-[12px] [&_svg]:[fill:none] [&_svg]:[stroke:currentColor] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:1.5]"
                       }
                       type="button"
                       aria-label={
@@ -142,7 +142,7 @@ export const PromptTable = ({
                       <small role="status">Copy failed</small>
                     )}
                     <button
-                      className="event-delete-button"
+                      className="inline-flex items-center gap-1.5 p-[6px_9px] border-[1px_solid_#e2e2e2] rounded-[4px] text-[color:#555] bg-transparent text-[9px] font-mono cursor-pointer [&:hover:not(:disabled)]:border-[color:#999] [&:hover:not(:disabled)]:text-[color:#111] [&:hover:not(:disabled)]:bg-[#f7f7f7] [&_svg]:w-[12px] [&_svg]:h-[12px] [&_svg]:[fill:none] [&_svg]:[stroke:currentColor] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:1.5] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.5]"
                       type="button"
                       aria-label={`Delete ${prompt.config.name ?? prompt.id}`}
                       title="Delete prompt and submissions"
