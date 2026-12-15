@@ -1,4 +1,4 @@
-type IconProps = { className?: string };
+type IconProps = { className?: string }
 
 export const ArrowUpRight = ({ className }: IconProps) => (
   <svg className={className} aria-hidden="true" viewBox="0 0 20 20" fill="none">
@@ -10,23 +10,15 @@ export const ArrowUpRight = ({ className }: IconProps) => (
       strokeLinejoin="round"
     />
   </svg>
-);
+)
 
 export const Instagram = ({ className }: IconProps) => (
   <svg className={className} aria-hidden="true" viewBox="0 0 24 24" fill="none">
-    <rect
-      x="3.5"
-      y="3.5"
-      width="17"
-      height="17"
-      rx="5"
-      stroke="currentColor"
-      strokeWidth="1.7"
-    />
+    <rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" strokeWidth="1.7" />
     <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7" />
     <circle cx="17.5" cy="6.7" r="1" fill="currentColor" />
   </svg>
-);
+)
 
 export const Checkmark = ({ className }: IconProps) => (
   <svg className={className} aria-hidden="true" viewBox="0 0 20 20" fill="none">
@@ -38,7 +30,7 @@ export const Checkmark = ({ className }: IconProps) => (
       strokeLinejoin="round"
     />
   </svg>
-);
+)
 
 export const Compass = ({ className }: IconProps) => (
   <svg className={className} aria-hidden="true" viewBox="0 0 20 20" fill="none">
@@ -50,7 +42,7 @@ export const Compass = ({ className }: IconProps) => (
       strokeLinejoin="round"
     />
   </svg>
-);
+)
 
 export const Asterisk = ({ className }: { className?: string }) => (
   <svg className={className} aria-hidden="true" viewBox="0 0 20 20" fill="none">
@@ -61,4 +53,4 @@ export const Asterisk = ({ className }: { className?: string }) => (
       strokeLinecap="round"
     />
   </svg>
-);
+)

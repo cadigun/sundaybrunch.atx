@@ -1,22 +1,22 @@
-import { Asterisk, Instagram } from "./icons";
+import { Asterisk, Instagram } from './icons'
 
 type ChallengeStatusCardProps = {
-  title: string;
-  emphasis: string;
-  message: string;
-  eventName?: string;
-  endTime?: string | null;
-  live?: "polite" | "assertive";
-};
+  title: string
+  emphasis: string
+  message: string
+  eventName?: string
+  endTime?: string | null
+  live?: 'polite' | 'assertive'
+}
 
 const formatEventEndTime = (value: string) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return null
   return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-};
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date)
+}
 
 export const ChallengeStatusCard = ({
   title,
@@ -24,9 +24,12 @@ export const ChallengeStatusCard = ({
   message,
   eventName,
   endTime,
-  live = "polite",
+  live = 'polite',
 }: ChallengeStatusCardProps) => (
-  <section className="scroll-mt-4 overflow-hidden rounded-[3px] bg-[#ffe9df] p-6 shadow-[0_22px_55px_rgba(33,26,47,0.18)]" aria-live={live}>
+  <section
+    className="scroll-mt-4 overflow-hidden rounded-[3px] bg-[#ffe9df] p-6 shadow-[0_22px_55px_rgba(33,26,47,0.18)]"
+    aria-live={live}
+  >
     <div className="flex items-center justify-between border-b border-[rgba(40,27,55,0.18)] pb-[17px] font-mono text-[9px] uppercase tracking-[0.09em] text-[rgba(40,27,55,0.58)]">
       <span>{eventName || "we've hit a bump"}</span>
       <Asterisk />
@@ -40,14 +43,10 @@ export const ChallengeStatusCard = ({
     <div className="mt-0 flex items-center gap-[10px]">
       <Instagram className="size-[17px] shrink-0" />
       <p className="m-0 text-[11px] leading-[1.5] text-[rgba(40,27,55,0.7)]">
-        Follow{" "}
-        <a
-          href="https://instagram.com/pasture.place"
-          target="_blank"
-          rel="noreferrer"
-        >
+        Follow{' '}
+        <a href="https://instagram.com/pasture.place" target="_blank" rel="noreferrer">
           <strong>@pasture.place</strong>
-        </a>{" "}
+        </a>{' '}
         for event updates and winner announcements.
       </p>
     </div>
@@ -57,4 +56,4 @@ export const ChallengeStatusCard = ({
       </p>
     )}
   </section>
-);
+)
