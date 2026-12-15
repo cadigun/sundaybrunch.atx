@@ -1,0 +1,2 @@
+ALTER TABLE events ADD COLUMN description TEXT NOT NULL DEFAULT '';
+ALTER TABLE events ADD COLUMN short_location TEXT NOT NULL DEFAULT '';
