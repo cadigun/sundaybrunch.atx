@@ -276,7 +276,7 @@ export const Dashboard = () => {
                     onSelect={setSelectedPromptId}
                     onDelete={deletePrompt}
                   />
-                  {selectedPrompt ? (
+                  {selectedPrompt && (
                     <PromptCard
                       prompt={selectedPrompt}
                       onEnd={endPrompt}
@@ -284,10 +284,6 @@ export const Dashboard = () => {
                       onClone={clonePrompt}
                       ending={endingPromptId === selectedPrompt.id}
                     />
-                  ) : (
-                    <p className="empty event-selection-hint">
-                      Select a prompt to see its details.
-                    </p>
                   )}
                 </>
               )}
