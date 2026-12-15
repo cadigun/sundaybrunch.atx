@@ -23,3 +23,15 @@ export const getLandingEvents = async (): Promise<EventRecord[]> => {
   if (!response.ok) throw new Error(body.error ?? 'Could not load events.')
   return Array.isArray(body.events) ? body.events : []
 }
+
+export const getLandingEvent = async (eventId: string): Promise<EventRecord | null> => {
+  const response = await fetch(`${apiBaseUrl}/api/v1/events/${encodeURIComponent(eventId)}`)
+  const body = (await response.json().catch(() => ({}))) as {
+    event?: EventRecord
+    error?: string
+  }
+
+  if (response.status === 404) return null
+  if (!response.ok) throw new Error(body.error ?? 'Could not load event.')
+  return body.event ?? null
+}

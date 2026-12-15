@@ -1,15 +1,60 @@
-import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { getLandingEvent, type EventRecord } from '../api/events'
 import { ArrowUpRight, Asterisk, Checkmark } from '../components/icons'
 import { usePageTitle } from '../hooks/usePageTitle'
 
 const ageRanges = ['20-24', '25-29', '30-34', '35-39']
 
-export const DinnerWaitlistPage = () => {
+type PageState = 'loading' | 'ready' | 'not-found' | 'error'
+
+const getEventDate = (value: string) => {
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/)
+  if (!match) return new Date(value)
+  const [, year, month, day, hour, minute] = match
+  return new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute))
+}
+
+export const EventPage = () => {
+  const { eventId = '' } = useParams()
+  const [event, setEvent] = useState<EventRecord | null>(null)
+  const [pageState, setPageState] = useState<PageState>('loading')
+  const [loadError, setLoadError] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [maxBudget, setMaxBudget] = useState(50)
+  const hasRsvpUrl = Boolean(event?.url?.trim())
 
-  usePageTitle('A Pasture Dinner | Pasture')
+  usePageTitle(`${event?.title || 'Event'} | Pasture`)
+
+  useEffect(() => {
+    let cancelled = false
+    setPageState('loading')
+    setEvent(null)
+    getLandingEvent(eventId)
+      .then((result) => {
+        if (cancelled) return
+        if (!result) {
+          setPageState('not-found')
+          return
+        }
+        setEvent(result)
+        setPageState('ready')
+      })
+      .catch((error: Error) => {
+        if (cancelled) return
+        setLoadError(error.message)
+        setPageState('error')
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [eventId])
+
+  const eventDate = event ? getEventDate(event.start_time) : null
+  const dateLabel = eventDate && Number.isFinite(eventDate.getTime())
+    ? new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeStyle: 'short' }).format(eventDate)
+    : 'date coming soon'
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -22,15 +67,28 @@ export const DinnerWaitlistPage = () => {
         <Link className="text-[21px] font-extrabold tracking-[-0.1em] sm:text-[25px]" to="/" aria-label="Pasture home">
           pasture
         </Link>
-        <Link
-          className={`inline-flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.08em] text-[#c5b7d0]
-            sm:gap-2 sm:text-[9px]`}
-          to="/#dinner"
-        >
-          <ArrowUpRight /> back to next events
-        </Link>
       </header>
 
+      {pageState === 'loading' && (
+        <section className="mx-auto mt-7 w-full max-w-[650px] p-5 text-center font-mono text-[10px] uppercase
+          tracking-[0.08em] text-[#c5b7d0] sm:mt-[54px]">
+          Loading event…
+        </section>
+      )}
+      {pageState === 'not-found' && (
+        <Navigate to="/404" replace />
+      )}
+      {pageState === 'ready' && hasRsvpUrl && <Navigate to="/404" replace />}
+      {pageState === 'error' && (
+        <section className="mx-auto mt-7 w-full max-w-[650px] rounded-[22px] bg-[#eadbd2] p-6 text-[#281b37] sm:mt-[54px]">
+          <h1 className="mb-2 text-3xl font-semibold">This event isn’t loading.</h1>
+          <p className="mb-5 text-sm">{loadError}</p>
+          <Link className="font-mono text-[9px] uppercase tracking-[0.08em] text-[#745e91]" to="/#upcoming">
+            Back to upcoming events
+          </Link>
+        </section>
+      )}
+      {pageState === 'ready' && event && !hasRsvpUrl && (
       <section
         className={`mx-auto mt-7 w-full max-w-[650px] rounded-[22px] bg-[#eadbd2] p-5 text-[#281b37] sm:mt-[54px]
           sm:rounded-[28px] sm:p-[clamp(28px,5vw,54px)]`}
@@ -43,13 +101,13 @@ export const DinnerWaitlistPage = () => {
           <span className="grid size-[23px] place-items-center rounded-full border border-[#281b37]/30 text-[#b45b50]">
             <Asterisk />
           </span>{' '}
-          next event · date coming soon
+          next event · {dateLabel} · {event.short_location || event.location}
         </div>
         <h1 className="mb-3.5 text-[clamp(48px,9vw,72px)] leading-[0.92] tracking-[-0.08em]" id="waitlist-title">
-          A Pasture <em className="font-serif font-normal italic tracking-[-0.07em] text-[#745e91]">Dinner.</em>
+          {event.title}
         </h1>
         <p className="mb-7 max-w-[465px] text-[13px] leading-[1.7] text-[#281b37]/75">
-          Tell us a little about yourself and we’ll get in touch with the date and dinner plans.
+          {event.description || 'Tell us a little about yourself and we’ll get in touch with the event details.'}
         </p>
 
         {submitted ? (
@@ -152,11 +210,12 @@ export const DinnerWaitlistPage = () => {
                 font-serif text-[19px] text-[#fff4e8] transition hover:-translate-y-0.5 hover:bg-[#49385e]`}
               type="submit"
             >
-              Join the waitlist <ArrowUpRight />
+              save my seat <ArrowUpRight />
             </button>
           </form>
         )}
       </section>
+      )}
     </main>
   )
 }

@@ -82,7 +82,7 @@ const EventName = ({ name }: { name: string }) => {
 
 const EventRow = ({ event }: { event: PreviewEvent }) => {
   const isExternal = Boolean(event.rsvpUrl)
-  const href = event.rsvpUrl || '#signup'
+  const href = event.rsvpUrl || `/e/${encodeURIComponent(event.id)}`
   const date = formatDateParts(event.startsAt)
   const countdownLabel = formatCountdownLabel(event.startsAt)
 
@@ -94,9 +94,9 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
         focus-visible:outline-offset-2 focus-visible:outline-[#ffd166] max-[800px]:gap-3
         max-[560px]:grid-cols-[42px_minmax(0,1fr)_24px] max-[560px]:gap-2 max-[560px]:px-1 max-[560px]:py-3`}
       href={href}
-      target={isExternal ? '_blank' : undefined}
-      rel={isExternal ? 'noreferrer' : undefined}
-      aria-label={`${event.name}${event.description ? `: ${event.description}` : ''}; ${formatDayLabel(event.startsAt)} at ${formatEventTime(event.startsAt)}, ${getShortLocation(event)}. ${isExternal ? event.rsvpTitle || 'RSVP' : 'Get event invites'}`}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`${event.name}${event.description ? `: ${event.description}` : ''}; ${formatDayLabel(event.startsAt)} at ${formatEventTime(event.startsAt)}, ${getShortLocation(event)}. ${event.rsvpUrl ? event.rsvpTitle || 'RSVP' : 'View event details'}`}
     >
       <span className="grid justify-items-center border-r border-[rgba(255,244,232,0.16)] pr-4 leading-none max-[560px]:pr-2">
         <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#ffd166]">{date.month}</span>
@@ -147,23 +147,25 @@ export const EventPreview = ({ events }: { events: PreviewEvent[] }) => {
 
   return (
     <section
-      className={`mx-auto mb-6 mt-2 w-[min(980px,calc(100%-96px))] rounded-[22px] border
+      className={`mx-auto mb-6 mt-2 w-[min(1220px,calc(100%-96px))] rounded-[22px] border
         border-[rgba(255,244,232,0.2)] bg-[rgba(255,244,232,0.035)] px-7 py-5 max-[800px]:px-[18px]
         max-[560px]:w-[calc(100%-40px)]`}
       aria-labelledby="upcoming-title"
     >
-      <h2
-        id="upcoming-title"
-        className="mb-2 ml-3 font-mono text-[9px] font-normal uppercase tracking-[0.14em] text-[#ffd166]"
-      >
-        coming up
-      </h2>
-      <div>
-        {events.slice(0, 5).map((event, index) => (
-          <div className={index > 0 ? 'border-t border-[rgba(255,244,232,0.14)]' : ''} key={event.id}>
-            <EventRow event={event} />
-          </div>
-        ))}
+      <div className="mx-auto w-full max-w-[980px]">
+        <h2
+          id="upcoming-title"
+          className="mb-2 ml-3 font-mono text-[9px] font-normal uppercase tracking-[0.14em] text-[#ffd166]"
+        >
+          coming up
+        </h2>
+        <div>
+          {events.slice(0, 5).map((event, index) => (
+            <div className={index > 0 ? 'border-t border-[rgba(255,244,232,0.14)]' : ''} key={event.id}>
+              <EventRow event={event} />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   )

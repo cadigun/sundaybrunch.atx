@@ -39,10 +39,28 @@ const GetLandingEvents = async (c: Context<AppEnv>) => {
   }
 }
 
+const GetLandingEvent = async (c: Context<AppEnv>) => {
+  try {
+    const event = await c.env.DB.prepare(
+      `SELECT id, title, description, start_time, location, short_location, region_code, status, url, url_label
+       FROM events
+       WHERE id = ? AND status = ?`,
+    )
+      .bind(c.req.param('eventId'), 'open')
+      .first()
+    if (!event) return c.json({ error: 'Event not found' }, 404)
+    return c.json({ event })
+  } catch {
+    return c.json({ ok: false, error: 'Could not load event' }, 500)
+  }
+}
+
 app.get('/health', health)
 app.get('/api/health', health)
 app.get('/v1/events', GetLandingEvents)
 app.get('/api/v1/events', GetLandingEvents)
+app.get('/v1/events/:eventId', GetLandingEvent)
+app.get('/api/v1/events/:eventId', GetLandingEvent)
 app.post('/v1/signup', PostSignup)
 app.post('/api/v1/signup', PostSignup)
 app.get('/v1/challenges/:eventId', GetChallenge)
