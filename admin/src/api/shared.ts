@@ -1,4 +1,5 @@
 export interface Env {
+  EVENTS_DB: D1Database;
   CHALLENGES_LOCAL: KVNamespace;
   CHALLENGES_PRODUCTION: KVNamespace;
   WAITLIST_LOCAL: KVNamespace;

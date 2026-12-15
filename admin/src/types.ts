@@ -44,6 +44,20 @@ export type PromptData = {
   claims: Submission[];
 };
 
+export type EventRecord = {
+  id: number;
+  created_time: string;
+  updated_time: string;
+  title: string;
+  start_time: string;
+  location: string;
+  region_code: string;
+  status: "pending" | "open" | "closed";
+  tags: string[];
+  url: string;
+  url_label: string | null;
+};
+
 export type Snapshot = {
   refreshedAt: string;
   source: string;

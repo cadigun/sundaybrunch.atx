@@ -166,7 +166,7 @@ export const PromptForm = ({
             }
           : {}),
       };
-      const response = await fetch("/admin/api/events", {
+      const response = await fetch("/admin/api/prompts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: id.trim(), config, store }),

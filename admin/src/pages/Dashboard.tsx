@@ -2,19 +2,18 @@ import { useEffect, useState } from "react";
 import { PromptCard } from "../components/PromptCard";
 import { PromptForm } from "../components/PromptForm";
 import { PromptTable } from "../components/PromptTable";
+import { EventsTable } from "../components/EventsTable";
+import { CreateEventForm } from "../components/CreateEventForm";
 import { EmailComposer } from "../components/EmailComposer";
 import { WaitlistTable } from "../components/WaitlistTable";
-import type { PromptData, WaitlistSignup } from "../types";
+import type { EventRecord, PromptData, WaitlistSignup } from "../types";
 
-type Tab = "prompts" | "waitlist" | "email";
+type Tab = "events" | "prompts" | "waitlist" | "email";
 type Store = "local" | "production";
 
 function tabFromPath(): Tab {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  if (path === "/events") {
-    window.history.replaceState(null, "", "/prompts");
-    return "prompts";
-  }
+  if (path === "/events") return "events";
   if (path === "/prompts") return "prompts";
   if (path === "/waitlist") return "waitlist";
   if (path === "/emails" || path === "/email") return "email";
@@ -28,6 +27,7 @@ export const Dashboard = () => {
       ? "production"
       : "local",
   );
+  const [events, setEvents] = useState<EventRecord[]>([]);
   const [prompts, setPrompts] = useState<PromptData[]>([]);
   const [selectedPromptId, setSelectedPromptId] = useState<string | null>(null);
   const [signups, setSignups] = useState<WaitlistSignup[]>([]);
@@ -57,7 +57,7 @@ export const Dashboard = () => {
     setDeletingPromptId(promptId);
     try {
       const response = await fetch(
-        `/admin/api/events/${encodeURIComponent(promptId)}?store=${store}`,
+        `/admin/api/prompts/${encodeURIComponent(promptId)}?store=${store}`,
         {
           method: "DELETE",
         },
@@ -83,7 +83,7 @@ export const Dashboard = () => {
     setEndingPromptId(promptId);
     try {
       const response = await fetch(
-        `/admin/api/events/${encodeURIComponent(promptId)}?store=${store}`,
+        `/admin/api/prompts/${encodeURIComponent(promptId)}?store=${store}`,
         { method: "PATCH" },
       );
       const body = await response.json();
@@ -107,7 +107,7 @@ export const Dashboard = () => {
     setEndingPromptId(promptId);
     try {
       const response = await fetch(
-        `/admin/api/events/${encodeURIComponent(promptId)}?store=${store}`,
+        `/admin/api/prompts/${encodeURIComponent(promptId)}?store=${store}`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -142,12 +142,18 @@ export const Dashboard = () => {
   useEffect(() => {
     setLoading(true);
     const request =
-      tab === "prompts"
-        ? fetch(`/admin/api/events?store=${store}`).then(async (response) => {
+      tab === "events"
+        ? fetch("/admin/api/events").then(async (response) => {
+            const body = await response.json();
+            if (!response.ok) throw new Error(body.error ?? "Could not load events.");
+            setEvents(Array.isArray(body.events) ? body.events : []);
+          })
+        : tab === "prompts"
+          ? fetch(`/admin/api/prompts?store=${store}`).then(async (response) => {
             const body = await response.json();
             if (!response.ok)
               throw new Error(body.error ?? "Could not load prompts.");
-            setPrompts(Array.isArray(body.events) ? body.events : []);
+            setPrompts(Array.isArray(body.prompts) ? body.prompts : []);
           })
         : tab === "waitlist"
           ? fetch(`/admin/api/waitlist?store=${store}`).then(
@@ -159,12 +165,12 @@ export const Dashboard = () => {
               },
             )
           : Promise.all([
-              fetch(`/admin/api/events?store=${store}`).then(
+              fetch(`/admin/api/prompts?store=${store}`).then(
                 async (response) => {
                   const body = await response.json();
                   if (!response.ok)
                     throw new Error(body.error ?? "Could not load prompts.");
-                  setPrompts(Array.isArray(body.events) ? body.events : []);
+                  setPrompts(Array.isArray(body.prompts) ? body.prompts : []);
                 },
               ),
               fetch(`/admin/api/waitlist?store=${store}`).then(
@@ -185,8 +191,10 @@ export const Dashboard = () => {
 
   const selectedPrompt = prompts.find((prompt) => prompt.id === selectedPromptId);
   const pageTitle =
-    tab === "prompts"
-      ? "Prompts"
+    tab === "events"
+      ? "Events"
+      : tab === "prompts"
+        ? "Prompts"
       : tab === "waitlist"
         ? "Waitlist"
         : "Send emails";
@@ -198,6 +206,13 @@ export const Dashboard = () => {
         </a>
         <p className="sidebar-label">Workspace</p>
         <nav className="side-nav" aria-label="Admin sections">
+          <a
+            href="/events"
+            className={tab === "events" ? "side-link active" : "side-link"}
+            aria-current={tab === "events" ? "page" : undefined}
+          >
+            Events
+          </a>
           <a
             href="/prompts"
             className={tab === "prompts" ? "side-link active" : "side-link"}
@@ -225,6 +240,7 @@ export const Dashboard = () => {
       <div className="main-panel">
         <header className="main-header">
           <h1>{pageTitle}</h1>
+{tab !== "events" && (
           <div
             className="environment-toggle"
             role="group"
@@ -243,13 +259,21 @@ export const Dashboard = () => {
               Production
             </button>
           </div>
+          )}
         </header>
 
         <div className="main-content">
-          {error && (
-            <p className="empty error" role="alert">
-              {error} Check your Wrangler session and admin Worker.
-            </p>
+          {tab === "events" && (
+            <section className="admin-section">
+              <div className="content-actions">
+                <CreateEventForm onSaved={() => setReload((value) => value + 1)} />
+              </div>
+              {loading ? (
+                <p className="empty">Loading events…</p>
+              ) : (
+                <EventsTable events={events} />
+              )}
+            </section>
           )}
 
           {tab === "prompts" && (
