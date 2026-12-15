@@ -305,11 +305,11 @@ export const EventsTable = ({
                   <td className="border-t border-[#dedede] px-[9px] py-3 align-middle text-[#555]">
                     <span
                       className={`rounded-full border px-2 py-1 font-mono text-[9px] uppercase ${
-                          event.status === 'closed'
-                            ? 'border-rose-200 bg-rose-50 text-rose-800'
-                            : event.status === 'open'
-                              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                              : 'border-stone-200 bg-stone-50 text-stone-600'
+                        event.status === 'closed'
+                          ? 'border-rose-200 bg-rose-50 text-rose-800'
+                          : event.status === 'open'
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                            : 'border-stone-200 bg-stone-50 text-stone-600'
                         }`}
                     >
                       {event.status}

@@ -1,54 +1,76 @@
-import { useEffect, useState } from 'react'
-
 export type PreviewEvent = {
   id: string
   name: string
+  description?: string
   startsAt: string
   location: string
+  shortLocation?: string
   rsvpUrl?: string
   rsvpTitle?: string
 }
 
-type CountdownParts = {
-  days: number
-  hours: number
-  minutes: number
-  seconds: number
+const getLocalDate = (value: string) => {
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/)
+  if (!match) return null
+  const [, year, month, day, hour, minute] = match
+  return new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute))
 }
 
-const getCountdownParts = (startsAt: string): CountdownParts | null => {
-  const millisecondsRemaining = new Date(startsAt).getTime() - Date.now()
-  if (millisecondsRemaining <= 0) return null
+const formatDayLabel = (startsAt: string) => {
+  const eventDate = getLocalDate(startsAt)
+  if (!eventDate) return ''
 
-  const totalSeconds = Math.floor(millisecondsRemaining / 1000)
+  const today = new Date()
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  const startOfEvent = new Date(eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate())
+  const dayDifference = Math.round((startOfEvent.getTime() - startOfToday.getTime()) / 86400000)
+
+  if (dayDifference === 0) return 'today'
+  if (dayDifference === 1) return 'tomorrow'
+  if (dayDifference > 1 && dayDifference < 7)
+    return `this ${new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(eventDate).toLowerCase()}`
+
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(eventDate).toLowerCase()
+}
+
+const formatCountdownLabel = (startsAt: string) => {
+  const eventDate = getLocalDate(startsAt)
+  if (!eventDate) return ''
+
+  const today = new Date()
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  const startOfEvent = new Date(eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate())
+  const dayDifference = Math.round((startOfEvent.getTime() - startOfToday.getTime()) / 86400000)
+
+  if (dayDifference === 0) return 'today'
+  if (dayDifference === 1) return 'tomorrow'
+  if (dayDifference > 1 && dayDifference < 7) return `in ${dayDifference} days`
+  return ''
+}
+
+const formatDateParts = (startsAt: string) => {
+  const eventDate = getLocalDate(startsAt)
+  if (!eventDate) return { month: '', day: '' }
   return {
-    days: Math.floor(totalSeconds / 86400),
-    hours: Math.floor((totalSeconds % 86400) / 3600),
-    minutes: Math.floor((totalSeconds % 3600) / 60),
-    seconds: totalSeconds % 60,
+    month: new Intl.DateTimeFormat('en-US', { month: 'short' }).format(eventDate).toLowerCase(),
+    day: String(eventDate.getDate()).padStart(2, '0'),
   }
 }
 
-const formatEventDate = (startsAt: string) => {
-  const match = startsAt.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/)
-  if (!match) return ''
-
-  const [, year, month, day, hour, minute] = match
-  const eventDate = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute)))
-
-  return new Intl.DateTimeFormat('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'UTC',
-  }).format(eventDate)
+const formatEventTime = (startsAt: string) => {
+  const eventDate = getLocalDate(startsAt)
+  if (!eventDate) return ''
+  return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' })
+    .format(eventDate)
+    .replace(':00', '')
+    .toLowerCase()
 }
+
+const getShortLocation = (event: PreviewEvent) =>
+  event.shortLocation?.trim() || event.location.split(/[·,]/, 1)[0].trim() || event.location
 
 const EventName = ({ name }: { name: string }) => {
   const [first, ...rest] = name.split(' & ')
-
   if (rest.length === 0) return <>{name}</>
 
   return (
@@ -58,82 +80,85 @@ const EventName = ({ name }: { name: string }) => {
   )
 }
 
-const CountdownUnit = ({ value, label }: { value: number; label: string }) => (
-  <div className="grid justify-items-center gap-2">
-    <span
-      className={`grid size-[76px] place-items-center rounded-full border border-[rgba(255,209,102,0.52)] font-serif
-        text-[34px] tabular-nums leading-none text-[#fff4e8] max-[800px]:size-[min(17vw,70px)]
-        max-[800px]:text-[clamp(25px,7vw,32px)]`}
+const EventRow = ({ event }: { event: PreviewEvent }) => {
+  const isExternal = Boolean(event.rsvpUrl)
+  const href = event.rsvpUrl || '#signup'
+  const date = formatDateParts(event.startsAt)
+  const countdownLabel = formatCountdownLabel(event.startsAt)
+
+  return (
+    <a
+      className={`group grid grid-cols-[54px_minmax(0,1fr)_32px] items-center gap-5 rounded-[14px] px-3 py-4
+        text-inherit no-underline
+        transition-colors hover:bg-[rgba(255,244,232,0.045)] focus-visible:outline focus-visible:outline-2
+        focus-visible:outline-offset-2 focus-visible:outline-[#ffd166] max-[800px]:gap-3
+        max-[560px]:grid-cols-[42px_minmax(0,1fr)_24px] max-[560px]:gap-2 max-[560px]:px-1 max-[560px]:py-3`}
+      href={href}
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noreferrer' : undefined}
+      aria-label={`${event.name}${event.description ? `: ${event.description}` : ''}; ${formatDayLabel(event.startsAt)} at ${formatEventTime(event.startsAt)}, ${getShortLocation(event)}. ${isExternal ? event.rsvpTitle || 'RSVP' : 'Get event invites'}`}
     >
-      {String(value).padStart(2, '0')}
-    </span>
-    <span
-      className={`font-mono text-[8px] uppercase tracking-[0.12em] text-[#c5b7d0] max-[800px]:text-[7px]
-        max-[800px]:tracking-[0.08em]`}
-    >
-      {label}
-    </span>
-  </div>
-)
+      <span className="grid justify-items-center border-r border-[rgba(255,244,232,0.16)] pr-4 leading-none max-[560px]:pr-2">
+        <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#ffd166]">{date.month}</span>
+        <span className="mt-1.5 font-serif text-[29px] tracking-[-0.05em] text-[#fff4e8] max-[560px]:text-[24px]">
+          {date.day}
+        </span>
+      </span>
+      <span className="min-w-0">
+        <span className="mb-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase
+          leading-[1.35] tracking-[0.06em] text-[#c5b7d0] max-[560px]:text-[10px]">
+          <span className="text-[#c5b7d0]">{formatEventTime(event.startsAt)}</span>
+          <span aria-hidden="true" className="text-[#c5b7d0]">·</span>
+          <span>{getShortLocation(event)}</span>
+          {countdownLabel && (
+            <span className="ml-1 border-l border-[rgba(255,244,232,0.2)] pl-2.5 text-[9px] text-[#ffd166]">
+              {countdownLabel}
+            </span>
+          )}
+        </span>
+        <span className="block truncate font-serif text-[clamp(24px,3vw,34px)] leading-[1.05] tracking-[-0.035em] text-[#fff4e8]">
+          <EventName name={event.name} />
+        </span>
+        {event.description && (
+          <span className="mt-1 block truncate text-[11px] leading-relaxed text-[#c5b7d0]">{event.description}</span>
+        )}
+      </span>
+      <span
+        className={`grid size-8 place-items-center rounded-full border border-[rgba(255,244,232,0.22)]
+          text-[#c5b7d0] transition-all group-hover:translate-x-1 group-hover:border-[#ffd166] group-hover:text-[#ffd166]
+          max-[560px]:size-6`}
+      >
+        <svg aria-hidden="true" className="size-[15px]" viewBox="0 0 16 16" fill="none">
+          <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+    </a>
+  )
+}
 
-const EventCountdown = ({ event }: { event: PreviewEvent }) => {
-  const [countdown, setCountdown] = useState(() => getCountdownParts(event.startsAt))
-
-  useEffect(() => {
-    const updateCountdown = () => setCountdown(getCountdownParts(event.startsAt))
-    updateCountdown()
-    const intervalId = window.setInterval(updateCountdown, 1000)
-    return () => window.clearInterval(intervalId)
-  }, [event.startsAt])
-
-  if (!countdown) return null
+export const EventPreview = ({ events }: { events: PreviewEvent[] }) => {
+  if (events.length === 0) return null
 
   return (
     <section
-      className={`mx-auto mb-6 mt-2 flex w-[min(1220px,calc(100%-96px))] items-center justify-between gap-[30px]
-        rounded-[28px] border border-[rgba(255,244,232,0.22)] bg-[rgba(255,244,232,0.035)] px-9 py-[30px]
-        max-[800px]:items-start max-[800px]:flex-col max-[800px]:gap-6 max-[800px]:px-[22px] max-[800px]:py-[26px]
+      className={`mx-auto mb-6 mt-2 w-[min(980px,calc(100%-96px))] rounded-[22px] border
+        border-[rgba(255,244,232,0.2)] bg-[rgba(255,244,232,0.035)] px-7 py-5 max-[800px]:px-[18px]
         max-[560px]:w-[calc(100%-40px)]`}
-      aria-label={`Countdown to ${event.name}`}
+      aria-labelledby="upcoming-title"
     >
-      <div className="flex-1">
-        <p className="mb-[10px] font-mono text-[9px] uppercase tracking-[0.14em] text-[#ffd166]">coming up</p>
-        <h2 className="mb-[9px] font-serif text-[clamp(29px,3.4vw,42px)] font-normal leading-[0.95] tracking-[-0.04em]">
-          <EventName name={event.name} />
-        </h2>
-        <p className="m-0 text-[11px] text-[#c5b7d0]">
-          <time dateTime={event.startsAt}>{formatEventDate(event.startsAt)}</time>
-        </p>
-        <p className="mb-0 mt-[5px] text-[11px] text-[#c5b7d0]">{event.location}</p>
-        {event.rsvpUrl && (
-          <a
-            className={`mt-[13px] inline-flex text-[11px] text-[rgba(255,244,232,0.82)] underline
-            decoration-[rgba(255,244,232,0.52)] underline-offset-[3px]`}
-            href={event.rsvpUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {event.rsvpTitle || 'RSVP'}
-          </a>
-        )}
-      </div>
-      <div
-        className="grid grid-cols-4 gap-3 max-[800px]:w-full max-[800px]:gap-1.5"
-        aria-label={`${countdown.days} days, ${countdown.hours} hours, ${countdown.minutes} minutes, ${countdown.seconds} seconds`}
+      <h2
+        id="upcoming-title"
+        className="mb-2 ml-3 font-mono text-[9px] font-normal uppercase tracking-[0.14em] text-[#ffd166]"
       >
-        <CountdownUnit value={countdown.days} label="days" />
-        <CountdownUnit value={countdown.hours} label="hours" />
-        <CountdownUnit value={countdown.minutes} label="minutes" />
-        <CountdownUnit value={countdown.seconds} label="seconds" />
+        coming up
+      </h2>
+      <div>
+        {events.slice(0, 5).map((event, index) => (
+          <div className={index > 0 ? 'border-t border-[rgba(255,244,232,0.14)]' : ''} key={event.id}>
+            <EventRow event={event} />
+          </div>
+        ))}
       </div>
     </section>
   )
 }
-
-export const EventPreview = ({ events }: { events: PreviewEvent[] }) => (
-  <>
-    {events.slice(0, 3).map((event) => (
-      <EventCountdown event={event} key={event.id} />
-    ))}
-  </>
-)

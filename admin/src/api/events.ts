@@ -48,14 +48,16 @@ export async function handleEventsApi(request: Request, env: Env, url: URL): Pro
       const statements = [
         database
           .prepare(
-            `INSERT INTO events (id, title, start_time, location, region_code, status, url, url_label)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO events (id, title, description, start_time, location, short_location, region_code, status, url, url_label)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .bind(
             id,
             body.title.trim(),
+            typeof body.description === 'string' ? body.description.trim() : '',
             body.start_time.trim(),
             body.location.trim(),
+            typeof body.short_location === 'string' ? body.short_location.trim() : '',
             body.region_code.trim().toLowerCase(),
             body.status,
             typeof body.url === 'string' ? body.url.trim() || null : null,
@@ -67,7 +69,7 @@ export async function handleEventsApi(request: Request, env: Env, url: URL): Pro
 
       const saved = await database
         .prepare(
-          `SELECT id, created_time, updated_time, title, start_time, location,
+          `SELECT id, created_time, updated_time, title, description, start_time, location, short_location,
           region_code, status, url, url_label
          FROM events WHERE id = ?`,
         )
@@ -83,8 +85,8 @@ export async function handleEventsApi(request: Request, env: Env, url: URL): Pro
   try {
     const result = await database
       .prepare(
-        `SELECT events.id, events.created_time, events.updated_time, events.title,
-        events.start_time, events.location, events.region_code, events.status,
+        `SELECT events.id, events.created_time, events.updated_time, events.title, events.description,
+        events.start_time, events.location, events.short_location, events.region_code, events.status,
         events.url, events.url_label, event_tags.tag
        FROM events
        LEFT JOIN event_tags ON event_tags.event_id = events.id
@@ -122,14 +124,16 @@ async function updateEvent(request: Request, database: D1Database, id: string) {
     await database.batch([
       database
         .prepare(
-          `UPDATE events SET title = ?, start_time = ?, location = ?,
+          `UPDATE events SET title = ?, description = ?, start_time = ?, location = ?, short_location = ?,
           region_code = ?, status = ?, url = ?, url_label = ?,
           updated_time = CURRENT_TIMESTAMP WHERE id = ?`,
         )
         .bind(
           body.title.trim(),
+          typeof body.description === 'string' ? body.description.trim() : '',
           body.start_time.trim(),
           body.location.trim(),
+          typeof body.short_location === 'string' ? body.short_location.trim() : '',
           body.region_code.trim().toLowerCase(),
           body.status,
           typeof body.url === 'string' ? body.url.trim() || null : null,
@@ -142,7 +146,7 @@ async function updateEvent(request: Request, database: D1Database, id: string) {
 
     const saved = await database
       .prepare(
-        `SELECT id, created_time, updated_time, title, start_time, location,
+        `SELECT id, created_time, updated_time, title, description, start_time, location, short_location,
         region_code, status, url, url_label FROM events WHERE id = ?`,
       )
       .bind(id)
@@ -177,8 +181,10 @@ function normalizeTags(value: unknown) {
 
 function isEventDraft(value: unknown): value is {
   title: string
+  description?: unknown
   start_time: string
   location: string
+  short_location?: unknown
   region_code: string
   status: EventRecord['status']
   tags?: unknown

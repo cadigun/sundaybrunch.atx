@@ -29,13 +29,15 @@ export const LandingPage = () => {
               Date.parse(event.start_time) > now,
           )
           .sort((a, b) => Date.parse(a.start_time) - Date.parse(b.start_time))
-          .slice(0, 3)
+          .slice(0, 5)
         setUpcomingEvents(
           upcoming.map((event) => ({
             id: event.id,
             name: event.title,
+            description: event.description,
             startsAt: event.start_time,
             location: event.location,
+            shortLocation: event.short_location,
             rsvpUrl: event.url ?? undefined,
             rsvpTitle: event.url_label ?? undefined,
           })),

@@ -3,8 +3,10 @@ import { apiBaseUrl } from './constant'
 export type EventRecord = {
   id: string
   title: string
+  description: string
   start_time: string
   location: string
+  short_location: string
   region_code: string
   status: 'pending' | 'open' | 'closed'
   url: string | null

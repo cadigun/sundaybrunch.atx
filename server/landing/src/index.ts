@@ -28,7 +28,7 @@ const health = (c: Context<AppEnv>) => c.json({ ok: true })
 const GetLandingEvents = async (c: Context<AppEnv>) => {
   try {
     const result = await c.env.DB.prepare(
-      `SELECT id, title, start_time, location, region_code, status, url, url_label
+      `SELECT id, title, description, start_time, location, short_location, region_code, status, url, url_label
        FROM events
        WHERE status = ?
        ORDER BY start_time ASC, id ASC`,

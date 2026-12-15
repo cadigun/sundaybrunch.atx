@@ -6,6 +6,7 @@
     "dev": "wrangler dev --config wrangler.local.jsonc",
     "predev": "npm run migrations",
     "migrations": "wrangler d1 migrations apply DB --local --config wrangler.local.jsonc",
+    "migrations:remote": "wrangler d1 migrations apply DB --remote --config wrangler.jsonc",
     "deploy": "wrangler deploy",
     "setup": "npm install && wrangler types",
     "launch": "npm run setup && wrangler deploy",

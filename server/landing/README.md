@@ -20,6 +20,12 @@ npm install
 npm run dev
 ```
 
+Apply pending migrations to the remote D1 database with:
+
+```sh
+npm run migrations:remote
+```
+
 ## Endpoints
 
 - `GET /health`

@@ -49,8 +49,10 @@ export type EventRecord = {
   created_time: string
   updated_time: string
   title: string
+  description: string
   start_time: string
   location: string
+  short_location: string
   region_code: string
   status: 'pending' | 'open' | 'closed'
   tags: string[]

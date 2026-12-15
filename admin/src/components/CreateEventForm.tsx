@@ -25,8 +25,10 @@ export const CreateEventForm = ({
   const [tagsText, setTagsText] = useState('')
   const [form, setForm] = useState<EventDraft>({
     title: '',
+    description: '',
     start_time: '',
     location: '',
+    short_location: '',
     region_code: 'atx',
     status: 'pending',
     tags: [],
@@ -40,8 +42,10 @@ export const CreateEventForm = ({
     if (eventToEdit) {
       setForm({
         title: eventToEdit.title,
+        description: eventToEdit.description ?? '',
         start_time: eventToEdit.start_time,
         location: eventToEdit.location,
+        short_location: eventToEdit.short_location ?? '',
         region_code: eventToEdit.region_code,
         status: eventToEdit.status,
         tags: eventToEdit.tags,
@@ -101,8 +105,10 @@ export const CreateEventForm = ({
       if (!isEditing) {
         setForm({
           title: '',
+          description: '',
           start_time: '',
           location: '',
+          short_location: '',
           region_code: 'atx',
           status: 'pending',
           tags: [],
@@ -204,17 +210,41 @@ export const CreateEventForm = ({
                   />
                 </label>
               </div>
+              <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
+                Short description
+                <textarea
+                  className={`w-full min-h-[74px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal
+                  text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200`}
+                  value={form.description}
+                  onChange={(event) => update('description', event.target.value)}
+                  placeholder="Girls night: dinner, martinis, & craft-cocktail haven"
+                  rows={2}
+                />
+              </label>
+              <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
+                Location
+                <input
+                  className={`w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal
+                  text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200`}
+                  value={form.location}
+                  onChange={(event) => update('location', event.target.value)}
+                  required
+                />
+              </label>
               <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2">
                 <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
-                  Location
+                  Short location
                   <input
                     className={`w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs
                     font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2
                     focus:ring-stone-200`}
-                    value={form.location}
-                    onChange={(event) => update('location', event.target.value)}
-                    required
+                    value={form.short_location}
+                    onChange={(event) => update('short_location', event.target.value)}
+                    placeholder="East Austin"
                   />
+                  <span className="font-normal text-stone-400">
+                    Shown in the upcoming events list; defaults to Location.
+                  </span>
                 </label>
                 <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                   Region code
