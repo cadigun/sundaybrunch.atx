@@ -92,7 +92,7 @@ const EventCountdown = ({ event }: { event: PreviewEvent }) => {
 
   return (
     <section
-      className="mx-auto mb-6 mt-2 flex w-[min(1220px,calc(100%-96px))] items-center justify-between gap-[30px] rounded-[28px] border border-[rgba(255,244,232,0.22)] bg-[rgba(255,244,232,0.035)] px-9 py-[30px] max-[800px]:items-start max-[800px]:flex-col max-[800px]:gap-6 max-[800px]:px-[22px] max-[800px]:py-[26px]"
+      className="mx-auto mb-6 mt-2 flex w-[min(1220px,calc(100%-96px))] items-center justify-between gap-[30px] rounded-[28px] border border-[rgba(255,244,232,0.22)] bg-[rgba(255,244,232,0.035)] px-9 py-[30px] max-[800px]:items-start max-[800px]:flex-col max-[800px]:gap-6 max-[800px]:px-[22px] max-[800px]:py-[26px] max-[560px]:w-[calc(100%-40px)]"
       aria-label={`Countdown to ${event.name}`}
     >
       <div className="flex-1">

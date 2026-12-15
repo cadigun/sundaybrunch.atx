@@ -72,12 +72,12 @@ export const LandingPage = () => {
 
   return (
     <div className="min-h-screen overflow-hidden bg-[#211a2f] font-sans text-[#fff4e8]">
-      <header className="mx-auto flex h-[116px] w-[min(1220px,calc(100%-96px))] items-center justify-between">
+      <header className="mx-auto flex h-[116px] w-[min(1220px,calc(100%-96px))] items-center justify-between max-[560px]:h-[88px] max-[560px]:w-[calc(100%-40px)]">
         <a className="text-[25px] font-extrabold leading-none tracking-[-0.1em]" href="#top" aria-label="Pasture home">
           pasture
         </a>
         <nav className="flex items-center gap-[13px]" aria-label="Main navigation">
-          <a className="inline-flex items-center gap-2.5 rounded-full border border-[rgba(255,244,232,0.22)] px-[22px] py-[13px] font-serif text-lg leading-[normal] transition-colors hover:bg-[#fff4e8] hover:text-[#211a2f] max-[560px]:px-[15px] max-[560px]:py-[11px] max-[560px]:text-base" href="#signup">
+          <a className="inline-flex items-center gap-2.5 rounded-full border border-[rgba(255,244,232,0.22)] px-[22px] py-[13px] font-serif text-lg leading-[normal] transition-colors hover:bg-[#fff4e8] hover:text-[#211a2f] max-[560px]:px-[15px] max-[560px]:py-[11px] max-[560px]:text-base" href="#upcoming">
             explore <Compass />
           </a>
           <a
@@ -93,7 +93,7 @@ export const LandingPage = () => {
       </header>
 
       <main id="top">
-        <section className="mx-auto grid min-h-[580px] w-[min(1220px,calc(100%-96px))] grid-cols-[47%_53%] items-center py-10 max-[800px]:flex max-[800px]:min-h-0 max-[800px]:flex-col max-[800px]:items-stretch max-[800px]:gap-[45px] max-[800px]:pt-[55px] max-[800px]:pb-[75px]">
+        <section className="mx-auto grid min-h-[580px] w-[min(1220px,calc(100%-96px))] grid-cols-[47%_53%] items-center py-10 max-[800px]:flex max-[800px]:min-h-0 max-[800px]:flex-col max-[800px]:items-stretch max-[800px]:gap-[45px] max-[800px]:pt-[55px] max-[800px]:pb-[75px] max-[560px]:w-[calc(100%-40px)] max-[560px]:gap-[30px] max-[560px]:pt-[24px] max-[560px]:pb-[50px]">
           <div className="relative z-[3] pb-[35px] max-[800px]:p-0">
             <h1 className="mb-[26px] max-w-[650px] text-[clamp(61px,7.7vw,105px)] font-bold leading-[0.88] tracking-[-0.08em] max-[800px]:text-[clamp(55px,14vw,85px)]">
               come solo.
@@ -104,7 +104,7 @@ export const LandingPage = () => {
               Pasture is a social platform for Christians to make friends over
               coffee, dinner and whatever makes a good plan.
             </p>
-            <a className="inline-flex items-center gap-2.5 rounded-full bg-[#ff8066] px-[22px] py-[15px] font-serif text-lg text-[#211a2f] transition hover:-translate-y-0.5 hover:bg-[#c5b7d0]" href="#signup">
+            <a className="inline-flex items-center gap-2.5 rounded-full bg-[#ff8066] px-[22px] py-[15px] font-serif text-lg text-[#211a2f] transition hover:-translate-y-0.5 hover:bg-[#c5b7d0]" href="#upcoming">
               I'm interested <ArrowUpRight />
             </a>
             <p className="mt-4 flex items-center gap-[9px] font-mono text-[9px] uppercase tracking-[0.08em] text-[#c5b7d0]">
@@ -140,9 +140,11 @@ export const LandingPage = () => {
           </div>
         </section>
 
-        <EventPreview events={upcomingEvents} />
+        <div id="upcoming">
+          <EventPreview events={upcomingEvents} />
+        </div>
 
-        <section className="mx-auto flex w-[min(1220px,calc(100%-96px))] items-center justify-between gap-6 border-t border-[rgba(255,244,232,0.22)] py-[27px] pb-[30px] max-[800px]:block">
+        <section className="mx-auto flex w-[min(1220px,calc(100%-96px))] items-center justify-between gap-6 border-t border-[rgba(255,244,232,0.22)] py-[27px] pb-[30px] max-[800px]:block max-[560px]:w-[calc(100%-40px)]">
           <p className="m-0 font-serif text-[clamp(24px,3vw,37px)]">
             find your people. <em className="text-[#c5b7d0]">the table is set.</em>
           </p>
@@ -153,7 +155,7 @@ export const LandingPage = () => {
           </div>
         </section>
 
-        <section className="mx-auto grid w-[min(1220px,calc(100%-96px))] grid-cols-[0.9fr_1.1fr] items-center gap-[12%] rounded-[34px] bg-[#ddd7f4] px-[6%] py-[125px] pb-[126px] max-[800px]:grid-cols-1 max-[800px]:gap-12 max-[800px]:py-[85px] max-[800px]:pb-[90px]" id="signup">
+        <section className="mx-auto grid w-[min(1220px,calc(100%-96px))] grid-cols-[0.9fr_1.1fr] items-center gap-[12%] rounded-[34px] bg-[#ddd7f4] px-[6%] py-[125px] pb-[126px] max-[800px]:grid-cols-1 max-[800px]:gap-12 max-[800px]:py-[85px] max-[800px]:pb-[90px] max-[560px]:w-[calc(100%-40px)]" id="signup">
           <div className="pl-[8%] max-[800px]:pl-0">
             <h2 className="mb-[25px] max-w-[420px] text-[clamp(50px,6vw,83px)] font-bold leading-[0.98] tracking-[-0.08em] text-[#211a2f]">
               <span className="mb-[0.14em] block">Living in</span>
@@ -173,7 +175,7 @@ export const LandingPage = () => {
         </section>
       </main>
 
-      <footer className="mx-auto flex min-h-[120px] w-[min(1220px,calc(100%-96px))] items-center justify-between gap-6 border-t border-[rgba(255,244,232,0.22)] max-[800px]:min-h-[145px] max-[800px]:flex-wrap max-[800px]:py-[25px]">
+      <footer className="mx-auto flex min-h-[120px] w-[min(1220px,calc(100%-96px))] items-center justify-between gap-6 max-[800px]:min-h-[145px] max-[800px]:flex-wrap max-[800px]:py-[25px] max-[560px]:w-[calc(100%-40px)]">
         <a className="text-[25px] font-extrabold leading-none tracking-[-0.1em]" href="#top">
           pasture
         </a>
