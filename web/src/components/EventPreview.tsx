@@ -61,18 +61,18 @@ const EventName = ({ name }: { name: string }) => {
 
   return (
     <>
-      {first} <span className="meetup-countdown-separator">&amp;</span>{" "}
+      {first} <span className="text-[0.78em] text-[#c5b7d0]">&amp;</span>{" "}
       {rest.join(" & ")}
     </>
   );
 };
 
 const CountdownUnit = ({ value, label }: { value: number; label: string }) => (
-  <div className="meetup-countdown-unit">
-    <span className="meetup-countdown-value">
+  <div className="grid justify-items-center gap-2">
+    <span className="grid size-[76px] place-items-center rounded-full border border-[rgba(255,209,102,0.52)] font-serif text-[34px] tabular-nums leading-none text-[#fff4e8] max-[800px]:size-[min(17vw,70px)] max-[800px]:text-[clamp(25px,7vw,32px)]">
       {String(value).padStart(2, "0")}
     </span>
-    <span className="meetup-countdown-label">{label}</span>
+    <span className="font-mono text-[8px] uppercase tracking-[0.12em] text-[#c5b7d0] max-[800px]:text-[7px] max-[800px]:tracking-[0.08em]">{label}</span>
   </div>
 );
 
@@ -92,19 +92,19 @@ const EventCountdown = ({ event }: { event: PreviewEvent }) => {
 
   return (
     <section
-      className="meetup-countdown page-width"
+      className="mx-auto mb-6 mt-2 flex w-[min(1220px,calc(100%-96px))] items-center justify-between gap-[30px] rounded-[28px] border border-[rgba(255,244,232,0.22)] bg-[rgba(255,244,232,0.035)] px-9 py-[30px] max-[800px]:items-start max-[800px]:flex-col max-[800px]:gap-6 max-[800px]:px-[22px] max-[800px]:py-[26px]"
       aria-label={`Countdown to ${event.name}`}
     >
-      <div className="meetup-countdown-copy">
-        <p className="meetup-countdown-kicker">coming up</p>
-        <h2><EventName name={event.name} /></h2>
-        <p className="meetup-countdown-date">
+      <div className="flex-1">
+        <p className="mb-[10px] font-mono text-[9px] uppercase tracking-[0.14em] text-[#ffd166]">coming up</p>
+        <h2 className="mb-[9px] font-serif text-[clamp(29px,3.4vw,42px)] font-normal leading-[0.95] tracking-[-0.04em]"><EventName name={event.name} /></h2>
+        <p className="m-0 text-[11px] text-[#c5b7d0]">
           <time dateTime={event.startsAt}>{formatEventDate(event.startsAt)}</time>
         </p>
-        <p className="meetup-countdown-location">{event.location}</p>
+        <p className="mb-0 mt-[5px] text-[11px] text-[#c5b7d0]">{event.location}</p>
         {event.rsvpUrl && (
           <a
-            className="meetup-countdown-cta"
+            className="mt-[13px] inline-flex text-[11px] text-[rgba(255,244,232,0.82)] underline decoration-[rgba(255,244,232,0.52)] underline-offset-[3px]"
             href={event.rsvpUrl}
             target="_blank"
             rel="noreferrer"
@@ -114,7 +114,7 @@ const EventCountdown = ({ event }: { event: PreviewEvent }) => {
         )}
       </div>
       <div
-        className="meetup-countdown-units"
+        className="grid grid-cols-4 gap-3 max-[800px]:w-full max-[800px]:gap-1.5"
         aria-label={`${countdown.days} days, ${countdown.hours} hours, ${countdown.minutes} minutes, ${countdown.seconds} seconds`}
       >
         <CountdownUnit value={countdown.days} label="days" />

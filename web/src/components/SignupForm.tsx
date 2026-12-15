@@ -11,9 +11,9 @@ type SignupEntry = {
 };
 
 const SignupCardCopy = () => (
-  <div className="signup-card-copy">
-    <p>join the interest list</p>
-    <h3>stay in the loop.</h3>
+  <div className="px-0.5 pb-3 pt-7">
+    <p className="mb-2 font-mono text-[8px] uppercase tracking-[0.12em] text-[rgba(40,27,55,0.58)]">join the interest list</p>
+    <h3 className="m-0 max-w-[250px] text-[clamp(24px,2.5vw,29px)] font-bold leading-[0.98] tracking-[-0.07em]">stay in the loop.</h3>
   </div>
 );
 
@@ -53,9 +53,9 @@ const SignupForm = () => {
 
   if (status === "saved") {
     return (
-      <div className="signup-success" role="status">
-        <p className="signup-success-kicker">you’re on the list.</p>
-        <h3>see you at the table.</h3>
+      <div className="px-0.5 pb-3 pt-7" role="status">
+        <p className="mb-2.5 font-mono text-[8px] uppercase tracking-[0.12em] text-[rgba(40,27,55,0.58)]">you’re on the list.</p>
+        <h3 className="m-0 max-w-[250px] text-[29px] font-bold leading-[0.98] tracking-[-0.07em]">see you at the table.</h3>
       </div>
     );
   }
@@ -63,12 +63,12 @@ const SignupForm = () => {
   return (
     <>
       <SignupCardCopy />
-      <form className="signup-form" onSubmit={handleSubmit}>
+      <form className="mt-[15px] grid gap-2" onSubmit={handleSubmit}>
         <label className="sr-only" htmlFor="signup-email">
           Email address
         </label>
         <input
-          className="form-line"
+          className="min-h-12 w-full border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)] px-3.5 text-[11px] text-[rgba(40,27,55,0.64)] outline-none placeholder:text-[rgba(40,27,55,0.64)] focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.12)]"
           id="signup-email"
           name="email"
           type="email"
@@ -82,7 +82,7 @@ const SignupForm = () => {
           City or area
         </label>
         <input
-          className="form-line"
+          className="min-h-12 w-full border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)] px-3.5 text-[11px] text-[rgba(40,27,55,0.64)] outline-none placeholder:text-[rgba(40,27,55,0.64)] focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.12)]"
           id="signup-city"
           name="city"
           type="text"
@@ -92,17 +92,14 @@ const SignupForm = () => {
           onChange={(event) => setCity(event.target.value)}
         />
         <button
-          className="form-submit"
+          className="flex min-h-12 items-center justify-between border border-[#211a2f] bg-[#211a2f] px-3.5 font-serif text-lg text-[#fff4e8] disabled:cursor-wait disabled:opacity-70"
           type="submit"
           disabled={status === "saving"}
         >
           {status === "saving" ? "saving…" : "get on the list"}
           <Checkmark />
         </button>
-        <p
-          className={`form-message${status === "error" ? " form-message-error" : ""}`}
-          role="status"
-        >
+        <p className={`m-0 mt-2 font-mono text-[8px] text-[rgba(40,27,55,0.58)] ${status === "error" ? "font-bold text-red-700" : ""}`} role="status">
           {status === "error" && "Something went wrong. Please try again."}
         </p>
       </form>

@@ -41,7 +41,7 @@ export async function handleEventsApi(
     }
 
     try {
-      const id = generateIdToken(15);
+      const id = generateIdToken(10);
       const tags = [...new Set(
         (Array.isArray(body.tags) ? body.tags : [])
           .filter((tag): tag is string => typeof tag === "string")

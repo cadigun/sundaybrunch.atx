@@ -1,5 +1,7 @@
-export const ArrowUpRight = () => (
-  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+type IconProps = { className?: string };
+
+export const ArrowUpRight = ({ className }: IconProps) => (
+  <svg className={className} aria-hidden="true" viewBox="0 0 20 20" fill="none">
     <path
       d="M5.5 14.5 14.5 5.5M7 5.5h7.5V13"
       stroke="currentColor"
@@ -10,8 +12,8 @@ export const ArrowUpRight = () => (
   </svg>
 );
 
-export const Instagram = () => (
-  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+export const Instagram = ({ className }: IconProps) => (
+  <svg className={className} aria-hidden="true" viewBox="0 0 24 24" fill="none">
     <rect
       x="3.5"
       y="3.5"
@@ -26,8 +28,8 @@ export const Instagram = () => (
   </svg>
 );
 
-export const Checkmark = () => (
-  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+export const Checkmark = ({ className }: IconProps) => (
+  <svg className={className} aria-hidden="true" viewBox="0 0 20 20" fill="none">
     <path
       d="m4 10.5 3.8 3.8L16 6.5"
       stroke="currentColor"
@@ -38,8 +40,8 @@ export const Checkmark = () => (
   </svg>
 );
 
-export const Compass = () => (
-  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+export const Compass = ({ className }: IconProps) => (
+  <svg className={className} aria-hidden="true" viewBox="0 0 20 20" fill="none">
     <circle cx="10" cy="10" r="7.2" stroke="currentColor" strokeWidth="1.5" />
     <path
       d="m12.9 7.1-1.7 4.1-4.1 1.7 1.7-4.1 4.1-1.7Z"
