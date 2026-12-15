@@ -104,7 +104,7 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
           {date.day}
         </span>
       </span>
-      <span className="min-w-0">
+      <span className="flex min-w-0 flex-col justify-between">
         <span className="mb-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase
           leading-[1.35] tracking-[0.03em] text-[#c5b7d0] max-[560px]:text-[10px]">
           <span className="text-[#c5b7d0]">{formatEventTime(event.startsAt)}</span>
