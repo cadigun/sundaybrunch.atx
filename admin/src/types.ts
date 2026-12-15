@@ -45,7 +45,7 @@ export type PromptData = {
 };
 
 export type EventRecord = {
-  id: number;
+  id: string;
   created_time: string;
   updated_time: string;
   title: string;
@@ -67,6 +67,7 @@ export type Snapshot = {
 
 export type WaitlistSignup = {
   email: string;
+  kv_key?: string;
   city?: string;
   submitted_at: string;
   instagram?: string;

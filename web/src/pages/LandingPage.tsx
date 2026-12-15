@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import friendsImage from "../assets/friends.webp";
 import foodImage from "../assets/food.webp";
@@ -10,15 +10,52 @@ import {
   Compass,
   Instagram,
 } from "../components/icons";
-import {
-  coffeeMeetupDetails,
-  MeetupCountdown,
-} from "../components/MeetupCountdown";
+import { EventPreview, type PreviewEvent } from "../components/EventPreview";
 import { SignupCard } from "../components/SignupForm";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { getLandingEvents } from "../api/events";
 
 export const LandingPage = () => {
+  const [upcomingEvents, setUpcomingEvents] = useState<PreviewEvent[]>([]);
   usePageTitle("Pasture — Come solo. Leave with new friends.");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getLandingEvents()
+      .then((events) => {
+        if (cancelled) return;
+        const now = Date.now();
+        const upcoming = events
+          .filter(
+            (event) =>
+              event.status === "open" &&
+              Number.isFinite(Date.parse(event.start_time)) &&
+              Date.parse(event.start_time) > now,
+          )
+          .sort(
+            (a, b) => Date.parse(a.start_time) - Date.parse(b.start_time),
+          )
+          .slice(0, 3);
+        setUpcomingEvents(
+          upcoming.map((event) => ({
+            id: event.id,
+            name: event.title,
+            startsAt: event.start_time,
+            location: event.location,
+            rsvpUrl: event.url ?? undefined,
+            rsvpTitle: event.url_label ?? undefined,
+          })),
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setUpcomingEvents([]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const scrollToSignup = () => {
@@ -102,7 +139,7 @@ export const LandingPage = () => {
           </div>
         </section>
 
-        <MeetupCountdown details={coffeeMeetupDetails} />
+        <EventPreview events={upcomingEvents} />
 
         <section className="one-line page-width">
           <p>

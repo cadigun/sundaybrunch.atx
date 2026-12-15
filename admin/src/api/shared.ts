@@ -1,10 +1,15 @@
 export interface Env {
-  EVENTS_DB: D1Database;
+  EVENTS_DB_LOCAL: D1Database;
+  EVENTS_DB_PRODUCTION: D1Database;
   CHALLENGES_LOCAL: KVNamespace;
   CHALLENGES_PRODUCTION: KVNamespace;
   WAITLIST_LOCAL: KVNamespace;
   WAITLIST_PRODUCTION: KVNamespace;
   BREVO_API_KEY?: string;
+}
+
+export function selectEventsDatabase(env: Env, store: string | null) {
+  return store === "local" ? env.EVENTS_DB_LOCAL : env.EVENTS_DB_PRODUCTION;
 }
 
 export type EventConfig = {

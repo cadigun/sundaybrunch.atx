@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --config wrangler.local.jsonc",
     "predev": "npm run migrations",
-    "migrations": "wrangler d1 migrations apply DB --local",
+    "migrations": "wrangler d1 migrations apply DB --local --config wrangler.local.jsonc",
     "deploy": "wrangler deploy",
     "setup": "npm install && wrangler types",
     "launch": "npm run setup && wrangler deploy",

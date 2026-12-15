@@ -141,9 +141,11 @@ export const Dashboard = () => {
 
   useEffect(() => {
     setLoading(true);
+    setError("");
+    if (tab === "events") setEvents([]);
     const request =
       tab === "events"
-        ? fetch("/admin/api/events").then(async (response) => {
+        ? fetch(`/admin/api/events?store=${store}`).then(async (response) => {
             const body = await response.json();
             if (!response.ok) throw new Error(body.error ?? "Could not load events.");
             setEvents(Array.isArray(body.events) ? body.events : []);
@@ -261,15 +263,24 @@ export const Dashboard = () => {
         </header>
 
         <div className="w-[min(1500px,_100%)] p-[22px_30px_40px] max-[900px]:[padding-inline:22px] max-[680px]:p-[16px_16px_30px]">
+          {error && (
+            <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-[12px] text-red-800" role="alert">
+              {error}
+            </p>
+          )}
           {tab === "events" && (
             <section className="grid gap-4 pb-[42px]">
               <div className="flex justify-end">
-                <CreateEventForm onSaved={() => setReload((value) => value + 1)} />
+                <CreateEventForm store={store} onSaved={() => setReload((value) => value + 1)} />
               </div>
               {loading ? (
                 <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">Loading events…</p>
               ) : (
-                <EventsTable events={events} />
+                <EventsTable
+                  events={events}
+                  store={store}
+                  onChanged={() => setReload((value) => value + 1)}
+                />
               )}
             </section>
           )}
@@ -317,7 +328,19 @@ export const Dashboard = () => {
               {loading ? (
                 <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">Loading waitlist…</p>
               ) : (
-                <WaitlistTable signups={signups} />
+                <WaitlistTable
+                  signups={signups}
+                  store={store}
+                  onDeleted={(key) =>
+                    setSignups((current) =>
+                      current.filter(
+                        (signup) =>
+                          (signup.kv_key ??
+                            `signup:${encodeURIComponent(signup.email)}`) !== key,
+                      ),
+                    )
+                  }
+                />
               )}
             </section>
           )}

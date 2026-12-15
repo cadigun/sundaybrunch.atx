@@ -5,9 +5,15 @@
   "compatibility_date": "2026-11-06",
   "d1_databases": [
     {
-      "binding": "EVENTS_DB",
+      "binding": "EVENTS_DB_LOCAL",
       "database_name": "pasture-landing-db",
       "database_id": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "binding": "EVENTS_DB_PRODUCTION",
+      "database_name": "pasture-landing-db",
+      "database_id": "a517d1c3-9310-4a58-82ca-4ae274a6178a",
+      "remote": true
     }
   ],
   "workers_dev": false,

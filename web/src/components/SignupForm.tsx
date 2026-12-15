@@ -11,9 +11,9 @@ type SignupEntry = {
 };
 
 const SignupCardCopy = () => (
-  <div className="px-0.5 pt-7 pb-3">
-    <p className="mb-2 font-mono text-[8px] uppercase tracking-[0.12em] text-[#281b37]/60">join the interest list</p>
-    <h3 className="m-0 max-w-[250px] text-[clamp(24px,2.5vw,29px)] leading-[0.98] tracking-[-0.07em]">stay in the loop.</h3>
+  <div className="signup-card-copy">
+    <p>join the interest list</p>
+    <h3>stay in the loop.</h3>
   </div>
 );
 
@@ -53,9 +53,9 @@ const SignupForm = () => {
 
   if (status === "saved") {
     return (
-      <div className="px-0.5 pt-7 pb-3" role="status">
-        <p className="mb-2.5 font-mono text-[8px] uppercase tracking-[0.12em] text-[#281b37]/60">you’re on the list.</p>
-        <h3 className="m-0 max-w-[250px] text-[29px] leading-[0.98] tracking-[-0.07em]">see you at the table.</h3>
+      <div className="signup-success" role="status">
+        <p className="signup-success-kicker">you’re on the list.</p>
+        <h3>see you at the table.</h3>
       </div>
     );
   }
@@ -63,12 +63,12 @@ const SignupForm = () => {
   return (
     <>
       <SignupCardCopy />
-      <form className="mt-4 grid gap-2" onSubmit={handleSubmit}>
+      <form className="signup-form" onSubmit={handleSubmit}>
         <label className="sr-only" htmlFor="signup-email">
           Email address
         </label>
         <input
-          className="min-h-12 w-full border border-[#281b37]/25 bg-white/25 px-3.5 text-[11px] text-[#281b37]/65 outline-none placeholder:text-[#281b37]/65 focus:border-[#281b37] focus:ring-2 focus:ring-[#281b37]/10"
+          className="form-line"
           id="signup-email"
           name="email"
           type="email"
@@ -82,7 +82,7 @@ const SignupForm = () => {
           City or area
         </label>
         <input
-          className="min-h-12 w-full border border-[#281b37]/25 bg-white/25 px-3.5 text-[11px] text-[#281b37]/65 outline-none placeholder:text-[#281b37]/65 focus:border-[#281b37] focus:ring-2 focus:ring-[#281b37]/10"
+          className="form-line"
           id="signup-city"
           name="city"
           type="text"
@@ -92,7 +92,7 @@ const SignupForm = () => {
           onChange={(event) => setCity(event.target.value)}
         />
         <button
-          className="flex min-h-12 items-center justify-between border border-[#281b37] bg-[#281b37] px-3.5 font-serif text-lg text-[#fff4e8] disabled:cursor-wait disabled:opacity-70"
+          className="form-submit"
           type="submit"
           disabled={status === "saving"}
         >
@@ -100,7 +100,7 @@ const SignupForm = () => {
           <Checkmark />
         </button>
         <p
-          className={`m-0 mt-2 font-mono text-[8px] text-[#281b37]/60 ${status === "error" ? "font-bold text-red-700" : ""}`}
+          className={`form-message${status === "error" ? " form-message-error" : ""}`}
           role="status"
         >
           {status === "error" && "Something went wrong. Please try again."}

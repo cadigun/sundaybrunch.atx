@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pasture-landing-api-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-04",
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pasture-landing-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "workers_dev": true,
+  "kv_namespaces": [
+    {
+      "binding": "PASTURE_LANDING_WAITLIST",
+      "id": "2a9626a621034fcebed2cfa496c14c64"
+    },
+    {
+      "binding": "PASTURE_LANDING_CHALLENGE",
+      "id": "c221eb80a29442c8b49adc75bf8a8743",
+      "preview_id": "7a6da2941b6b4fc99870d158cf26c016"
+    }
+  ]
+}

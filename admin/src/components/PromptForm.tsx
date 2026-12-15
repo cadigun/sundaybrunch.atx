@@ -1,16 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { generateIdToken } from "../lib/ids";
 import type { PromptData, EventConfig } from "../types";
 
 type PromptDraft = { template: string; optionsText: string };
 
 const newPrompt = (): PromptDraft => ({ template: "", optionsText: "" });
-const generatePromptId = () => {
-  const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
-  const random = crypto.getRandomValues(new Uint8Array(8));
-  return Array.from(random, (byte) => alphabet[byte % alphabet.length]).join(
-    "",
-  );
-};
 
 function parseOptions(value: string) {
   const options: Record<string, string[]> = {};
@@ -79,7 +73,7 @@ export const PromptForm = ({
   useEffect(() => {
     if (!cloneSource) return;
     const config = cloneSource.config;
-    setId(generatePromptId());
+    setId(generateIdToken());
     setName(config.name ?? cloneSource.id);
     setFormat(config.format ?? "challenge");
     setParticipantFields(config.participantFields ?? ["email", "instagram"]);
@@ -261,7 +255,7 @@ export const PromptForm = ({
                       type="button"
                       aria-label="Generate random ID"
                       title="Generate random ID"
-                      onClick={() => setId(generatePromptId())}
+                      onClick={() => setId(generateIdToken())}
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M4 7h3l10 10h3M4 17h3L17 7h3M17 4h3v3M17 17h3v3" />

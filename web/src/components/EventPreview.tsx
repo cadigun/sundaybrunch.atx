@@ -1,19 +1,12 @@
 import { useEffect, useState } from "react";
 
-export type MeetupEventDetails = {
+export type PreviewEvent = {
+  id: string;
   name: string;
   startsAt: string;
   location: string;
-  rsvpUrl: string;
+  rsvpUrl?: string;
   rsvpTitle?: string;
-};
-
-export const coffeeMeetupDetails: MeetupEventDetails | null = {
-  name: "coffee & community",
-  startsAt: "2027-01-09T10:00:00",
-  location: "Medici Roasting - Springdale · 1023 Springdale Rd, Austin TX",
-  rsvpUrl: "https://partiful.com/e/03a1UfcYop7lCFiY7jO4",
-  rsvpTitle: "RSVP on Partiful",
 };
 
 type CountdownParts = {
@@ -28,7 +21,6 @@ const getCountdownParts = (startsAt: string): CountdownParts | null => {
   if (millisecondsRemaining <= 0) return null;
 
   const totalSeconds = Math.floor(millisecondsRemaining / 1000);
-
   return {
     days: Math.floor(totalSeconds / 86400),
     hours: Math.floor((totalSeconds % 86400) / 3600),
@@ -62,15 +54,6 @@ const formatEventDate = (startsAt: string) => {
   }).format(eventDate);
 };
 
-const CountdownUnit = ({ value, label }: { value: number; label: string }) => (
-  <div className="meetup-countdown-unit">
-    <span className="meetup-countdown-value">
-      {String(value).padStart(2, "0")}
-    </span>
-    <span className="meetup-countdown-label">{label}</span>
-  </div>
-);
-
 const EventName = ({ name }: { name: string }) => {
   const [first, ...rest] = name.split(" & ");
 
@@ -84,54 +67,51 @@ const EventName = ({ name }: { name: string }) => {
   );
 };
 
-export const MeetupCountdown = ({
-  details,
-}: {
-  details: MeetupEventDetails | null;
-}) => {
+const CountdownUnit = ({ value, label }: { value: number; label: string }) => (
+  <div className="meetup-countdown-unit">
+    <span className="meetup-countdown-value">
+      {String(value).padStart(2, "0")}
+    </span>
+    <span className="meetup-countdown-label">{label}</span>
+  </div>
+);
+
+const EventCountdown = ({ event }: { event: PreviewEvent }) => {
   const [countdown, setCountdown] = useState(() =>
-    details ? getCountdownParts(details.startsAt) : null,
+    getCountdownParts(event.startsAt),
   );
 
   useEffect(() => {
-    if (!details) {
-      setCountdown(null);
-      return;
-    }
-
-    const updateCountdown = () =>
-      setCountdown(getCountdownParts(details.startsAt));
+    const updateCountdown = () => setCountdown(getCountdownParts(event.startsAt));
     updateCountdown();
     const intervalId = window.setInterval(updateCountdown, 1000);
     return () => window.clearInterval(intervalId);
-  }, [details]);
+  }, [event.startsAt]);
 
-  if (!details || !countdown) return null;
+  if (!countdown) return null;
 
   return (
     <section
       className="meetup-countdown page-width"
-      aria-label={`Countdown to ${details.name}`}
+      aria-label={`Countdown to ${event.name}`}
     >
       <div className="meetup-countdown-copy">
         <p className="meetup-countdown-kicker">coming up</p>
-        <h2>
-          <EventName name={details.name} />
-        </h2>
+        <h2><EventName name={event.name} /></h2>
         <p className="meetup-countdown-date">
-          <time dateTime={details.startsAt}>
-            {formatEventDate(details.startsAt)}
-          </time>
+          <time dateTime={event.startsAt}>{formatEventDate(event.startsAt)}</time>
         </p>
-        <p className="meetup-countdown-location">{details.location}</p>
-        <a
-          className="meetup-countdown-cta"
-          href={details.rsvpUrl}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {details.rsvpTitle || "RSVP"}
-        </a>
+        <p className="meetup-countdown-location">{event.location}</p>
+        {event.rsvpUrl && (
+          <a
+            className="meetup-countdown-cta"
+            href={event.rsvpUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {event.rsvpTitle || "RSVP"}
+          </a>
+        )}
       </div>
       <div
         className="meetup-countdown-units"
@@ -145,3 +125,11 @@ export const MeetupCountdown = ({
     </section>
   );
 };
+
+export const EventPreview = ({ events }: { events: PreviewEvent[] }) => (
+  <>
+    {events.slice(0, 3).map((event) => (
+      <EventCountdown event={event} key={event.id} />
+    ))}
+  </>
+);

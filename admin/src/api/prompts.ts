@@ -26,11 +26,10 @@ export async function handlePromptsApi(
         config?: EventConfig;
         store?: string;
       } | null;
-      if (!body?.id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.id)) {
+      if (typeof body?.id !== "string" || !body.id.trim()) {
         return Response.json(
           {
-            error:
-              "Use a lowercase event ID with letters, numbers, and hyphens.",
+            error: "Event ID is required.",
           },
           { status: 400, headers: jsonHeaders },
         );
