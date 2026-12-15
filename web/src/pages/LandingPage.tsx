@@ -10,7 +10,10 @@ import {
   Compass,
   Instagram,
 } from "../components/icons";
-import { DinnerRsvp } from "../components/DinnerRsvp";
+import {
+  coffeeMeetupDetails,
+  MeetupCountdown,
+} from "../components/MeetupCountdown";
 import { SignupCard } from "../components/SignupForm";
 import { usePageTitle } from "../hooks/usePageTitle";
 
@@ -37,7 +40,7 @@ export const LandingPage = () => {
           pasture
         </a>
         <nav className="header-nav" aria-label="Main navigation">
-          <a href="#dinner">
+          <a href="#signup">
             explore <Compass />
           </a>
           <a
@@ -64,11 +67,11 @@ export const LandingPage = () => {
               Pasture is a social platform for Christians to make friends over
               coffee, dinner and whatever makes a good plan.
             </p>
-            <a className="primary-button" href="#dinner">
-              Find your dinner <ArrowUpRight />
+            <a className="primary-button" href="#signup">
+              I'm interested <ArrowUpRight />
             </a>
             <p className="hero-note">
-              <span className="live-dot" /> next up: dinner in Austin, TX
+              <span className="live-dot" /> first stop: Austin, TX
             </p>
           </div>
 
@@ -99,7 +102,7 @@ export const LandingPage = () => {
           </div>
         </section>
 
-        <DinnerRsvp />
+        <MeetupCountdown details={coffeeMeetupDetails} />
 
         <section className="one-line page-width">
           <p>

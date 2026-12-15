@@ -44,7 +44,7 @@ export const EventTable = ({
       <table className="event-table">
         <thead>
           <tr>
-            <th>Event</th>
+            <th>Prompt</th>
             <th>Status</th>
             <th>Starts</th>
             <th>Ends</th>
@@ -97,11 +97,11 @@ export const EventTable = ({
                       type="button"
                       aria-label={
                         copied === `${event.id}:id`
-                          ? "Event ID copied"
-                          : "Copy event ID"
+                          ? "Prompt ID copied"
+                          : "Copy prompt ID"
                       }
                       title={
-                        copied === `${event.id}:id` ? "Copied" : "Copy event ID"
+                        copied === `${event.id}:id` ? "Copied" : "Copy prompt ID"
                       }
                       onClick={() => void copy(event.id, "id")}
                     >
@@ -121,13 +121,13 @@ export const EventTable = ({
                       type="button"
                       aria-label={
                         copied === `${event.id}:url`
-                          ? "Event URL copied"
-                          : "Copy event URL"
+                          ? "Prompt URL copied"
+                          : "Copy prompt URL"
                       }
                       title={
                         copied === `${event.id}:url`
                           ? "Copied"
-                          : "Copy event URL"
+                          : "Copy prompt URL"
                       }
                       onClick={() => void copy(event.id, "url")}
                     >
@@ -145,7 +145,7 @@ export const EventTable = ({
                       className="event-delete-button"
                       type="button"
                       aria-label={`Delete ${event.config.name ?? event.id}`}
-                      title="Delete event and submissions"
+                      title="Delete prompt and submissions"
                       disabled={deletingId === event.id}
                       onClick={() =>
                         onDelete(

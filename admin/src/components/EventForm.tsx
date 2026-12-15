@@ -172,7 +172,7 @@ export const EventForm = ({
         body: JSON.stringify({ id: id.trim(), config, store }),
       });
       const body = await response.json();
-      if (!response.ok) throw new Error(body.error ?? "Could not save event.");
+      if (!response.ok) throw new Error(body.error ?? "Could not save prompt.");
 
       closeModal();
       onSaved();
@@ -180,7 +180,7 @@ export const EventForm = ({
       setError(
         saveError instanceof Error
           ? saveError.message
-          : "Could not save event.",
+          : "Could not save prompt.",
       );
     } finally {
       setSaving(false);
@@ -198,7 +198,7 @@ export const EventForm = ({
           setOpen(true);
         }}
       >
-        Create event
+        Create prompt
       </button>
       {open && (
         <div
@@ -218,8 +218,7 @@ export const EventForm = ({
           >
             <header className="modal-header">
               <div>
-                <p className="eyebrow">Events</p>
-                <h2 id="create-event-title">{cloneSource ? "Clone event" : "Create event"}</h2>
+                <h2 id="create-event-title">{cloneSource ? "Clone" : "Create"}</h2>
               </div>
               <button
                 className="modal-close"
@@ -233,7 +232,7 @@ export const EventForm = ({
             <form className="event-form" onSubmit={submit}>
               <div className="form-grid">
                 <label>
-                  Event title
+                  Title
                   <input
                     value={name}
                     onChange={(event) => setName(event.target.value)}
@@ -242,7 +241,7 @@ export const EventForm = ({
                   />
                 </label>
                 <label>
-                  Event ID
+                  ID
                   <div className="event-id-field">
                     <input
                       value={id}
@@ -260,8 +259,8 @@ export const EventForm = ({
                     <button
                       className="icon-button generate-id"
                       type="button"
-                      aria-label="Generate random event ID"
-                      title="Generate random event ID"
+                      aria-label="Generate random ID"
+                      title="Generate random ID"
                       onClick={() => setId(generateEventId())}
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -271,7 +270,7 @@ export const EventForm = ({
                   </div>
                 </label>
                 <label>
-                  Event format
+                  Format
                   <select
                     value={format}
                     onChange={(event) => {
@@ -287,7 +286,7 @@ export const EventForm = ({
               </div>
               <div className="form-grid schedule-grid">
                 <label>
-                  Starts
+                  Start Time
                   <input
                     type="datetime-local"
                     value={startTime}
@@ -295,7 +294,7 @@ export const EventForm = ({
                   />
                 </label>
                 <label>
-                  Ends
+                  End Time
                   <input
                     type="datetime-local"
                     value={endTime}
@@ -306,7 +305,7 @@ export const EventForm = ({
               {format === "challenge" && (
                 <>
                   <div className="prompt-editor-heading">
-                    <h3>Challenge prompt pool</h3>
+                    <h3>Topics</h3>
                     <button
                       className="text-button"
                       type="button"
@@ -314,15 +313,15 @@ export const EventForm = ({
                         setPrompts((current) => [...current, newPrompt()])
                       }
                     >
-                      + Add prompt
+                      + Add
                     </button>
                   </div>
                   <div className="prompt-editor-list">
                     {prompts.map((prompt, index) => (
                       <fieldset className="prompt-editor" key={index}>
-                        <legend>Prompt {index + 1}</legend>
+                        <legend>Topic {index + 1}</legend>
                         <label>
-                          Prompt text
+                          Description
                           <textarea
                             value={prompt.template}
                             onChange={(event) =>
@@ -337,7 +336,7 @@ export const EventForm = ({
                           />
                         </label>
                         <label>
-                          Optional choices, one placeholder per line
+                          Optional parameters
                           <textarea
                             value={prompt.optionsText}
                             onChange={(event) =>
@@ -364,7 +363,7 @@ export const EventForm = ({
                               )
                             }
                           >
-                            Remove prompt
+                            Remove
                           </button>
                         )}
                       </fieldset>
@@ -486,7 +485,7 @@ export const EventForm = ({
                   type="submit"
                   disabled={saving}
                 >
-                  {saving ? "Saving…" : cloneSource ? "Create cloned event" : "Save event"}
+                  {saving ? "Saving…" : "Save"}
                 </button>
               </div>
             </form>

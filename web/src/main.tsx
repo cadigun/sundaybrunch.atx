@@ -29,6 +29,11 @@ const ChallengePage = lazy(() =>
     default: ChallengePage,
   })),
 );
+const DinnerWaitlistPage = lazy(() =>
+  import("./pages/DinnerWaitlistPage").then(({ DinnerWaitlistPage }) => ({
+    default: DinnerWaitlistPage,
+  })),
+);
 
 const RouteLoading = () => null;
 
@@ -36,7 +41,8 @@ const App = () => (
   <Suspense fallback={<RouteLoading />}>
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route path="/c/:eventId" element={<ChallengePage />} />
+      <Route path="/c/:promptId" element={<ChallengePage />} />
+      {/* <Route path="/dinner/:eventId" element={<DinnerWaitlistPage />} /> */}
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route
