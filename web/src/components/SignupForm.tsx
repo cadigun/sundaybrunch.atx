@@ -74,7 +74,9 @@ const SignupForm = () => {
           Email address
         </label>
         <input
-          className="min-h-12 w-full border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)] px-3.5 text-[11px] text-[rgba(40,27,55,0.64)] outline-none placeholder:text-[rgba(40,27,55,0.64)] focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.12)]"
+          className={`min-h-12 w-full border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)] px-3.5 text-[11px]
+            text-[rgba(40,27,55,0.64)] outline-none placeholder:text-[rgba(40,27,55,0.64)] focus:border-[#211a2f]
+            focus:ring-[3px] focus:ring-[rgba(40,27,55,0.12)]`}
           id="signup-email"
           name="email"
           type="email"
@@ -88,7 +90,9 @@ const SignupForm = () => {
           City or area
         </label>
         <input
-          className="min-h-12 w-full border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)] px-3.5 text-[11px] text-[rgba(40,27,55,0.64)] outline-none placeholder:text-[rgba(40,27,55,0.64)] focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.12)]"
+          className={`min-h-12 w-full border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)] px-3.5 text-[11px]
+            text-[rgba(40,27,55,0.64)] outline-none placeholder:text-[rgba(40,27,55,0.64)] focus:border-[#211a2f]
+            focus:ring-[3px] focus:ring-[rgba(40,27,55,0.12)]`}
           id="signup-city"
           name="city"
           type="text"
@@ -98,7 +102,8 @@ const SignupForm = () => {
           onChange={(event) => setCity(event.target.value)}
         />
         <button
-          className="flex min-h-12 items-center justify-between border border-[#211a2f] bg-[#211a2f] px-3.5 font-serif text-lg text-[#fff4e8] disabled:cursor-wait disabled:opacity-70"
+          className={`flex min-h-12 items-center justify-between border border-[#211a2f] bg-[#211a2f] px-3.5 font-serif
+            text-lg text-[#fff4e8] disabled:cursor-wait disabled:opacity-70`}
           type="submit"
           disabled={status === 'saving'}
         >
@@ -106,7 +111,8 @@ const SignupForm = () => {
           <Checkmark />
         </button>
         <p
-          className={`m-0 mt-2 font-mono text-[8px] text-[rgba(40,27,55,0.58)] ${status === 'error' ? 'font-bold text-red-700' : ''}`}
+          className={`m-0 mt-2 font-mono text-[8px] text-[rgba(40,27,55,0.58)]
+            ${status === 'error' ? 'font-bold text-red-700' : ''}`}
           role="status"
         >
           {status === 'error' && 'Something went wrong. Please try again.'}

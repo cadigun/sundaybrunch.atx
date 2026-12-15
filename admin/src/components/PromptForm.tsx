@@ -165,7 +165,10 @@ export const PromptForm = ({
   return (
     <div className="flex justify-end">
       <button
-        className="min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff] bg-[var(--ink)] text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s] [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.45]"
+        className={`min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff]
+          bg-[var(--ink)] text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s]
+          [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff] [&:disabled]:cursor-wait
+          [&:disabled]:opacity-[0.45]`}
         type="button"
         onClick={() => {
           resetFields()
@@ -183,7 +186,8 @@ export const PromptForm = ({
           }}
         >
           <section
-            className="w-[min(720px,_100%)] max-h-[min(850px,_calc(100vh_-_44px))] [overflow-y:auto] border-[1px_solid_var(--line)] rounded-[8px] bg-[#fff] shadow-[0_24px_80px_#00000030]"
+            className={`w-[min(720px,_100%)] max-h-[min(850px,_calc(100vh_-_44px))] [overflow-y:auto]
+            border-[1px_solid_var(--line)] rounded-[8px] bg-[#fff] shadow-[0_24px_80px_#00000030]`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-prompt-title"
@@ -191,7 +195,10 @@ export const PromptForm = ({
               if (event.key === 'Escape') closeModal()
             }}
           >
-            <header className="sticky top-[0] z-[1] flex items-center justify-between p-[19px_22px] [border-bottom:1px_solid_var(--line)] bg-[#fff] [&_.eyebrow]:mb-[5px] [&_h2]:text-[20px]">
+            <header
+              className={`sticky top-[0] z-[1] flex items-center justify-between p-[19px_22px]
+              [border-bottom:1px_solid_var(--line)] bg-[#fff] [&_.eyebrow]:mb-[5px] [&_h2]:text-[20px]`}
+            >
               <div>
                 <h2
                   id="create-prompt-title"
@@ -201,7 +208,9 @@ export const PromptForm = ({
                 </h2>
               </div>
               <button
-                className="grid w-[34px] h-[34px] [place-items:center] border-[1px_solid_var(--line)] rounded-[6px] text-[color:#555] bg-[#fff] text-[23px] leading-[1] cursor-pointer [&:hover]:text-[color:#111] [&:hover]:bg-[#f5f5f5]"
+                className={`grid w-[34px] h-[34px] [place-items:center] border-[1px_solid_var(--line)] rounded-[6px]
+                text-[color:#555] bg-[#fff] text-[23px] leading-[1] cursor-pointer [&:hover]:text-[color:#111]
+                [&:hover]:bg-[#f5f5f5]`}
                 type="button"
                 aria-label="Close dialog"
                 onClick={closeModal}
@@ -210,11 +219,15 @@ export const PromptForm = ({
               </button>
             </header>
             <form className="grid gap-5 p-5" onSubmit={submit}>
-              <div className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] [align-items:start] gap-[14px] max-[680px]:grid-cols-[1fr] form-grid">
+              <div
+                className={`grid grid-cols-[repeat(2,_minmax(0,_1fr))] [align-items:start] gap-[14px]
+                max-[680px]:grid-cols-[1fr] form-grid`}
+              >
                 <label className="grid gap-1.5 text-[11px] font-semibold text-[#444]">
                   Title
                   <input
-                    className="w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200"
+                    className={`w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs
+                    text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200`}
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     placeholder="Sunday Table"
@@ -225,7 +238,8 @@ export const PromptForm = ({
                   ID
                   <div className="flex items-center gap-2 [&_input]:min-w-0">
                     <input
-                      className="w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200"
+                      className={`w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs
+                      text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200`}
                       value={id}
                       onChange={(event) => setId(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
                       placeholder="sunday-table"
@@ -233,7 +247,11 @@ export const PromptForm = ({
                       required
                     />
                     <button
-                      className="grid w-[40px] h-[40px] flex-none [place-items:center] border-[1px_solid_var(--line)] rounded-[5px] text-[color:var(--ink)] bg-[#fff] cursor-pointer [&:hover]:bg-[#f2f2f2] [&_svg]:w-[18px] [&_svg]:h-[18px] [&_svg]:[fill:none] [&_svg]:[stroke:currentColor] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:1.7] generate-id"
+                      className={`grid w-[40px] h-[40px] flex-none [place-items:center] border-[1px_solid_var(--line)]
+                      rounded-[5px] text-[color:var(--ink)] bg-[#fff] cursor-pointer [&:hover]:bg-[#f2f2f2]
+                      [&_svg]:w-[18px] [&_svg]:h-[18px] [&_svg]:[fill:none] [&_svg]:[stroke:currentColor]
+                      [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:1.7]
+                      generate-id`}
                       type="button"
                       aria-label="Generate random ID"
                       title="Generate random ID"
@@ -248,7 +266,8 @@ export const PromptForm = ({
                 <label className="grid gap-1.5 text-[11px] font-semibold text-[#444]">
                   Format
                   <select
-                    className="w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200"
+                    className={`w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs
+                    text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200`}
                     value={format}
                     onChange={(event) => {
                       setFormat(event.target.value as typeof format)
@@ -261,11 +280,15 @@ export const PromptForm = ({
                   </select>
                 </label>
               </div>
-              <div className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] [align-items:start] gap-[14px] max-[680px]:grid-cols-[1fr] form-grid schedule-grid">
+              <div
+                className={`grid grid-cols-[repeat(2,_minmax(0,_1fr))] [align-items:start] gap-[14px]
+                max-[680px]:grid-cols-[1fr] form-grid schedule-grid`}
+              >
                 <label className="grid gap-1.5 text-[11px] font-semibold text-[#444]">
                   Start Time
                   <input
-                    className="w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200"
+                    className={`w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs
+                    text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200`}
                     type="datetime-local"
                     value={startTime}
                     onChange={(event) => setStartTime(event.target.value)}
@@ -274,7 +297,8 @@ export const PromptForm = ({
                 <label className="grid gap-1.5 text-[11px] font-semibold text-[#444]">
                   End Time
                   <input
-                    className="w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200"
+                    className={`w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs
+                    text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200`}
                     type="datetime-local"
                     value={endTime}
                     onChange={(event) => setEndTime(event.target.value)}
@@ -283,10 +307,15 @@ export const PromptForm = ({
               </div>
               {format === 'challenge' && (
                 <>
-                  <div className="flex items-center justify-between gap-3 [&_h3]:m-[0] [&_h3]:text-[color:var(--ink)] [&_h3]:text-[13px] [&_h3]:font-semibold">
+                  <div
+                    className={`flex items-center justify-between gap-3 [&_h3]:m-[0] [&_h3]:text-[color:var(--ink)]
+                    [&_h3]:text-[13px] [&_h3]:font-semibold`}
+                  >
                     <h3>Topics</h3>
                     <button
-                      className="p-[0] border-[0] text-[color:#555] bg-transparent text-[10px] font-mono cursor-pointer [&:hover]:text-[color:#000] [&:hover]:[text-decoration:underline] [&:disabled]:[cursor:default] [&:disabled]:opacity-[0.4]"
+                      className={`p-[0] border-[0] text-[color:#555] bg-transparent text-[10px] font-mono cursor-pointer
+                      [&:hover]:text-[color:#000] [&:hover]:[text-decoration:underline] [&:disabled]:[cursor:default]
+                      [&:disabled]:opacity-[0.4]`}
                       type="button"
                       onClick={() => setPrompts((current) => [...current, newPrompt()])}
                     >
@@ -296,14 +325,19 @@ export const PromptForm = ({
                   <div className="grid gap-[10px]">
                     {prompts.map((prompt, index) => (
                       <fieldset
-                        className="grid grid-cols-[1fr_1fr] gap-[11px] p-[14px] border-[1px_solid_var(--line)] rounded-[4px] [&_legend]:p-[0_6px] [&_legend]:text-[color:var(--muted)] [&_legend]:text-[9px] [&_legend]:font-mono [&_legend]:uppercase max-[680px]:grid-cols-[1fr] max-[680px]:[&_label:first-of-type]:[grid-column:auto] max-[680px]:p-[11px] max-[680px]:rounded-[4px]"
+                        className={`grid grid-cols-[1fr_1fr] gap-[11px] p-[14px] border-[1px_solid_var(--line)]
+                        rounded-[4px] [&_legend]:p-[0_6px] [&_legend]:text-[color:var(--muted)] [&_legend]:text-[9px]
+                        [&_legend]:font-mono [&_legend]:uppercase max-[680px]:grid-cols-[1fr]
+                        max-[680px]:[&_label:first-of-type]:[grid-column:auto] max-[680px]:p-[11px]
+                        max-[680px]:rounded-[4px]`}
                         key={index}
                       >
                         <legend>Topic {index + 1}</legend>
                         <label className="grid gap-1.5 text-[11px] font-semibold text-[#444]">
                           Description
                           <textarea
-                            className="w-full min-h-[76px] resize-y rounded border border-[#dedede] bg-white px-3 py-2 text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200"
+                            className={`w-full min-h-[76px] resize-y rounded border border-[#dedede] bg-white px-3 py-2
+                            text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200`}
                             value={prompt.template}
                             onChange={(event) => updatePrompt(index, 'template', event.target.value)}
                             placeholder="Take a picture with someone wearing {color}."
@@ -313,7 +347,8 @@ export const PromptForm = ({
                         <label className="grid gap-1.5 text-[11px] font-semibold text-[#444]">
                           Optional parameters
                           <textarea
-                            className="w-full min-h-[76px] resize-y rounded border border-[#dedede] bg-white px-3 py-2 text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200"
+                            className={`w-full min-h-[76px] resize-y rounded border border-[#dedede] bg-white px-3 py-2
+                            text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200`}
                             value={prompt.optionsText}
                             onChange={(event) => updatePrompt(index, 'optionsText', event.target.value)}
                             placeholder={'color: red, yellow, white, blue\ncontinent: Europe, Asia, Africa'}
@@ -321,7 +356,9 @@ export const PromptForm = ({
                         </label>
                         {prompts.length > 1 && (
                           <button
-                            className="p-[0] border-[0] text-[color:#555] bg-transparent text-[10px] font-mono cursor-pointer [&:hover]:text-[color:#000] [&:hover]:[text-decoration:underline] [justify-self:start]"
+                            className={`p-[0] border-[0] text-[color:#555] bg-transparent text-[10px] font-mono
+                            cursor-pointer [&:hover]:text-[color:#000] [&:hover]:[text-decoration:underline]
+                            [justify-self:start]`}
                             type="button"
                             onClick={() =>
                               setPrompts((current) => current.filter((_, promptIndex) => promptIndex !== index))
@@ -339,7 +376,8 @@ export const PromptForm = ({
                 <label className="grid gap-1.5 text-[11px] font-semibold text-[#444]">
                   {format === 'poll' ? 'Poll question' : 'Question'}
                   <textarea
-                    className="w-full min-h-[76px] resize-y rounded border border-[#dedede] bg-white px-3 py-2 text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200"
+                    className={`w-full min-h-[76px] resize-y rounded border border-[#dedede] bg-white px-3 py-2 text-xs
+                    text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200`}
                     value={question}
                     onChange={(event) => setQuestion(event.target.value)}
                     placeholder={
@@ -349,7 +387,12 @@ export const PromptForm = ({
                   />
                 </label>
               )}
-              <fieldset className="flex flex-wrap items-center gap-[8px_18px] m-[0] p-[12px_14px] border-[1px_solid_var(--line)] [&_legend]:p-[0_5px] [&_legend]:text-[color:var(--ink)] [&_legend]:text-[11px] [&_legend]:font-semibold [&>_small]:[flex-basis:100%] [&>_small]:mt-[-5px] [&>_small]:text-[color:var(--muted)] [&>_small]:text-[9px] [&>_small]:font-mono participant-fields">
+              <fieldset
+                className={`flex flex-wrap items-center gap-[8px_18px] m-[0] p-[12px_14px]
+                border-[1px_solid_var(--line)] [&_legend]:p-[0_5px] [&_legend]:text-[color:var(--ink)]
+                [&_legend]:text-[11px] [&_legend]:font-semibold [&>_small]:[flex-basis:100%] [&>_small]:mt-[-5px]
+                [&>_small]:text-[color:var(--muted)] [&>_small]:text-[9px] [&>_small]:font-mono participant-fields`}
+              >
                 <legend>Participant details</legend>
                 <small>Choose what participants should provide.</small>
                 {(
@@ -379,7 +422,8 @@ export const PromptForm = ({
                   <label className="grid gap-1.5 text-[11px] font-semibold text-[#444]">
                     Answer options, one per line
                     <textarea
-                      className="w-full min-h-[76px] resize-y rounded border border-[#dedede] bg-white px-3 py-2 text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200"
+                      className={`w-full min-h-[76px] resize-y rounded border border-[#dedede] bg-white px-3 py-2
+                      text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200`}
                       value={pollOptionsText}
                       onChange={(event) => {
                         setPollOptionsText(event.target.value)
@@ -393,7 +437,8 @@ export const PromptForm = ({
                   <label className="grid gap-1.5 text-[11px] font-semibold text-[#444]">
                     Correct answer <small>Optional. Choose this to identify a poll winner.</small>
                     <select
-                      className="w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200"
+                      className={`w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs
+                      text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200`}
                       value={correctOption}
                       onChange={(event) => setCorrectOption(event.target.value)}
                     >
@@ -415,7 +460,8 @@ export const PromptForm = ({
                   <label className="grid gap-1.5 text-[11px] font-semibold text-[#444]">
                     Maximum guesses
                     <input
-                      className="w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200"
+                      className={`w-full min-h-[42px] rounded border border-[#dedede] bg-white px-3 py-2 text-xs
+                      text-[#111] focus:outline-none focus:ring-2 focus:ring-stone-200`}
                       type="number"
                       min="1"
                       step="1"
@@ -437,14 +483,18 @@ export const PromptForm = ({
               )}
               <div className="flex justify-end gap-2 pt-[5px] modal-actions">
                 <button
-                  className="min-h-[39px] p-[0_16px] border-[1px_solid_var(--line)] rounded-[5px] text-[color:#333] bg-[#fff] text-[11px] cursor-pointer [&:hover]:bg-[#f5f5f5]"
+                  className={`min-h-[39px] p-[0_16px] border-[1px_solid_var(--line)] rounded-[5px] text-[color:#333]
+                  bg-[#fff] text-[11px] cursor-pointer [&:hover]:bg-[#f5f5f5]`}
                   type="button"
                   onClick={closeModal}
                 >
                   Cancel
                 </button>
                 <button
-                  className="min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff] bg-[var(--ink)] text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s] [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.45] [justify-self:start]"
+                  className={`min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff]
+                  bg-[var(--ink)] text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s]
+                  [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff]
+                  [&:disabled]:cursor-wait [&:disabled]:opacity-[0.45] [justify-self:start]`}
                   type="submit"
                   disabled={saving}
                 >

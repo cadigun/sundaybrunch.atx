@@ -156,14 +156,25 @@ export const Dashboard = () => {
     tab === 'events' ? 'Events' : tab === 'prompts' ? 'Prompts' : tab === 'waitlist' ? 'Waitlist' : 'Send emails'
   return (
     <main className="flex min-h-screen max-[680px]:block">
-      <aside className="sticky top-[0] flex [flex:0_0_250px] flex-col w-[250px] h-screen p-[0_15px_18px] [border-right:1px_solid_#dcdede] bg-[#eceeee] max-[900px]:[flex-basis:210px] max-[900px]:w-[210px] max-[680px]:[position:static] max-[680px]:flex max-[680px]:w-full max-[680px]:h-[auto] max-[680px]:p-[0_12px_8px] max-[680px]:[border-right:0] max-[680px]:[border-bottom:1px_solid_#dcdede]">
+      <aside
+        className={`sticky top-[0] flex [flex:0_0_250px] flex-col w-[250px] h-screen p-[0_15px_18px]
+          [border-right:1px_solid_#dcdede] bg-[#eceeee] max-[900px]:[flex-basis:210px] max-[900px]:w-[210px]
+          max-[680px]:[position:static] max-[680px]:flex max-[680px]:w-full max-[680px]:h-[auto]
+          max-[680px]:p-[0_12px_8px] max-[680px]:[border-right:0] max-[680px]:[border-bottom:1px_solid_#dcdede]`}
+      >
         <a
-          className="block flex-none p-[23px_11px] [border-bottom:1px_solid_#dcdede] text-[color:var(--ink)] text-[19px] font-extrabold tracking-[-0.075em] [text-decoration:none] [&_span]:text-[color:var(--muted)] [&_span]:text-[11px] [&_span]:font-medium [&_span]:tracking-[-0.02em] max-[680px]:p-[13px_4px_10px] max-[680px]:border-[0] max-[680px]:text-[18px]"
+          className={`block flex-none p-[23px_11px] [border-bottom:1px_solid_#dcdede] text-[color:var(--ink)]
+            text-[19px] font-extrabold tracking-[-0.075em] [text-decoration:none] [&_span]:text-[color:var(--muted)]
+            [&_span]:text-[11px] [&_span]:font-medium [&_span]:tracking-[-0.02em] max-[680px]:p-[13px_4px_10px]
+            max-[680px]:border-[0] max-[680px]:text-[18px]`}
           href="#"
         >
           pasture<span> / admin</span>
         </a>
-        <p className="m-[27px_11px_11px] text-[color:var(--muted)] text-[9px] font-mono tracking-[0.08em] uppercase max-[680px]:hidden">
+        <p
+          className={`m-[27px_11px_11px] text-[color:var(--muted)] text-[9px] font-mono tracking-[0.08em] uppercase
+            max-[680px]:hidden`}
+        >
           Workspace
         </p>
         <nav
@@ -174,8 +185,16 @@ export const Dashboard = () => {
             href="/events"
             className={
               tab === 'events'
-                ? 'block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active'
-                : 'block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap'
+                ? `block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent
+                  text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)]
+                  [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)]
+                  [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none
+                  max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active`
+                : `block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent
+                  text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)]
+                  [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)]
+                  [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none
+                  max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap`
             }
             aria-current={tab === 'events' ? 'page' : undefined}
           >
@@ -185,8 +204,16 @@ export const Dashboard = () => {
             href="/prompts"
             className={
               tab === 'prompts'
-                ? 'block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active'
-                : 'block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap'
+                ? `block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent
+                  text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)]
+                  [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)]
+                  [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none
+                  max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active`
+                : `block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent
+                  text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)]
+                  [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)]
+                  [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none
+                  max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap`
             }
             aria-current={tab === 'prompts' ? 'page' : undefined}
           >
@@ -196,8 +223,16 @@ export const Dashboard = () => {
             href="/waitlist"
             className={
               tab === 'waitlist'
-                ? 'block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active'
-                : 'block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap'
+                ? `block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent
+                  text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)]
+                  [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)]
+                  [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none
+                  max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active`
+                : `block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent
+                  text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)]
+                  [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)]
+                  [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none
+                  max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap`
             }
             aria-current={tab === 'waitlist' ? 'page' : undefined}
           >
@@ -207,8 +242,16 @@ export const Dashboard = () => {
             href="/emails"
             className={
               tab === 'email'
-                ? 'block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active'
-                : 'block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)] [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)] [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap'
+                ? `block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent
+                  text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)]
+                  [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)]
+                  [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none
+                  max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active`
+                : `block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent
+                  text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)]
+                  [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)]
+                  [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none
+                  max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap`
             }
             aria-current={tab === 'email' ? 'page' : undefined}
           >
@@ -218,10 +261,20 @@ export const Dashboard = () => {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-[0] z-[5] flex items-center justify-between min-h-[76px] p-[0_30px] [border-bottom:1px_solid_var(--line)] bg-[var(--canvas)] [&_h1]:m-[0] [&_h1]:text-[color:var(--ink)] [&_h1]:text-[24px] [&_h1]:font-semibold [&_h1]:tracking-[-0.055em] max-[900px]:[padding-inline:22px] max-[680px]:[position:static] max-[680px]:min-h-[60px] max-[680px]:p-[0_16px] max-[680px]:[&_h1]:text-[21px] flex justify-between">
+        <header
+          className={`sticky top-[0] z-[5] flex items-center justify-between min-h-[76px] p-[0_30px]
+            [border-bottom:1px_solid_var(--line)] bg-[var(--canvas)] [&_h1]:m-[0] [&_h1]:text-[color:var(--ink)]
+            [&_h1]:text-[24px] [&_h1]:font-semibold [&_h1]:tracking-[-0.055em] max-[900px]:[padding-inline:22px]
+            max-[680px]:[position:static] max-[680px]:min-h-[60px] max-[680px]:p-[0_16px] max-[680px]:[&_h1]:text-[21px]
+            flex justify-between`}
+        >
           <div />
           <div
-            className="inline-flex items-center gap-[7px] p-[0] border-[0] bg-transparent [&_button]:p-[8px_13px] [&_button]:border-[0] [&_button]:rounded-full [&_button]:text-[color:#666] [&_button]:bg-transparent [&_button]:text-[10px] [&_button]:font-mono [&_button]:cursor-pointer [&_button.selected]:text-[color:#fff] [&_button.selected]:bg-[var(--ink)] max-[680px]:[&_button]:p-[7px_9px] max-[680px]:[&_button]:text-[9px]"
+            className={`inline-flex items-center gap-[7px] p-[0] border-[0] bg-transparent [&_button]:p-[8px_13px]
+              [&_button]:border-[0] [&_button]:rounded-full [&_button]:text-[color:#666] [&_button]:bg-transparent
+              [&_button]:text-[10px] [&_button]:font-mono [&_button]:cursor-pointer
+              [&_button.selected]:text-[color:#fff] [&_button.selected]:bg-[var(--ink)]
+              max-[680px]:[&_button]:p-[7px_9px] max-[680px]:[&_button]:text-[9px]`}
             role="group"
             aria-label="Data environment"
           >
@@ -234,7 +287,10 @@ export const Dashboard = () => {
           </div>
         </header>
 
-        <div className="w-[min(1500px,_100%)] p-[22px_30px_40px] max-[900px]:[padding-inline:22px] max-[680px]:p-[16px_16px_30px]">
+        <div
+          className={`w-[min(1500px,_100%)] p-[22px_30px_40px] max-[900px]:[padding-inline:22px]
+            max-[680px]:p-[16px_16px_30px]`}
+        >
           {error && (
             <p
               className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-[12px] text-red-800"
@@ -249,7 +305,10 @@ export const Dashboard = () => {
                 <CreateEventForm store={store} onSaved={() => setReload((value) => value + 1)} />
               </div>
               {loading ? (
-                <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">
+                <p
+                  className={`m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)]
+                    text-[12px] [&.error]:text-[color:#333] empty`}
+                >
                   Loading events…
                 </p>
               ) : (
@@ -269,11 +328,17 @@ export const Dashboard = () => {
                 />
               </div>
               {loading ? (
-                <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">
+                <p
+                  className={`m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)]
+                    text-[12px] [&.error]:text-[color:#333] empty`}
+                >
                   Loading prompts…
                 </p>
               ) : prompts.length === 0 ? (
-                <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">
+                <p
+                  className={`m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)]
+                    text-[12px] [&.error]:text-[color:#333] empty`}
+                >
                   No prompts yet.
                 </p>
               ) : (
@@ -303,7 +368,10 @@ export const Dashboard = () => {
           {tab === 'waitlist' && (
             <section className="grid gap-4 pb-[42px]">
               {loading ? (
-                <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">
+                <p
+                  className={`m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)]
+                    text-[12px] [&.error]:text-[color:#333] empty`}
+                >
                   Loading waitlist…
                 </p>
               ) : (
@@ -325,7 +393,10 @@ export const Dashboard = () => {
           {tab === 'email' && (
             <section className="grid gap-4 pb-[42px]">
               {loading ? (
-                <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">
+                <p
+                  className={`m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)]
+                    text-[12px] [&.error]:text-[color:#333] empty`}
+                >
                   Loading recipients…
                 </p>
               ) : (

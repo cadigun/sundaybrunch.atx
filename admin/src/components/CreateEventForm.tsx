@@ -125,8 +125,13 @@ export const CreateEventForm = ({
       <button
         className={
           eventToEdit
-            ? 'inline-flex w-full items-center justify-start gap-1.5 p-[6px_9px] border-[1px_solid_#e2e2e2] rounded-[4px] text-[color:#555] bg-transparent text-[9px] font-mono cursor-pointer [&:hover]:border-[color:#999] [&:hover]:text-[color:#111] [&:hover]:bg-[#f7f7f7]'
-            : 'min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff] bg-[var(--ink)] text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s] [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.45]'
+            ? `inline-flex w-full items-center justify-start gap-1.5 p-[6px_9px] border-[1px_solid_#e2e2e2]
+              rounded-[4px] text-[color:#555] bg-transparent text-[9px] font-mono cursor-pointer
+              [&:hover]:border-[color:#999] [&:hover]:text-[color:#111] [&:hover]:bg-[#f7f7f7]`
+            : `min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff] bg-[var(--ink)]
+              text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s]
+              [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff]
+              [&:disabled]:cursor-wait [&:disabled]:opacity-[0.45]`
         }
         type="button"
         onClick={openForm}
@@ -141,14 +146,21 @@ export const CreateEventForm = ({
           }}
         >
           <section
-            className="w-[min(900px,_100%)] max-h-[min(850px,_calc(100vh_-_32px))] [overflow-y:auto] border-[1px_solid_var(--line)] rounded-[10px] bg-[#fff] shadow-[0_24px_80px_#00000030]"
+            className={`w-[min(900px,_100%)] max-h-[min(850px,_calc(100vh_-_32px))] [overflow-y:auto]
+            border-[1px_solid_var(--line)] rounded-[10px] bg-[#fff] shadow-[0_24px_80px_#00000030]`}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
           >
-            <header className="sticky top-[0] z-[1] flex items-center justify-between p-5 sm:p-7 [border-bottom:1px_solid_var(--line)] bg-[#fff] [&_.eyebrow]:mb-[5px] [&_h2]:text-[22px]">
+            <header
+              className={`sticky top-[0] z-[1] flex items-center justify-between p-5 sm:p-7
+              [border-bottom:1px_solid_var(--line)] bg-[#fff] [&_.eyebrow]:mb-[5px] [&_h2]:text-[22px]`}
+            >
               <div>
-                <p className="m-[0_0_8px] text-[color:var(--muted)] text-[10px] font-mono tracking-[0.09em] uppercase eyebrow">
+                <p
+                  className={`m-[0_0_8px] text-[color:var(--muted)] text-[10px] font-mono tracking-[0.09em] uppercase
+                  eyebrow`}
+                >
                   Events
                 </p>
                 <h2 id={titleId} className="m-0 text-[22px] font-semibold tracking-[-0.055em] text-[var(--ink)]">
@@ -156,7 +168,9 @@ export const CreateEventForm = ({
                 </h2>
               </div>
               <button
-                className="grid w-[34px] h-[34px] [place-items:center] border-[1px_solid_var(--line)] rounded-[6px] text-[color:#555] bg-[#fff] text-[23px] leading-[1] cursor-pointer [&:hover]:text-[color:#111] [&:hover]:bg-[#f5f5f5]"
+                className={`grid w-[34px] h-[34px] [place-items:center] border-[1px_solid_var(--line)] rounded-[6px]
+                text-[color:#555] bg-[#fff] text-[23px] leading-[1] cursor-pointer [&:hover]:text-[color:#111]
+                [&:hover]:bg-[#f5f5f5]`}
                 type="button"
                 aria-label="Close dialog"
                 onClick={close}
@@ -169,7 +183,9 @@ export const CreateEventForm = ({
                 <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                   Title
                   <input
-                    className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200"
+                    className={`w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs
+                    font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2
+                    focus:ring-stone-200`}
                     value={form.title}
                     onChange={(event) => update('title', event.target.value)}
                     required
@@ -178,7 +194,9 @@ export const CreateEventForm = ({
                 <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                   Starts
                   <input
-                    className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200"
+                    className={`w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs
+                    font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2
+                    focus:ring-stone-200`}
                     type="datetime-local"
                     value={form.start_time}
                     onChange={(event) => update('start_time', event.target.value)}
@@ -190,7 +208,9 @@ export const CreateEventForm = ({
                 <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                   Location
                   <input
-                    className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200"
+                    className={`w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs
+                    font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2
+                    focus:ring-stone-200`}
                     value={form.location}
                     onChange={(event) => update('location', event.target.value)}
                     required
@@ -200,7 +220,9 @@ export const CreateEventForm = ({
                   Region code
                   <span className="relative block">
                     <select
-                      className="w-full min-h-[42px] appearance-none rounded border border-stone-300 bg-white py-2 pl-3 pr-12 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200"
+                      className={`w-full min-h-[42px] appearance-none rounded border border-stone-300 bg-white py-2 pl-3
+                      pr-12 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2
+                      focus:ring-stone-200`}
                       value={form.region_code}
                       onChange={(event) => update('region_code', event.target.value)}
                       required
@@ -228,7 +250,9 @@ export const CreateEventForm = ({
                 <label className="grid content-start gap-1.5 text-[11px] font-semibold text-stone-700">
                   Tags
                   <input
-                    className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200"
+                    className={`w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs
+                    font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2
+                    focus:ring-stone-200`}
                     value={tagsText}
                     onChange={(event) => setTagsText(event.target.value)}
                     placeholder="Add custom tags, separated by commas"
@@ -238,7 +262,9 @@ export const CreateEventForm = ({
                       const selected = tagsText.split(',').some((value) => value.trim().toLowerCase() === tag)
                       return (
                         <button
-                          className={`cursor-pointer rounded-full border px-2 py-1 font-mono text-[9px] lowercase hover:bg-stone-100 ${selected ? 'border-stone-900 bg-stone-200 text-stone-900' : 'border-stone-300 bg-white text-stone-600'}`}
+                          className={`cursor-pointer rounded-full border px-2 py-1 font-mono text-[9px] lowercase
+                          hover:bg-stone-100
+                          ${selected ? 'border-stone-900 bg-stone-200 text-stone-900' : 'border-stone-300 bg-white text-stone-600'}`}
                           type="button"
                           key={tag}
                           aria-pressed={selected}
@@ -254,7 +280,9 @@ export const CreateEventForm = ({
                   Status
                   <span className="relative block">
                     <select
-                      className="w-full min-h-[42px] appearance-none rounded border border-stone-300 bg-white py-2 pl-3 pr-12 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200"
+                      className={`w-full min-h-[42px] appearance-none rounded border border-stone-300 bg-white py-2 pl-3
+                      pr-12 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2
+                      focus:ring-stone-200`}
                       value={form.status}
                       onChange={(event) => update('status', event.target.value as EventDraft['status'])}
                     >
@@ -281,7 +309,9 @@ export const CreateEventForm = ({
                 <label className="grid gap-1.5 text-[11px] font-semibold text-stone-700">
                   RSVP link label
                   <input
-                    className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200"
+                    className={`w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs
+                    font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2
+                    focus:ring-stone-200`}
                     value={form.url_label ?? ''}
                     onChange={(event) => update('url_label', event.target.value)}
                     placeholder="RSVP on Partiful"
@@ -292,7 +322,9 @@ export const CreateEventForm = ({
                     RSVP URL <span className="font-normal text-stone-400">(optional)</span>
                   </span>
                   <input
-                    className="w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200"
+                    className={`w-full min-h-[42px] rounded border border-stone-300 bg-white px-3 py-2 text-xs
+                    font-normal text-stone-900 focus:border-stone-500 focus:outline-none focus:ring-2
+                    focus:ring-stone-200`}
                     type="url"
                     value={form.url}
                     onChange={(event) => update('url', event.target.value)}
@@ -310,14 +342,18 @@ export const CreateEventForm = ({
               )}
               <div className="flex justify-end gap-3 pt-2 modal-actions">
                 <button
-                  className="min-h-[39px] p-[0_16px] border-[1px_solid_var(--line)] rounded-[5px] text-[color:#333] bg-[#fff] text-[11px] cursor-pointer [&:hover]:bg-[#f5f5f5]"
+                  className={`min-h-[39px] p-[0_16px] border-[1px_solid_var(--line)] rounded-[5px] text-[color:#333]
+                  bg-[#fff] text-[11px] cursor-pointer [&:hover]:bg-[#f5f5f5]`}
                   type="button"
                   onClick={close}
                 >
                   Cancel
                 </button>
                 <button
-                  className="min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff] bg-[var(--ink)] text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s] [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.45] [justify-self:start]"
+                  className={`min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff]
+                  bg-[var(--ink)] text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s]
+                  [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff]
+                  [&:disabled]:cursor-wait [&:disabled]:opacity-[0.45] [justify-self:start]`}
                   type="submit"
                   disabled={saving}
                 >

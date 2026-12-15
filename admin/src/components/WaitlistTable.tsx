@@ -38,14 +38,20 @@ export const WaitlistTable = ({
     <section className="grid gap-5">
       <header className="flex items-center justify-between rounded-[8px] border border-[var(--line)] bg-white px-5 py-4">
         <div className="flex items-baseline gap-3">
-          <strong className="text-[36px] font-semibold leading-none tracking-[-0.08em] text-[var(--ink)] max-[680px]:text-[30px]">
+          <strong
+            className={`text-[36px] font-semibold leading-none tracking-[-0.08em] text-[var(--ink)]
+              max-[680px]:text-[30px]`}
+          >
             {signups.length}
           </strong>
           <span className="font-mono text-[10px] uppercase tracking-[0.09em] text-[var(--muted)]">Signups</span>
         </div>
       </header>
       {!signups.length ? (
-        <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">
+        <p
+          className={`m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)]
+            text-[12px] [&.error]:text-[color:#333] empty`}
+        >
           No waitlist signups found.
         </p>
       ) : (
@@ -53,22 +59,40 @@ export const WaitlistTable = ({
           <table className="w-full border-collapse text-left text-[11px]">
             <thead>
               <tr>
-                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">
+                <th
+                  className={`border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase
+                    tracking-[0.07em] text-[var(--muted)]`}
+                >
                   Email
                 </th>
-                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">
+                <th
+                  className={`border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase
+                    tracking-[0.07em] text-[var(--muted)]`}
+                >
                   City
                 </th>
-                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">
+                <th
+                  className={`border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase
+                    tracking-[0.07em] text-[var(--muted)]`}
+                >
                   Instagram
                 </th>
-                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">
+                <th
+                  className={`border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase
+                    tracking-[0.07em] text-[var(--muted)]`}
+                >
                   Source
                 </th>
-                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">
+                <th
+                  className={`border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase
+                    tracking-[0.07em] text-[var(--muted)]`}
+                >
                   Submitted
                 </th>
-                <th className="border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]">
+                <th
+                  className={`border-b border-[#c9c9c9] bg-transparent px-[9px] py-[7px] font-mono text-[9px] uppercase
+                    tracking-[0.07em] text-[var(--muted)]`}
+                >
                   Action
                 </th>
               </tr>
@@ -93,7 +117,12 @@ export const WaitlistTable = ({
                   </td>
                   <td className="border-t border-[#dedede] px-[9px] py-2 text-right align-middle">
                     <button
-                      className="inline-flex items-center gap-1.5 p-[6px_9px] border-[1px_solid_#e2e2e2] rounded-[4px] text-[color:#555] bg-transparent text-[9px] font-mono cursor-pointer [&:hover:not(:disabled)]:border-[color:#999] [&:hover:not(:disabled)]:text-[color:#111] [&:hover:not(:disabled)]:bg-[#f7f7f7] [&_svg]:w-[12px] [&_svg]:h-[12px] [&_svg]:[fill:none] [&_svg]:[stroke:currentColor] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:1.5] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.5]"
+                      className={`inline-flex items-center gap-1.5 p-[6px_9px] border-[1px_solid_#e2e2e2] rounded-[4px]
+                        text-[color:#555] bg-transparent text-[9px] font-mono cursor-pointer
+                        [&:hover:not(:disabled)]:border-[color:#999] [&:hover:not(:disabled)]:text-[color:#111]
+                        [&:hover:not(:disabled)]:bg-[#f7f7f7] [&_svg]:w-[12px] [&_svg]:h-[12px] [&_svg]:[fill:none]
+                        [&_svg]:[stroke:currentColor] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round]
+                        [&_svg]:[stroke-width:1.5] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.5]`}
                       type="button"
                       aria-label={`Delete waitlist entry for ${signup.email || 'missing email'}`}
                       title={`Delete ${signup.email || 'waitlist entry'}`}

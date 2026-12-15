@@ -41,7 +41,10 @@ const EventEndNote = ({ endTime }: { endTime?: string | null }) => {
   if (!endTime) return null
   const formatted = formatEventEndTime(endTime)
   return formatted ? (
-    <p className="mb-0 mt-[18px] border-t border-[rgba(40,27,55,0.18)] pt-[13px] font-mono text-[9px] tracking-[0.04em] text-[rgba(40,27,55,0.62)]">
+    <p
+      className={`mb-0 mt-[18px] border-t border-[rgba(40,27,55,0.18)] pt-[13px] font-mono text-[9px] tracking-[0.04em]
+        text-[rgba(40,27,55,0.62)]`}
+    >
       Event ends {formatted}
     </p>
   ) : null
@@ -151,7 +154,10 @@ export const ChallengePage = () => {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#ddd7f4] px-5 text-[#211a2f] [&_h1_em]:font-serif [&_h1_em]:font-normal [&_h1_em]:italic [&_h1_em]:tracking-[-0.065em]">
+    <main
+      className={`flex min-h-screen flex-col bg-[#ddd7f4] px-5 text-[#211a2f] [&_h1_em]:font-serif [&_h1_em]:font-normal
+        [&_h1_em]:italic [&_h1_em]:tracking-[-0.065em]`}
+    >
       <header className="mx-auto flex w-full max-w-[560px] items-center justify-between py-[25px] max-[480px]:pt-5">
         <Link
           className="text-[25px] font-extrabold leading-none tracking-[-0.1em] text-[#211a2f]"
@@ -162,7 +168,10 @@ export const ChallengePage = () => {
         </Link>
       </header>
 
-      <div className="mx-auto grid w-full max-w-[560px] flex-1 items-center py-[38px] pb-[70px] max-[480px]:pt-6 max-[480px]:pb-[45px]">
+      <div
+        className={`mx-auto grid w-full max-w-[560px] flex-1 items-center py-[38px] pb-[70px] max-[480px]:pt-6
+          max-[480px]:pb-[45px]`}
+      >
         {eventState === 'loading' && (
           <ChallengeStatusCard
             title="finding the"
@@ -182,23 +191,33 @@ export const ChallengePage = () => {
 
         {eventState === 'ended' && event?.format === 'poll' && event.reveal_results ? (
           <section
-            className="scroll-mt-4 overflow-hidden rounded-[3px] bg-[#ffe9df] p-6 shadow-[0_22px_55px_rgba(33,26,47,0.18)] max-[480px]:p-5"
+            className={`scroll-mt-4 overflow-hidden rounded-[3px] bg-[#ffe9df] p-6
+              shadow-[0_22px_55px_rgba(33,26,47,0.18)] max-[480px]:p-5`}
             aria-labelledby="poll-results-title"
           >
-            <div className="flex items-center justify-between border-b border-[rgba(40,27,55,0.18)] pb-[17px] font-mono text-[9px] uppercase tracking-[0.09em] text-[rgba(40,27,55,0.58)]">
+            <div
+              className={`flex items-center justify-between border-b border-[rgba(40,27,55,0.18)] pb-[17px] font-mono
+                text-[9px] uppercase tracking-[0.09em] text-[rgba(40,27,55,0.58)]`}
+            >
               <span>{event.name}</span>
               <Asterisk />
             </div>
             <div className="py-7 pb-[18px]">
               <h1
-                className="mb-[14px] max-w-full text-[clamp(36px,9vw,56px)] font-bold leading-[0.96] tracking-[-0.065em] text-[#211a2f]"
+                className={`mb-[14px] max-w-full text-[clamp(36px,9vw,56px)] font-bold leading-[0.96]
+                  tracking-[-0.065em] text-[#211a2f]`}
                 id="poll-results-title"
               >
                 The votes are <em>in.</em>
               </h1>
               <p className="mb-[10px] text-[13px] font-bold leading-[1.45] text-[#211a2f]">{event.question}</p>
             </div>
-            <div className="mb-[18px] grid gap-2 [&>p]:m-0 [&>p]:grid [&>p]:gap-1 [&>p]:text-[11px] [&>p]:leading-[1.45] [&>p]:text-[rgba(40,27,55,0.72)] [&_span]:font-mono [&_span]:text-[8px] [&_span]:uppercase [&_span]:tracking-[0.08em] [&_span]:text-[rgba(40,27,55,0.54)] [&_strong]:font-semibold [&_strong]:text-[#211a2f]">
+            <div
+              className={`mb-[18px] grid gap-2 [&>p]:m-0 [&>p]:grid [&>p]:gap-1 [&>p]:text-[11px] [&>p]:leading-[1.45]
+                [&>p]:text-[rgba(40,27,55,0.72)] [&_span]:font-mono [&_span]:text-[8px] [&_span]:uppercase
+                [&_span]:tracking-[0.08em] [&_span]:text-[rgba(40,27,55,0.54)] [&_strong]:font-semibold
+                [&_strong]:text-[#211a2f]`}
+            >
               <p>
                 <span>Options</span>
                 <strong>{event.options.join(' · ')}</strong>
@@ -214,13 +233,22 @@ export const ChallengePage = () => {
               <table className="w-full border-collapse text-left text-[10px]">
                 <thead>
                   <tr>
-                    <th className="border-b border-[rgba(40,27,55,0.16)] px-2 py-[9px] font-mono text-[8px] font-medium uppercase tracking-[0.07em] text-[rgba(40,27,55,0.56)]">
+                    <th
+                      className={`border-b border-[rgba(40,27,55,0.16)] px-2 py-[9px] font-mono text-[8px] font-medium
+                        uppercase tracking-[0.07em] text-[rgba(40,27,55,0.56)]`}
+                    >
                       Participant
                     </th>
-                    <th className="border-b border-[rgba(40,27,55,0.16)] px-2 py-[9px] font-mono text-[8px] font-medium uppercase tracking-[0.07em] text-[rgba(40,27,55,0.56)]">
+                    <th
+                      className={`border-b border-[rgba(40,27,55,0.16)] px-2 py-[9px] font-mono text-[8px] font-medium
+                        uppercase tracking-[0.07em] text-[rgba(40,27,55,0.56)]`}
+                    >
                       Vote
                     </th>
-                    <th className="border-b border-[rgba(40,27,55,0.16)] px-2 py-[9px] font-mono text-[8px] font-medium uppercase tracking-[0.07em] text-[rgba(40,27,55,0.56)]">
+                    <th
+                      className={`border-b border-[rgba(40,27,55,0.16)] px-2 py-[9px] font-mono text-[8px] font-medium
+                        uppercase tracking-[0.07em] text-[rgba(40,27,55,0.56)]`}
+                    >
                       Submitted
                     </th>
                   </tr>
@@ -233,7 +261,10 @@ export const ChallengePage = () => {
                       }
                       key={`${submission.participant}-${submission.submitted_at}-${index}`}
                     >
-                      <td className="border-b border-[rgba(40,27,55,0.1)] px-2 py-[10px] align-top text-[9px] leading-[1.45]">
+                      <td
+                        className={`border-b border-[rgba(40,27,55,0.1)] px-2 py-[10px] align-top text-[9px]
+                          leading-[1.45]`}
+                      >
                         {submission.participant}
                         {submission.winner && (
                           <span className="text-[13px] text-[#a47a24]" aria-label="First correct answer">
@@ -242,10 +273,16 @@ export const ChallengePage = () => {
                           </span>
                         )}
                       </td>
-                      <td className="border-b border-[rgba(40,27,55,0.1)] px-2 py-[10px] align-top text-[9px] leading-[1.45]">
+                      <td
+                        className={`border-b border-[rgba(40,27,55,0.1)] px-2 py-[10px] align-top text-[9px]
+                          leading-[1.45]`}
+                      >
                         {submission.vote}
                       </td>
-                      <td className="border-b border-[rgba(40,27,55,0.1)] px-2 py-[10px] align-top text-[9px] leading-[1.45]">
+                      <td
+                        className={`border-b border-[rgba(40,27,55,0.1)] px-2 py-[10px] align-top text-[9px]
+                          leading-[1.45]`}
+                      >
                         {new Date(submission.submitted_at).toLocaleString()}
                       </td>
                     </tr>
@@ -276,16 +313,21 @@ export const ChallengePage = () => {
         {eventState === 'ready' && stage === 'claim' && (
           <section
             id="challenge-card"
-            className="scroll-mt-4 overflow-hidden rounded-[3px] bg-[#ffe9df] p-6 shadow-[0_22px_55px_rgba(33,26,47,0.18)] max-[480px]:p-5"
+            className={`scroll-mt-4 overflow-hidden rounded-[3px] bg-[#ffe9df] p-6
+            shadow-[0_22px_55px_rgba(33,26,47,0.18)] max-[480px]:p-5`}
             aria-labelledby="challenge-title"
           >
-            <div className="flex items-center justify-between border-b border-[rgba(40,27,55,0.18)] pb-[17px] font-mono text-[9px] uppercase tracking-[0.09em] text-[rgba(40,27,55,0.58)]">
+            <div
+              className={`flex items-center justify-between border-b border-[rgba(40,27,55,0.18)] pb-[17px] font-mono
+              text-[9px] uppercase tracking-[0.09em] text-[rgba(40,27,55,0.58)]`}
+            >
               <span>{event?.name}</span>
               <Asterisk />
             </div>
             <div className="py-7 pb-[30px]">
               <h1
-                className="mb-[22px] max-w-[460px] text-[clamp(52px,12vw,78px)] font-bold leading-[0.86] tracking-[-0.065em] text-[#211a2f] max-[480px]:text-[clamp(49px,14vw,65px)]"
+                className={`mb-[22px] max-w-[460px] text-[clamp(52px,12vw,78px)] font-bold leading-[0.86]
+                tracking-[-0.065em] text-[#211a2f] max-[480px]:text-[clamp(49px,14vw,65px)]`}
                 id="challenge-title"
               >
                 {event?.format === 'question' ? (
@@ -321,7 +363,9 @@ export const ChallengePage = () => {
                     First name
                   </label>
                   <input
-                    className="min-h-[49px] w-full border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)] px-[14px] text-xs text-[#211a2f] outline-none placeholder:text-[rgba(40,27,55,0.5)] focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.11)]"
+                    className={`min-h-[49px] w-full border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)]
+                    px-[14px] text-xs text-[#211a2f] outline-none placeholder:text-[rgba(40,27,55,0.5)]
+                    focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.11)]`}
                     id="challenge-first-name"
                     name="first_name"
                     autoComplete="given-name"
@@ -342,7 +386,9 @@ export const ChallengePage = () => {
                   <div className="relative">
                     <Instagram className="absolute left-[14px] top-[15px] size-[17px] text-[rgba(40,27,55,0.55)]" />
                     <input
-                      className="min-h-[49px] w-full border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)] py-0 pl-[41px] pr-[14px] text-xs text-[#211a2f] outline-none placeholder:text-[rgba(40,27,55,0.5)] focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.11)]"
+                      className={`min-h-[49px] w-full border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)]
+                      py-0 pl-[41px] pr-[14px] text-xs text-[#211a2f] outline-none placeholder:text-[rgba(40,27,55,0.5)]
+                      focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.11)]`}
                       id="challenge-instagram"
                       name="instagram"
                       type="text"
@@ -361,12 +407,17 @@ export const ChallengePage = () => {
                     htmlFor="challenge-email"
                   >
                     Email address{' '}
-                    <span className="font-mono text-[8px] font-normal uppercase tracking-[0.06em] text-[rgba(40,27,55,0.5)]">
+                    <span
+                      className={`font-mono text-[8px] font-normal uppercase tracking-[0.06em]
+                      text-[rgba(40,27,55,0.5)]`}
+                    >
                       required
                     </span>
                   </label>
                   <input
-                    className="min-h-[49px] w-full border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)] px-[14px] text-xs text-[#211a2f] outline-none placeholder:text-[rgba(40,27,55,0.5)] focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.11)]"
+                    className={`min-h-[49px] w-full border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)]
+                    px-[14px] text-xs text-[#211a2f] outline-none placeholder:text-[rgba(40,27,55,0.5)]
+                    focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.11)]`}
                     id="challenge-email"
                     name="email"
                     type="email"
@@ -387,7 +438,9 @@ export const ChallengePage = () => {
                     {event.question}
                   </label>
                   <textarea
-                    className="min-h-[110px] w-full resize-y border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)] px-[14px] py-3 text-xs text-[#211a2f] outline-none focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.11)]"
+                    className={`min-h-[110px] w-full resize-y border border-[rgba(40,27,55,0.25)]
+                    bg-[rgba(255,255,255,0.25)] px-[14px] py-3 text-xs text-[#211a2f] outline-none
+                    focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.11)]`}
                     id="event-answer"
                     value={answer}
                     onChange={(change) => setAnswer(change.target.value)}
@@ -403,7 +456,8 @@ export const ChallengePage = () => {
                   </legend>
                   {event.options.map((option) => (
                     <label
-                      className="flex cursor-pointer items-center gap-2.5 border border-[rgba(40,27,55,0.25)] p-3 text-[11px]"
+                      className={`flex cursor-pointer items-center gap-2.5 border border-[rgba(40,27,55,0.25)] p-3
+                      text-[11px]`}
                       key={option}
                     >
                       <input
@@ -421,21 +475,30 @@ export const ChallengePage = () => {
                 </fieldset>
               )}
               {!pollVote && participantFields.includes('email') && (
-                <label className="my-[12px] mb-[7px] flex cursor-pointer items-start gap-[10px] text-[11px] leading-[1.45] text-[rgba(40,27,55,0.7)]">
+                <label
+                  className={`my-[12px] mb-[7px] flex cursor-pointer items-start gap-[10px] text-[11px] leading-[1.45]
+                  text-[rgba(40,27,55,0.7)]`}
+                >
                   <input
                     className="peer sr-only"
                     type="checkbox"
                     checked={form.joinInterestList}
                     onChange={(event) => updateForm('joinInterestList', event.target.checked)}
                   />
-                  <span className="grid size-[18px] shrink-0 place-items-center border border-[#211a2f] bg-transparent peer-checked:bg-[#211a2f] peer-not-checked:[&>svg]:opacity-0 [&>svg]:size-[13px] [&>svg]:text-[#fff4e8]">
+                  <span
+                    className={`grid size-[18px] shrink-0 place-items-center border border-[#211a2f] bg-transparent
+                    peer-checked:bg-[#211a2f] peer-not-checked:[&>svg]:opacity-0 [&>svg]:size-[13px]
+                    [&>svg]:text-[#fff4e8]`}
+                  >
                     <Checkmark />
                   </span>
                   <span>I'm interested in future events</span>
                 </label>
               )}
               <button
-                className="mt-[15px] flex min-h-[52px] items-center justify-between gap-[14px] border border-[#211a2f] bg-[#211a2f] px-4 font-serif text-xl text-[#fff4e8] transition-colors hover:bg-transparent hover:text-[#211a2f] disabled:cursor-pointer disabled:opacity-65"
+                className={`mt-[15px] flex min-h-[52px] items-center justify-between gap-[14px] border border-[#211a2f]
+                bg-[#211a2f] px-4 font-serif text-xl text-[#fff4e8] transition-colors hover:bg-transparent
+                hover:text-[#211a2f] disabled:cursor-pointer disabled:opacity-65`}
                 type="submit"
                 disabled={
                   isSubmitting ||
@@ -470,21 +533,32 @@ export const ChallengePage = () => {
         {eventState === 'ready' && stage === 'challenge' && (
           <section
             id="challenge-card"
-            className="scroll-mt-4 overflow-hidden rounded-[3px] bg-[#ffd166] p-6 shadow-[0_22px_55px_rgba(33,26,47,0.18)] max-[480px]:p-5"
+            className={`scroll-mt-4 overflow-hidden rounded-[3px] bg-[#ffd166] p-6
+            shadow-[0_22px_55px_rgba(33,26,47,0.18)] max-[480px]:p-5`}
             aria-labelledby="assignment-title"
           >
-            <div className="flex items-center justify-between border-b border-[rgba(40,27,55,0.18)] pb-[17px] font-mono text-[9px] uppercase tracking-[0.09em] text-[rgba(40,27,55,0.58)]">
+            <div
+              className={`flex items-center justify-between border-b border-[rgba(40,27,55,0.18)] pb-[17px] font-mono
+              text-[9px] uppercase tracking-[0.09em] text-[rgba(40,27,55,0.58)]`}
+            >
               <span>{event?.name}</span>
             </div>
             <div className="pb-[14px] pt-[52px]">
               <h1
-                className="mb-[22px] max-w-[460px] text-[clamp(52px,12vw,78px)] font-bold leading-[0.86] tracking-[-0.065em] text-[#211a2f] max-[480px]:text-[clamp(49px,14vw,65px)]"
+                className={`mb-[22px] max-w-[460px] text-[clamp(52px,12vw,78px)] font-bold leading-[0.86]
+                tracking-[-0.065em] text-[#211a2f] max-[480px]:text-[clamp(49px,14vw,65px)]`}
                 id="assignment-title"
               >
                 break the <em>ice.</em>
               </h1>
-              <div className="my-9 mb-8 border border-[rgba(40,27,55,0.25)] bg-[rgba(255,244,232,0.42)] px-[25px] pb-[27px] pt-[29px]">
-                <p className="m-0 max-w-[400px] font-serif text-[clamp(30px,7vw,48px)] leading-[0.98] tracking-[-0.04em] text-[#211a2f]">
+              <div
+                className={`my-9 mb-8 border border-[rgba(40,27,55,0.25)] bg-[rgba(255,244,232,0.42)] px-[25px]
+                pb-[27px] pt-[29px]`}
+              >
+                <p
+                  className={`m-0 max-w-[400px] font-serif text-[clamp(30px,7vw,48px)] leading-[0.98] tracking-[-0.04em]
+                  text-[#211a2f]`}
+                >
                   {assignedPrompt}
                 </p>
               </div>
@@ -496,7 +570,9 @@ export const ChallengePage = () => {
                   What fun fact did you learn from your conversation?
                 </label>
                 <textarea
-                  className="min-h-[120px] w-full resize-y border border-[rgba(40,27,55,0.25)] bg-[rgba(255,255,255,0.25)] px-4 py-[15px] text-xs leading-[1.7] text-[#211a2f] outline-none focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.11)]"
+                  className={`min-h-[120px] w-full resize-y border border-[rgba(40,27,55,0.25)]
+                  bg-[rgba(255,255,255,0.25)] px-4 py-[15px] text-xs leading-[1.7] text-[#211a2f] outline-none
+                  focus:border-[#211a2f] focus:ring-[3px] focus:ring-[rgba(40,27,55,0.11)]`}
                   id="challenge-fun-fact"
                   name="fun_fact"
                   placeholder="Share something fun you learned…"
@@ -511,7 +587,10 @@ export const ChallengePage = () => {
                 >
                   50 characters minimum · {funFact.trim().length}/50
                 </p>
-                <div className="mt-2 grid gap-[6px] text-[10px] leading-[1.5] text-[rgba(40,27,55,0.58)] [&_strong]:text-[#211a2f]">
+                <div
+                  className={`mt-2 grid gap-[6px] text-[10px] leading-[1.5] text-[rgba(40,27,55,0.58)]
+                  [&_strong]:text-[#211a2f]`}
+                >
                   <span className="flex items-start gap-[6px]">
                     <Instagram className="mt-px size-[13px] shrink-0" />
                     <p className="m-0">
@@ -524,7 +603,9 @@ export const ChallengePage = () => {
                   </span>
                 </div>
                 <button
-                  className="mt-[15px] flex min-h-[52px] items-center justify-between gap-[14px] border border-[#211a2f] bg-[#211a2f] px-4 font-serif text-xl text-[#fff4e8] transition-colors hover:bg-transparent hover:text-[#211a2f] disabled:cursor-pointer disabled:opacity-65"
+                  className={`mt-[15px] flex min-h-[52px] items-center justify-between gap-[14px] border
+                  border-[#211a2f] bg-[#211a2f] px-4 font-serif text-xl text-[#fff4e8] transition-colors
+                  hover:bg-transparent hover:text-[#211a2f] disabled:cursor-pointer disabled:opacity-65`}
                   type="submit"
                   disabled={isSubmitting || funFact.trim().length < 50}
                 >
@@ -544,22 +625,30 @@ export const ChallengePage = () => {
         {stage === 'complete' && (
           <section
             id="challenge-card"
-            className="scroll-mt-4 overflow-hidden rounded-[3px] bg-[#ff8066] p-6 shadow-[0_22px_55px_rgba(33,26,47,0.18)] max-[480px]:p-5"
+            className={`scroll-mt-4 overflow-hidden rounded-[3px] bg-[#ff8066] p-6
+            shadow-[0_22px_55px_rgba(33,26,47,0.18)] max-[480px]:p-5`}
             aria-labelledby="complete-title"
           >
-            <div className="flex items-center justify-between border-b border-[rgba(40,27,55,0.18)] pb-[17px] font-mono text-[9px] uppercase tracking-[0.09em] text-[rgba(40,27,55,0.58)]">
+            <div
+              className={`flex items-center justify-between border-b border-[rgba(40,27,55,0.18)] pb-[17px] font-mono
+              text-[9px] uppercase tracking-[0.09em] text-[rgba(40,27,55,0.58)]`}
+            >
               <span>{event?.name}</span>
               <Asterisk />
             </div>
             <div className="pb-[22px] pt-[58px]">
-              <div className="mb-[38px] grid size-12 place-items-center rounded-full border border-[rgba(40,27,55,0.72)] text-[#211a2f] [&>svg]:size-[25px]">
+              <div
+                className={`mb-[38px] grid size-12 place-items-center rounded-full border border-[rgba(40,27,55,0.72)]
+                text-[#211a2f] [&>svg]:size-[25px]`}
+              >
                 <Checkmark />
               </div>
               <p className="mb-[13px] font-mono text-[9px] uppercase tracking-[0.13em] text-[rgba(40,27,55,0.58)]">
                 you're in.
               </p>
               <h1
-                className="mb-[23px] max-w-[460px] text-[clamp(52px,12vw,78px)] font-bold leading-[0.86] tracking-[-0.065em] text-[#211a2f] max-[480px]:text-[clamp(49px,14vw,65px)]"
+                className={`mb-[23px] max-w-[460px] text-[clamp(52px,12vw,78px)] font-bold leading-[0.86]
+                tracking-[-0.065em] text-[#211a2f] max-[480px]:text-[clamp(49px,14vw,65px)]`}
                 id="complete-title"
               >
                 {event?.format === 'question' ? (
@@ -584,7 +673,10 @@ export const ChallengePage = () => {
                     : 'Thanks for sharing a fun fact and making a new connection!'}
               </p>
               {event?.format === 'poll' && pollVote && (
-                <div className="mt-5 grid gap-[7px] border-t border-[rgba(40,27,55,0.2)] pt-[15px] text-[11px] text-[rgba(40,27,55,0.72)] [&>p]:m-0 [&_strong]:text-[#211a2f]">
+                <div
+                  className={`mt-5 grid gap-[7px] border-t border-[rgba(40,27,55,0.2)] pt-[15px] text-[11px]
+                  text-[rgba(40,27,55,0.72)] [&>p]:m-0 [&_strong]:text-[#211a2f]`}
+                >
                   <p className="m-0">
                     Your vote: <strong>{pollVote.selected_option}</strong>
                   </p>
@@ -593,7 +685,8 @@ export const ChallengePage = () => {
                   </p>
                   {pollVote.guess_count < pollVote.max_guesses ? (
                     <button
-                      className="justify-self-start border-0 bg-transparent p-0 font-mono text-[10px] text-[#211a2f] underline"
+                      className={`justify-self-start border-0 bg-transparent p-0 font-mono text-[10px] text-[#211a2f]
+                        underline`}
                       type="button"
                       onClick={() => setStage('claim')}
                     >
@@ -605,7 +698,10 @@ export const ChallengePage = () => {
                 </div>
               )}
               {(!event?.format || event.format === 'challenge') && (
-                <div className="mt-[34px] flex items-center gap-[10px] border-t border-[rgba(40,27,55,0.2)] pt-[19px] [&_strong]:text-[#211a2f]">
+                <div
+                  className={`mt-[34px] flex items-center gap-[10px] border-t border-[rgba(40,27,55,0.2)] pt-[19px]
+                  [&_strong]:text-[#211a2f]`}
+                >
                   <Instagram className="size-[17px] shrink-0" />
                   <p className="m-0 text-[11px] leading-[1.5] text-[rgba(40,27,55,0.7)]">
                     We’ll announce the winners on Instagram. Follow{' '}
@@ -617,7 +713,8 @@ export const ChallengePage = () => {
                 </div>
               )}
               <Link
-                className="mt-[30px] inline-flex gap-2 font-mono text-[9px] uppercase tracking-[0.08em] text-[#211a2f] hover:underline"
+                className={`mt-[30px] inline-flex gap-2 font-mono text-[9px] uppercase tracking-[0.08em] text-[#211a2f]
+                hover:underline`}
                 to="/"
               >
                 learn more about pasture <span>↗</span>
@@ -628,18 +725,30 @@ export const ChallengePage = () => {
         )}
       </div>
 
-      <footer className="mx-auto flex w-full max-w-[560px] items-center justify-between gap-[14px] py-[22px] pb-[27px] max-[480px]:items-start max-[480px]:flex-col">
+      <footer
+        className={`mx-auto flex w-full max-w-[560px] items-center justify-between gap-[14px] py-[22px] pb-[27px]
+          max-[480px]:items-start max-[480px]:flex-col`}
+      >
         <p className="mb-0 font-serif text-lg leading-normal text-[rgba(139,98,24,0.55)]">
           find your people. <em>the table is set.</em>
         </p>
         <div className="flex flex-wrap justify-end gap-[5px] max-[480px]:justify-start" aria-label="Gathering types">
-          <span className="rounded-full border border-[rgba(40,27,55,0.22)] px-[7px] py-[5px] text-[7px] uppercase tracking-[0.07em] text-[rgba(40,27,55,0.62)]">
+          <span
+            className={`rounded-full border border-[rgba(40,27,55,0.22)] px-[7px] py-[5px] text-[7px] uppercase
+              tracking-[0.07em] text-[rgba(40,27,55,0.62)]`}
+          >
             coffee
           </span>
-          <span className="rounded-full border border-[rgba(40,27,55,0.22)] px-[7px] py-[5px] text-[7px] uppercase tracking-[0.07em] text-[rgba(40,27,55,0.62)]">
+          <span
+            className={`rounded-full border border-[rgba(40,27,55,0.22)] px-[7px] py-[5px] text-[7px] uppercase
+              tracking-[0.07em] text-[rgba(40,27,55,0.62)]`}
+          >
             dinner
           </span>
-          <span className="rounded-full border border-[rgba(40,27,55,0.22)] px-[7px] py-[5px] text-[7px] uppercase tracking-[0.07em] text-[rgba(40,27,55,0.62)]">
+          <span
+            className={`rounded-full border border-[rgba(40,27,55,0.22)] px-[7px] py-[5px] text-[7px] uppercase
+              tracking-[0.07em] text-[rgba(40,27,55,0.62)]`}
+          >
             new friends
           </span>
         </div>

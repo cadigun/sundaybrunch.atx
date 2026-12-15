@@ -23,7 +23,8 @@ export const DinnerWaitlistPage = () => {
           pasture
         </Link>
         <Link
-          className="inline-flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.08em] text-[#c5b7d0] sm:gap-2 sm:text-[9px]"
+          className={`inline-flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.08em] text-[#c5b7d0]
+            sm:gap-2 sm:text-[9px]`}
           to="/#dinner"
         >
           <ArrowUpRight /> back to next events
@@ -31,10 +32,14 @@ export const DinnerWaitlistPage = () => {
       </header>
 
       <section
-        className="mx-auto mt-7 w-full max-w-[650px] rounded-[22px] bg-[#eadbd2] p-5 text-[#281b37] sm:mt-[54px] sm:rounded-[28px] sm:p-[clamp(28px,5vw,54px)]"
+        className={`mx-auto mt-7 w-full max-w-[650px] rounded-[22px] bg-[#eadbd2] p-5 text-[#281b37] sm:mt-[54px]
+          sm:rounded-[28px] sm:p-[clamp(28px,5vw,54px)]`}
         aria-labelledby="waitlist-title"
       >
-        <div className="mb-[18px] flex items-center gap-2 font-mono text-[8px] uppercase tracking-[0.1em] text-[#281b37]/65 sm:mb-[23px] sm:text-[9px]">
+        <div
+          className={`mb-[18px] flex items-center gap-2 font-mono text-[8px] uppercase tracking-[0.1em]
+            text-[#281b37]/65 sm:mb-[23px] sm:text-[9px]`}
+        >
           <span className="grid size-[23px] place-items-center rounded-full border border-[#281b37]/30 text-[#b45b50]">
             <Asterisk />
           </span>{' '}
@@ -63,7 +68,8 @@ export const DinnerWaitlistPage = () => {
             <label className="grid gap-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-[#281b37]/80">
               Your name
               <input
-                className="min-h-12 w-full border border-[#281b37]/30 bg-[#fff4e8]/50 px-3 text-[13px] normal-case text-[#281b37] outline-none focus:border-[#745e91] focus:ring-2 focus:ring-[#745e91]/15"
+                className={`min-h-12 w-full border border-[#281b37]/30 bg-[#fff4e8]/50 px-3 text-[13px] normal-case
+                  text-[#281b37] outline-none focus:border-[#745e91] focus:ring-2 focus:ring-[#745e91]/15`}
                 name="name"
                 type="text"
                 autoComplete="name"
@@ -73,7 +79,8 @@ export const DinnerWaitlistPage = () => {
             <label className="grid gap-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-[#281b37]/80">
               Email address
               <input
-                className="min-h-12 w-full border border-[#281b37]/30 bg-[#fff4e8]/50 px-3 text-[13px] normal-case text-[#281b37] outline-none focus:border-[#745e91] focus:ring-2 focus:ring-[#745e91]/15"
+                className={`min-h-12 w-full border border-[#281b37]/30 bg-[#fff4e8]/50 px-3 text-[13px] normal-case
+                  text-[#281b37] outline-none focus:border-[#745e91] focus:ring-2 focus:ring-[#745e91]/15`}
                 name="email"
                 type="email"
                 autoComplete="email"
@@ -83,7 +90,8 @@ export const DinnerWaitlistPage = () => {
             <label className="grid gap-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-[#281b37]/80">
               Phone number
               <input
-                className="min-h-12 w-full border border-[#281b37]/30 bg-[#fff4e8]/50 px-3 text-[13px] normal-case text-[#281b37] outline-none focus:border-[#745e91] focus:ring-2 focus:ring-[#745e91]/15"
+                className={`min-h-12 w-full border border-[#281b37]/30 bg-[#fff4e8]/50 px-3 text-[13px] normal-case
+                  text-[#281b37] outline-none focus:border-[#745e91] focus:ring-2 focus:ring-[#745e91]/15`}
                 name="phone"
                 type="tel"
                 autoComplete="tel"
@@ -93,7 +101,8 @@ export const DinnerWaitlistPage = () => {
             <label className="grid gap-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-[#281b37]/80">
               Age range
               <select
-                className="min-h-12 w-full border border-[#281b37]/30 bg-[#fff4e8]/50 px-3 text-[13px] normal-case text-[#281b37] outline-none focus:border-[#745e91] focus:ring-2 focus:ring-[#745e91]/15"
+                className={`min-h-12 w-full border border-[#281b37]/30 bg-[#fff4e8]/50 px-3 text-[13px] normal-case
+                  text-[#281b37] outline-none focus:border-[#745e91] focus:ring-2 focus:ring-[#745e91]/15`}
                 name="ageRange"
                 defaultValue=""
                 required
@@ -110,7 +119,8 @@ export const DinnerWaitlistPage = () => {
             </label>
             <div className="col-span-full pt-1">
               <label
-                className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.06em] text-[#281b37]/80"
+                className={`flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.06em]
+                  text-[#281b37]/80`}
                 htmlFor="dinner-max-budget"
               >
                 <span>Maximum budget per person</span>
@@ -138,7 +148,8 @@ export const DinnerWaitlistPage = () => {
               </div>
             </div>
             <button
-              className="col-span-full mt-1.5 flex min-h-[50px] items-center justify-between gap-3 bg-[#281b37] px-4 font-serif text-[19px] text-[#fff4e8] transition hover:-translate-y-0.5 hover:bg-[#49385e]"
+              className={`col-span-full mt-1.5 flex min-h-[50px] items-center justify-between gap-3 bg-[#281b37] px-4
+                font-serif text-[19px] text-[#fff4e8] transition hover:-translate-y-0.5 hover:bg-[#49385e]`}
               type="submit"
             >
               Join the waitlist <ArrowUpRight />

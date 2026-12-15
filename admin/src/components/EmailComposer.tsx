@@ -280,7 +280,21 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
 
   return (
     <section className="grid gap-[20px]">
-      <div className="grid grid-cols-[repeat(3,_minmax(0,_1fr))] [align-items:end] gap-[14px] [&_label]:grid [&_label]:gap-[7px] [&_label]:text-[color:#444] [&_label]:text-[11px] [&_label]:font-semibold [&_input]:w-full [&_input]:min-h-[42px] [&_input]:p-[10px_12px] [&_input]:border-[1px_solid_#dedede] [&_input]:rounded-[5px] [&_input]:outline-none [&_input]:text-[color:var(--ink)] [&_input]:bg-[#fff] [&_input]:text-[12px] [&_input]:font-normal [&_select]:w-full [&_select]:min-h-[42px] [&_select]:p-[10px_12px] [&_select]:border-[1px_solid_#dedede] [&_select]:rounded-[5px] [&_select]:outline-none [&_select]:text-[color:var(--ink)] [&_select]:bg-[#fff] [&_select]:text-[12px] [&_select]:font-normal [&_input:focus]:border-[color:#777] [&_input:focus]:shadow-[0_0_0_3px_#0000000a] [&_select:focus]:border-[color:#777] [&_select:focus]:shadow-[0_0_0_3px_#0000000a] [&_select]:[appearance:none] [&_select]:pr-[38px] [&_select]:[background-image:url('data:image/svg+xml,%3Csvg_xmlns='http://www.w3.org/2000/svg'_width='12'_height='8'_viewBox='0_0_12_8'%3E%3Cpath_d='m1_1_5_5_5-5'_fill='none'_stroke='%23737373'_stroke-width='1.5'/%3E%3C/svg%3E')] [&_select]:[background-repeat:no-repeat] [&_select]:[background-position:right_13px_center] [&_select]:[background-size:12px_8px] max-[680px]:grid-cols-[1fr]">
+      <div
+        className={`grid grid-cols-[repeat(3,_minmax(0,_1fr))] [align-items:end] gap-[14px] [&_label]:grid
+          [&_label]:gap-[7px] [&_label]:text-[color:#444] [&_label]:text-[11px] [&_label]:font-semibold [&_input]:w-full
+          [&_input]:min-h-[42px] [&_input]:p-[10px_12px] [&_input]:border-[1px_solid_#dedede] [&_input]:rounded-[5px]
+          [&_input]:outline-none [&_input]:text-[color:var(--ink)] [&_input]:bg-[#fff] [&_input]:text-[12px]
+          [&_input]:font-normal [&_select]:w-full [&_select]:min-h-[42px] [&_select]:p-[10px_12px]
+          [&_select]:border-[1px_solid_#dedede] [&_select]:rounded-[5px] [&_select]:outline-none
+          [&_select]:text-[color:var(--ink)] [&_select]:bg-[#fff] [&_select]:text-[12px] [&_select]:font-normal
+          [&_input:focus]:border-[color:#777] [&_input:focus]:shadow-[0_0_0_3px_#0000000a]
+          [&_select:focus]:border-[color:#777] [&_select:focus]:shadow-[0_0_0_3px_#0000000a]
+          [&_select]:[appearance:none] [&_select]:pr-[38px]
+          [&_select]:[background-image:url('data:image/svg+xml,%3Csvg_xmlns='http://www.w3.org/2000/svg'_width='12'_height='8'_viewBox='0_0_12_8'%3E%3Cpath_d='m1_1_5_5_5-5'_fill='none'_stroke='%23737373'_stroke-width='1.5'/%3E%3C/svg%3E')]
+          [&_select]:[background-repeat:no-repeat] [&_select]:[background-position:right_13px_center]
+          [&_select]:[background-size:12px_8px] max-[680px]:grid-cols-[1fr]`}
+      >
         <label>
           Email template
           <select
@@ -331,7 +345,12 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
         </label>
       </div>
 
-      <div className="grid gap-[9px] min-w-0 [&_.eyebrow]:m-[0] [&_iframe]:block [&_iframe]:w-full [&_iframe]:min-h-[620px] [&_iframe]:h-[min(76vh,_900px)] [&_iframe]:border-[1px_solid_#d8d8d8] [&_iframe]:bg-[#fff] [&_.empty]:min-h-[200px] max-[680px]:[&_iframe]:min-h-[520px] max-[680px]:[&_iframe]:h-[68vh]">
+      <div
+        className={`grid gap-[9px] min-w-0 [&_.eyebrow]:m-[0] [&_iframe]:block [&_iframe]:w-full
+          [&_iframe]:min-h-[620px] [&_iframe]:h-[min(76vh,_900px)] [&_iframe]:border-[1px_solid_#d8d8d8]
+          [&_iframe]:bg-[#fff] [&_.empty]:min-h-[200px] max-[680px]:[&_iframe]:min-h-[520px]
+          max-[680px]:[&_iframe]:h-[68vh]`}
+      >
         <p className="m-[0_0_8px] text-[color:var(--muted)] text-[10px] font-mono tracking-[0.09em] uppercase eyebrow">
           Live preview
         </p>
@@ -344,19 +363,31 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
             onLoad={() => setPreviewReady(true)}
           />
         ) : (
-          <p className="m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)] text-[12px] [&.error]:text-[color:#333] empty">
+          <p
+            className={`m-[0] p-[18px_0] border-[0] [border-top:1px_solid_var(--line)] text-[color:var(--muted)]
+              text-[12px] [&.error]:text-[color:#333] empty`}
+          >
             Select an email template to preview it.
           </p>
         )}
       </div>
 
-      <div className="[&_h3]:m-[0] [&_h3]:text-[color:var(--ink)] [&_h3]:text-[13px] [&_h3]:font-semibold grid gap-[10px] pt-[5px] [&_h3_span]:ml-[5px] [&_h3_span]:text-[color:var(--muted)] [&_h3_span]:text-[10px] [&_h3_span]:font-mono">
-        <div className="flex items-center justify-between gap-3 [&_h3]:m-[0] [&_h3]:text-[color:var(--ink)] [&_h3]:text-[13px] [&_h3]:font-semibold">
+      <div
+        className={`[&_h3]:m-[0] [&_h3]:text-[color:var(--ink)] [&_h3]:text-[13px] [&_h3]:font-semibold grid gap-[10px]
+          pt-[5px] [&_h3_span]:ml-[5px] [&_h3_span]:text-[color:var(--muted)] [&_h3_span]:text-[10px]
+          [&_h3_span]:font-mono`}
+      >
+        <div
+          className={`flex items-center justify-between gap-3 [&_h3]:m-[0] [&_h3]:text-[color:var(--ink)]
+            [&_h3]:text-[13px] [&_h3]:font-semibold`}
+        >
           <h3>
             Recipients <span>{selected.length}</span>
           </h3>
           <button
-            className="p-[0] border-[0] text-[color:#555] bg-transparent text-[10px] font-mono cursor-pointer [&:hover]:text-[color:#000] [&:hover]:[text-decoration:underline] [&:disabled]:[cursor:default] [&:disabled]:opacity-[0.4]"
+            className={`p-[0] border-[0] text-[color:#555] bg-transparent text-[10px] font-mono cursor-pointer
+              [&:hover]:text-[color:#000] [&:hover]:[text-decoration:underline] [&:disabled]:[cursor:default]
+              [&:disabled]:opacity-[0.4]`}
             type="button"
             onClick={() => {
               setSearch('')
@@ -372,7 +403,10 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
           <div className="flex flex-wrap gap-[7px]">
             {selected.map((email) => (
               <span
-                className="inline-flex items-center gap-2 p-[6px_8px_6px_10px] border-[1px_solid_#dedede] text-[color:#333] bg-[#ececec] text-[10px] [&_button]:w-[18px] [&_button]:h-[18px] [&_button]:p-[0] [&_button]:border-[0] [&_button]:text-[color:#555] [&_button]:bg-transparent [&_button]:text-[17px] [&_button]:leading-[1] [&_button]:cursor-pointer"
+                className={`inline-flex items-center gap-2 p-[6px_8px_6px_10px] border-[1px_solid_#dedede]
+                  text-[color:#333] bg-[#ececec] text-[10px] [&_button]:w-[18px] [&_button]:h-[18px] [&_button]:p-[0]
+                  [&_button]:border-[0] [&_button]:text-[color:#555] [&_button]:bg-transparent [&_button]:text-[17px]
+                  [&_button]:leading-[1] [&_button]:cursor-pointer`}
                 key={email}
               >
                 {email}
@@ -387,7 +421,10 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
 
       <div className="flex flex-wrap gap-[9px]">
         <button
-          className="min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff] bg-[var(--ink)] text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s] [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.45]"
+          className={`min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff]
+            bg-[var(--ink)] text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s]
+            [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff] [&:disabled]:cursor-wait
+            [&:disabled]:opacity-[0.45]`}
           type="button"
           onClick={() => void requestSend()}
           disabled={sending || !selected.length || !subject.trim() || !template || !previewReady}
@@ -409,7 +446,10 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
           }}
         >
           <section
-            className="grid [grid-template-rows:auto_minmax(0,_1fr)_auto] w-[min(540px,_100%)] max-h-[min(680px,_calc(100vh_-_44px))] overflow-hidden border-[1px_solid_var(--line)] rounded-[8px] bg-[#fff] shadow-[0_24px_80px_#00000030] [&>_.modal-actions]:p-[12px_22px] [&>_.modal-actions]:[border-top:1px_solid_var(--line)] w-[min(440px,_100%)] max-h-[none]"
+            className={`grid [grid-template-rows:auto_minmax(0,_1fr)_auto] w-[min(540px,_100%)]
+            max-h-[min(680px,_calc(100vh_-_44px))] overflow-hidden border-[1px_solid_var(--line)] rounded-[8px]
+            bg-[#fff] shadow-[0_24px_80px_#00000030] [&>_.modal-actions]:p-[12px_22px]
+            [&>_.modal-actions]:[border-top:1px_solid_var(--line)] w-[min(440px,_100%)] max-h-[none]`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="send-email-modal-title"
@@ -417,9 +457,15 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
               if (event.key === 'Escape') setPendingSend(null)
             }}
           >
-            <header className="sticky top-[0] z-[1] flex items-center justify-between p-[19px_22px] [border-bottom:1px_solid_var(--line)] bg-[#fff] [&_.eyebrow]:mb-[5px] [&_h2]:text-[20px]">
+            <header
+              className={`sticky top-[0] z-[1] flex items-center justify-between p-[19px_22px]
+              [border-bottom:1px_solid_var(--line)] bg-[#fff] [&_.eyebrow]:mb-[5px] [&_h2]:text-[20px]`}
+            >
               <div>
-                <p className="m-[0_0_8px] text-[color:var(--muted)] text-[10px] font-mono tracking-[0.09em] uppercase eyebrow">
+                <p
+                  className={`m-[0_0_8px] text-[color:var(--muted)] text-[10px] font-mono tracking-[0.09em] uppercase
+                  eyebrow`}
+                >
                   Confirm send
                 </p>
                 <h2
@@ -430,7 +476,9 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
                 </h2>
               </div>
               <button
-                className="grid w-[34px] h-[34px] [place-items:center] border-[1px_solid_var(--line)] rounded-[6px] text-[color:#555] bg-[#fff] text-[23px] leading-[1] cursor-pointer [&:hover]:text-[color:#111] [&:hover]:bg-[#f5f5f5]"
+                className={`grid w-[34px] h-[34px] [place-items:center] border-[1px_solid_var(--line)] rounded-[6px]
+                text-[color:#555] bg-[#fff] text-[23px] leading-[1] cursor-pointer [&:hover]:text-[color:#111]
+                [&:hover]:bg-[#f5f5f5]`}
                 type="button"
                 aria-label="Close dialog"
                 onClick={() => setPendingSend(null)}
@@ -438,7 +486,10 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
                 ×
               </button>
             </header>
-            <div className="grid gap-[13px] min-h-[0] p-[16px_22px] gap-2 [&_p]:m-[0] [&_p]:text-[color:#555] [&_p]:text-[12px] [&_p]:leading-[1.5] [&_p_strong]:text-[color:var(--ink)] [&_p_strong]:font-semibold">
+            <div
+              className={`grid gap-[13px] min-h-[0] p-[16px_22px] gap-2 [&_p]:m-[0] [&_p]:text-[color:#555]
+              [&_p]:text-[12px] [&_p]:leading-[1.5] [&_p_strong]:text-[color:var(--ink)] [&_p_strong]:font-semibold`}
+            >
               <p>
                 <strong>{pendingSend.subject}</strong>
               </p>
@@ -450,14 +501,18 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
             </div>
             <footer className="flex justify-end gap-2 pt-[5px] modal-actions items-center">
               <button
-                className="min-h-[39px] p-[0_16px] border-[1px_solid_var(--line)] rounded-[5px] text-[color:#333] bg-[#fff] text-[11px] cursor-pointer [&:hover]:bg-[#f5f5f5]"
+                className={`min-h-[39px] p-[0_16px] border-[1px_solid_var(--line)] rounded-[5px] text-[color:#333]
+                bg-[#fff] text-[11px] cursor-pointer [&:hover]:bg-[#f5f5f5]`}
                 type="button"
                 onClick={() => setPendingSend(null)}
               >
                 Cancel
               </button>
               <button
-                className="min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff] bg-[var(--ink)] text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s] [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.45]"
+                className={`min-h-[39px] p-[0_17px] border-[1px_solid_var(--ink)] rounded-[5px] text-[color:#fff]
+                bg-[var(--ink)] text-[11px] font-semibold cursor-pointer [transition:background_0.15s,_color_0.15s]
+                [&:hover:not(:disabled)]:text-[color:var(--ink)] [&:hover:not(:disabled)]:bg-[#fff]
+                [&:disabled]:cursor-wait [&:disabled]:opacity-[0.45]`}
                 type="button"
                 onClick={() => void confirmSend()}
                 disabled={sending}
@@ -477,7 +532,10 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
           }}
         >
           <section
-            className="grid [grid-template-rows:auto_minmax(0,_1fr)_auto] w-[min(540px,_100%)] max-h-[min(680px,_calc(100vh_-_44px))] overflow-hidden border-[1px_solid_var(--line)] rounded-[8px] bg-[#fff] shadow-[0_24px_80px_#00000030] [&>_.modal-actions]:p-[12px_22px] [&>_.modal-actions]:[border-top:1px_solid_var(--line)]"
+            className={`grid [grid-template-rows:auto_minmax(0,_1fr)_auto] w-[min(540px,_100%)]
+            max-h-[min(680px,_calc(100vh_-_44px))] overflow-hidden border-[1px_solid_var(--line)] rounded-[8px]
+            bg-[#fff] shadow-[0_24px_80px_#00000030] [&>_.modal-actions]:p-[12px_22px]
+            [&>_.modal-actions]:[border-top:1px_solid_var(--line)]`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="recipient-modal-title"
@@ -485,9 +543,15 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
               if (event.key === 'Escape') setRecipientModal(false)
             }}
           >
-            <header className="sticky top-[0] z-[1] flex items-center justify-between p-[19px_22px] [border-bottom:1px_solid_var(--line)] bg-[#fff] [&_.eyebrow]:mb-[5px] [&_h2]:text-[20px]">
+            <header
+              className={`sticky top-[0] z-[1] flex items-center justify-between p-[19px_22px]
+              [border-bottom:1px_solid_var(--line)] bg-[#fff] [&_.eyebrow]:mb-[5px] [&_h2]:text-[20px]`}
+            >
               <div>
-                <p className="m-[0_0_8px] text-[color:var(--muted)] text-[10px] font-mono tracking-[0.09em] uppercase eyebrow">
+                <p
+                  className={`m-[0_0_8px] text-[color:var(--muted)] text-[10px] font-mono tracking-[0.09em] uppercase
+                  eyebrow`}
+                >
                   Waitlist
                 </p>
                 <h2
@@ -498,7 +562,9 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
                 </h2>
               </div>
               <button
-                className="grid w-[34px] h-[34px] [place-items:center] border-[1px_solid_var(--line)] rounded-[6px] text-[color:#555] bg-[#fff] text-[23px] leading-[1] cursor-pointer [&:hover]:text-[color:#111] [&:hover]:bg-[#f5f5f5]"
+                className={`grid w-[34px] h-[34px] [place-items:center] border-[1px_solid_var(--line)] rounded-[6px]
+                text-[color:#555] bg-[#fff] text-[23px] leading-[1] cursor-pointer [&:hover]:text-[color:#111]
+                [&:hover]:bg-[#f5f5f5]`}
                 type="button"
                 aria-label="Close dialog"
                 onClick={() => setRecipientModal(false)}
@@ -508,7 +574,8 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
             </header>
             <div className="grid gap-[13px] min-h-[0] p-[16px_22px]">
               <input
-                className="w-full min-h-[40px] p-[9px_11px] border-[1px_solid_#dedede] rounded-[5px] outline-none bg-[#fff] text-[12px] [&:focus]:border-[color:#777]"
+                className={`w-full min-h-[40px] p-[9px_11px] border-[1px_solid_#dedede] rounded-[5px] outline-none
+                bg-[#fff] text-[12px] [&:focus]:border-[color:#777]`}
                 type="search"
                 placeholder="Search waitlist emails"
                 value={search}
@@ -517,14 +584,21 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
               <div className="flex items-center justify-between text-[color:var(--muted)] text-[9px] font-mono">
                 <span>{selected.length} selected</span>
                 <button
-                  className="p-[0] border-[0] text-[color:#555] bg-transparent text-[10px] font-mono cursor-pointer [&:hover]:text-[color:#000] [&:hover]:[text-decoration:underline] [&:disabled]:[cursor:default] [&:disabled]:opacity-[0.4]"
+                  className={`p-[0] border-[0] text-[color:#555] bg-transparent text-[10px] font-mono cursor-pointer
+                  [&:hover]:text-[color:#000] [&:hover]:[text-decoration:underline] [&:disabled]:[cursor:default]
+                  [&:disabled]:opacity-[0.4]`}
                   type="button"
                   onClick={() => setSelected((current) => (current.length === recipients.length ? [] : recipients))}
                 >
                   {selected.length === recipients.length && recipients.length ? 'Clear all' : 'Select all'}
                 </button>
               </div>
-              <div className="grid [align-content:start] [overflow-y:auto] [border-block:1px_solid_var(--line)] [&_label]:flex [&_label]:items-center [&_label]:gap-[10px] [&_label]:p-[9px_3px] [&_label]:[border-bottom:1px_solid_#eee] [&_label]:text-[color:#444] [&_label]:text-[11px] [&_label]:cursor-pointer [&_label:last-child]:[border-bottom:0] [&_input]:[accent-color:#111]">
+              <div
+                className={`grid [align-content:start] [overflow-y:auto] [border-block:1px_solid_var(--line)]
+                [&_label]:flex [&_label]:items-center [&_label]:gap-[10px] [&_label]:p-[9px_3px]
+                [&_label]:[border-bottom:1px_solid_#eee] [&_label]:text-[color:#444] [&_label]:text-[11px]
+                [&_label]:cursor-pointer [&_label:last-child]:[border-bottom:0] [&_input]:[accent-color:#111]`}
+              >
                 {filteredRecipients.map((email) => (
                   <label key={email}>
                     <input type="checkbox" checked={selected.includes(email)} onChange={() => toggleRecipient(email)} />
@@ -540,7 +614,8 @@ export const EmailComposer = ({ signups, store }: { signups: WaitlistSignup[]; s
             </div>
             <footer className="flex justify-end gap-2 pt-[5px] modal-actions">
               <button
-                className="min-h-[39px] p-[0_16px] border-[1px_solid_var(--line)] rounded-[5px] text-[color:#333] bg-[#fff] text-[11px] cursor-pointer [&:hover]:bg-[#f5f5f5]"
+                className={`min-h-[39px] p-[0_16px] border-[1px_solid_var(--line)] rounded-[5px] text-[color:#333]
+                bg-[#fff] text-[11px] cursor-pointer [&:hover]:bg-[#f5f5f5]`}
                 type="button"
                 onClick={() => setRecipientModal(false)}
               >

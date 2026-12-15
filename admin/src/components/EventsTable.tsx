@@ -156,10 +156,14 @@ export const EventsTable = ({
 
       {events.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex min-h-9 min-w-[220px] flex-1 items-center gap-2 rounded-full border border-stone-200 bg-white px-3.5 text-stone-500 focus-within:border-stone-400">
+          <label
+            className={`flex min-h-9 min-w-[220px] flex-1 items-center gap-2 rounded-full border border-stone-200
+            bg-white px-3.5 text-stone-500 focus-within:border-stone-400`}
+          >
             <SearchIcon />
             <input
-              className="min-w-0 flex-1 border-0 bg-transparent py-2 text-xs text-stone-900 outline-none placeholder:text-stone-400"
+              className={`min-w-0 flex-1 border-0 bg-transparent py-2 text-xs text-stone-900 outline-none
+              placeholder:text-stone-400`}
               type="search"
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
@@ -218,7 +222,8 @@ export const EventsTable = ({
           </FilterBadge>
           {hasFilters && (
             <button
-              className="rounded-full border border-transparent px-2.5 py-2 text-[11px] text-stone-500 hover:text-stone-900"
+              className={`rounded-full border border-transparent px-2.5 py-2 text-[11px] text-stone-500
+              hover:text-stone-900`}
               type="button"
               onClick={() => {
                 setSearchText('')
@@ -255,7 +260,8 @@ export const EventsTable = ({
                 {['ID', 'Title', 'Starts', 'Location', 'Region', 'Tags', 'Status', 'Link', 'Actions'].map((heading) => (
                   <th
                     key={heading}
-                    className="border-b border-[#c9c9c9] px-[9px] py-[8px] font-mono text-[9px] uppercase tracking-[0.07em] text-[var(--muted)]"
+                    className={`border-b border-[#c9c9c9] px-[9px] py-[8px] font-mono text-[9px] uppercase
+                      tracking-[0.07em] text-[var(--muted)]`}
                   >
                     {heading}
                   </th>
@@ -265,7 +271,10 @@ export const EventsTable = ({
             <tbody>
               {visibleEvents.map((event) => (
                 <tr key={event.id}>
-                  <td className="border-t border-[#dedede] px-[9px] py-3 align-middle font-mono text-[10px] text-stone-500">
+                  <td
+                    className={`border-t border-[#dedede] px-[9px] py-3 align-middle font-mono text-[10px]
+                      text-stone-500`}
+                  >
                     {event.id}
                   </td>
                   <td className="border-t border-[#dedede] px-[9px] py-3 align-middle text-[#555]">
@@ -283,7 +292,8 @@ export const EventsTable = ({
                       {event.tags.length
                         ? event.tags.map((tag) => (
                             <span
-                              className="rounded-full border border-stone-300 bg-white px-2 py-1 font-mono text-[9px] lowercase text-stone-600"
+                              className={`rounded-full border border-stone-300 bg-white px-2 py-1 font-mono text-[9px]
+                                lowercase text-stone-600`}
                               key={tag}
                             >
                               {tag}
@@ -294,7 +304,13 @@ export const EventsTable = ({
                   </td>
                   <td className="border-t border-[#dedede] px-[9px] py-3 align-middle text-[#555]">
                     <span
-                      className={`rounded-full border px-2 py-1 font-mono text-[9px] uppercase ${event.status === 'closed' ? 'border-rose-200 bg-rose-50 text-rose-800' : event.status === 'open' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-stone-200 bg-stone-50 text-stone-600'}`}
+                      className={`rounded-full border px-2 py-1 font-mono text-[9px] uppercase ${
+                          event.status === 'closed'
+                            ? 'border-rose-200 bg-rose-50 text-rose-800'
+                            : event.status === 'open'
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                              : 'border-stone-200 bg-stone-50 text-stone-600'
+                        }`}
                     >
                       {event.status}
                     </span>
@@ -313,7 +329,8 @@ export const EventsTable = ({
                   <td className="border-t border-[#dedede] px-[9px] py-3 align-middle">
                     <div className="min-w-[92px]">
                       <button
-                        className="inline-flex min-h-8 items-center gap-2 rounded-md border border-stone-200 bg-white px-3 text-[11px] font-medium text-stone-700 hover:border-stone-400 hover:text-stone-950"
+                        className={`inline-flex min-h-8 items-center gap-2 rounded-md border border-stone-200 bg-white
+                          px-3 text-[11px] font-medium text-stone-700 hover:border-stone-400 hover:text-stone-950`}
                         type="button"
                         aria-expanded={openActionsId === event.id}
                         ref={(node) => {
@@ -331,7 +348,8 @@ export const EventsTable = ({
                             ref={menuRef}
                             role="group"
                             aria-label={`Actions for ${event.title}`}
-                            className="grid gap-1 rounded-md border border-stone-200 bg-white p-1.5 shadow-[0_8px_20px_#00000018]"
+                            className={`grid gap-1 rounded-md border border-stone-200 bg-white p-1.5
+                              shadow-[0_8px_20px_#00000018]`}
                             style={{
                               position: 'fixed',
                               top: menuPosition.top,
@@ -368,7 +386,11 @@ export const EventsTable = ({
                             />
                             <CreateEventForm event={event} onSaved={onChanged} onClose={closeActions} store={store} />
                             <button
-                              className="inline-flex w-full items-center justify-start gap-1.5 p-[6px_9px] border-[1px_solid_#e2e2e2] rounded-[4px] text-[color:#555] bg-transparent text-[9px] font-mono cursor-pointer [&:hover:not(:disabled)]:border-[color:#999] [&:hover:not(:disabled)]:text-[color:#111] [&:hover:not(:disabled)]:bg-[#f7f7f7] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.5]"
+                              className={`inline-flex w-full items-center justify-start gap-1.5 p-[6px_9px]
+                                border-[1px_solid_#e2e2e2] rounded-[4px] text-[color:#555] bg-transparent text-[9px]
+                                font-mono cursor-pointer [&:hover:not(:disabled)]:border-[color:#999]
+                                [&:hover:not(:disabled)]:text-[color:#111] [&:hover:not(:disabled)]:bg-[#f7f7f7]
+                                [&:disabled]:cursor-wait [&:disabled]:opacity-[0.5]`}
                               type="button"
                               aria-label={`Delete ${event.title}`}
                               title="Delete event"
@@ -416,7 +438,8 @@ function FilterBadge({
   return (
     <div className="relative">
       <button
-        className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-[11px] transition ${active ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400'}`}
+        className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-[11px] transition
+          ${active ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400'}`}
         type="button"
         aria-expanded={open}
         onClick={onToggle}
@@ -426,7 +449,10 @@ function FilterBadge({
         <ChevronIcon />
       </button>
       {open && (
-        <div className="absolute left-0 top-[calc(100%+8px)] z-10 min-w-40 rounded-xl border border-stone-200 bg-white p-1.5 shadow-[0_12px_30px_#00000018]">
+        <div
+          className={`absolute left-0 top-[calc(100%+8px)] z-10 min-w-40 rounded-xl border border-stone-200 bg-white
+          p-1.5 shadow-[0_12px_30px_#00000018]`}
+        >
           {children}
         </div>
       )}
@@ -437,7 +463,8 @@ function FilterBadge({
 function MenuOption({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
-      className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[11px] capitalize ${selected ? 'bg-stone-100 font-semibold text-stone-900' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900'}`}
+      className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[11px] capitalize
+        ${selected ? 'bg-stone-100 font-semibold text-stone-900' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900'}`}
       type="button"
       onClick={onClick}
     >

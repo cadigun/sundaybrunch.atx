@@ -46,7 +46,8 @@ export const DinnerRsvp = () => (
         </p>
       </div>
       <div
-        className="grid size-[100px] shrink-0 place-items-center rounded-full border border-[rgba(255,244,232,0.22)] text-center font-mono text-[8px] uppercase leading-[1.5] tracking-[0.08em] text-[#c5b7d0] max-[640px]:hidden"
+        className={`grid size-[100px] shrink-0 place-items-center rounded-full border border-[rgba(255,244,232,0.22)]
+          text-center font-mono text-[8px] uppercase leading-[1.5] tracking-[0.08em] text-[#c5b7d0] max-[640px]:hidden`}
         aria-hidden="true"
       >
         <div className="grid justify-items-center gap-1">
@@ -63,10 +64,14 @@ export const DinnerRsvp = () => (
     <div className="grid grid-cols-2 gap-4 max-[640px]:grid-cols-1">
       {dinnerOptions.map((option) => (
         <article
-          className={`flex min-h-[310px] flex-col rounded-[3px] p-6 text-[#211a2f] max-[640px]:min-h-0 ${option.tone === 'peach' ? 'bg-[#ff8066]' : 'bg-[#ddd7f4]'}`}
+          className={`flex min-h-[310px] flex-col rounded-[3px] p-6 text-[#211a2f] max-[640px]:min-h-0
+          ${option.tone === 'peach' ? 'bg-[#ff8066]' : 'bg-[#ddd7f4]'}`}
           key={option.id}
         >
-          <div className="mb-7 flex justify-between border-b border-[rgba(33,26,47,0.22)] pb-3 font-mono text-[8px] uppercase tracking-[0.08em]">
+          <div
+            className={`mb-7 flex justify-between border-b border-[rgba(33,26,47,0.22)] pb-3 font-mono text-[8px]
+            uppercase tracking-[0.08em]`}
+          >
             <span>table {option.number}</span>
             <span>per person</span>
           </div>
@@ -83,7 +88,8 @@ export const DinnerRsvp = () => (
             ))}
           </ul>
           <a
-            className="mt-auto flex min-h-[46px] items-center justify-between border border-[#211a2f] px-3.5 font-serif text-lg transition-colors hover:bg-[#211a2f] hover:text-[#fff4e8]"
+            className={`mt-auto flex min-h-[46px] items-center justify-between border border-[#211a2f] px-3.5 font-serif
+            text-lg transition-colors hover:bg-[#211a2f] hover:text-[#fff4e8]`}
             href={makeRsvpUrl(option.name, option.price)}
           >
             Email to RSVP <ArrowUpRight />

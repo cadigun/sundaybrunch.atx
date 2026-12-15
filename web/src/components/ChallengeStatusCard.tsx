@@ -30,12 +30,18 @@ export const ChallengeStatusCard = ({
     className="scroll-mt-4 overflow-hidden rounded-[3px] bg-[#ffe9df] p-6 shadow-[0_22px_55px_rgba(33,26,47,0.18)]"
     aria-live={live}
   >
-    <div className="flex items-center justify-between border-b border-[rgba(40,27,55,0.18)] pb-[17px] font-mono text-[9px] uppercase tracking-[0.09em] text-[rgba(40,27,55,0.58)]">
+    <div
+      className={`flex items-center justify-between border-b border-[rgba(40,27,55,0.18)] pb-[17px] font-mono text-[9px]
+        uppercase tracking-[0.09em] text-[rgba(40,27,55,0.58)]`}
+    >
       <span>{eventName || "we've hit a bump"}</span>
       <Asterisk />
     </div>
     <div className="py-[42px] pb-[30px]">
-      <h1 className="mb-[22px] max-w-[460px] text-[clamp(52px,12vw,78px)] font-bold leading-[0.86] tracking-[-0.065em] text-[#211a2f]">
+      <h1
+        className={`mb-[22px] max-w-[460px] text-[clamp(52px,12vw,78px)] font-bold leading-[0.86] tracking-[-0.065em]
+          text-[#211a2f]`}
+      >
         {title} <em>{emphasis}</em>
       </h1>
       {message && <p className="mb-0 max-w-[430px] text-[13px] leading-[1.65] text-[rgba(40,27,55,0.7)]">{message}</p>}
@@ -51,7 +57,10 @@ export const ChallengeStatusCard = ({
       </p>
     </div>
     {endTime && formatEventEndTime(endTime) && (
-      <p className="mt-[18px] mb-0 border-t border-[rgba(40,27,55,0.18)] pt-[13px] font-mono text-[9px] tracking-[0.04em] text-[rgba(40,27,55,0.62)]">
+      <p
+        className={`mt-[18px] mb-0 border-t border-[rgba(40,27,55,0.18)] pt-[13px] font-mono text-[9px]
+        tracking-[0.04em] text-[rgba(40,27,55,0.62)]`}
+      >
         Challenge ends {formatEventEndTime(endTime)}
       </p>
     )}
