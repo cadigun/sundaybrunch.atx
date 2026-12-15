@@ -106,7 +106,7 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
       </span>
       <span className="min-w-0">
         <span className="mb-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase
-          leading-[1.35] tracking-[0.06em] text-[#c5b7d0] max-[560px]:text-[10px]">
+          leading-[1.35] tracking-[0.03em] text-[#c5b7d0] max-[560px]:text-[10px]">
           <span className="text-[#c5b7d0]">{formatEventTime(event.startsAt)}</span>
           <span aria-hidden="true" className="text-[#c5b7d0]">·</span>
           <span>{getShortLocation(event)}</span>
@@ -116,11 +116,17 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
             </span>
           )}
         </span>
-        <span className="block truncate font-serif text-[clamp(24px,3vw,34px)] leading-[1.05] tracking-[-0.035em] text-[#fff4e8]">
+        <span className="block truncate font-serif text-[clamp(16px,2.4vw,20px)] leading-[1.1] tracking-[0.01em] text-[#fff4e8]">
           <EventName name={event.name} />
         </span>
         {event.description && (
           <span className="mt-1 block truncate text-[11px] leading-relaxed text-[#c5b7d0]">{event.description}</span>
+        )}
+        {event.rsvpUrl && (
+          <span className="font-mono text-[9px] uppercase tracking-[0.02em]
+            text-[#ffd166]">
+            {event.rsvpTitle || 'RSVP'}
+          </span>
         )}
       </span>
       <span
