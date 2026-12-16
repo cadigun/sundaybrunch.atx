@@ -88,17 +88,17 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
 
   return (
     <a
-      className={`group grid grid-cols-[54px_minmax(0,1fr)_32px] items-center gap-5 rounded-[14px] px-3 py-4
+      className={`group grid grid-cols-[54px_minmax(0,1fr)_40px] items-center gap-5 rounded-[14px] py-2
         text-inherit no-underline
         transition-colors hover:bg-[rgba(255,244,232,0.045)] focus-visible:outline focus-visible:outline-2
         focus-visible:outline-offset-2 focus-visible:outline-[#ffd166] max-[800px]:gap-3
-        max-[560px]:grid-cols-[42px_minmax(0,1fr)_24px] max-[560px]:gap-2 max-[560px]:px-1 max-[560px]:py-3`}
+        max-[560px]:grid-cols-[42px_minmax(0,1fr)_32px] max-[560px]:gap-2 max-[560px]:px-1 max-[560px]:py-3`}
       href={href}
       target="_blank"
       rel="noreferrer"
       aria-label={`${event.name}${event.description ? `: ${event.description}` : ''}; ${formatDayLabel(event.startsAt)} at ${formatEventTime(event.startsAt)}, ${getShortLocation(event)}. ${event.rsvpUrl ? event.rsvpTitle || 'RSVP' : 'View event details'}`}
     >
-      <span className="grid justify-items-center border-r border-[rgba(255,244,232,0.16)] pr-4 leading-none max-[560px]:pr-2">
+      <span className="grid justify-items-center border-r border-[rgba(255,244,232,0.16)] leading-none">
         <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#ffd166]">{date.month}</span>
         <span className="mt-1.5 font-serif text-[29px] tracking-[-0.05em] text-[#fff4e8] max-[560px]:text-[24px]">
           {date.day}
@@ -131,7 +131,7 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
       </span>
       <span
         className={`grid size-8 place-items-center rounded-full border border-[rgba(255,244,232,0.22)]
-          text-[#c5b7d0] transition-all group-hover:translate-x-1 group-hover:border-[#ffd166] group-hover:text-[#ffd166]
+          text-[#c5b7d0] transition-colors group-hover:border-[#ffd166] group-hover:text-[#ffd166]
           max-[560px]:size-6`}
       >
         <svg aria-hidden="true" className="size-[15px]" viewBox="0 0 16 16" fill="none">
@@ -155,13 +155,13 @@ export const EventPreview = ({ events }: { events: PreviewEvent[] }) => {
       <div className="mx-auto w-full max-w-[980px]">
         <h2
           id="upcoming-title"
-          className="mb-2 ml-3 font-mono text-[9px] font-normal uppercase tracking-[0.14em] text-[#ffd166]"
+          className="mb-2 font-mono text-[9px] font-normal uppercase tracking-[0.14em] text-[#ffd166]"
         >
           coming up
         </h2>
         <div>
           {events.slice(0, 5).map((event, index) => (
-            <div className={index > 0 ? 'border-t border-[rgba(255,244,232,0.14)]' : ''} key={event.id}>
+            <div className={index > 0 ? 'border-t border-[rgba(255,244,232,0.14)] py-2' : 'pb-2'} key={event.id}>
               <EventRow event={event} />
             </div>
           ))}
