@@ -50,10 +50,11 @@ const formatCountdownLabel = (startsAt: string) => {
 
 const formatDateParts = (startsAt: string) => {
   const eventDate = getLocalDate(startsAt)
-  if (!eventDate) return { month: '', day: '' }
+  if (!eventDate) return { month: '', day: '', weekday: '' }
   return {
     month: new Intl.DateTimeFormat('en-US', { month: 'short' }).format(eventDate).toLowerCase(),
     day: String(eventDate.getDate()).padStart(2, '0'),
+    weekday: new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(eventDate).toLowerCase(),
   }
 }
 
@@ -88,7 +89,7 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
 
   return (
     <a
-      className={`group grid grid-cols-[54px_minmax(0,1fr)_40px] items-center gap-5 rounded-[14px] px-3 py-3
+      className={`group grid grid-cols-[54px_minmax(0,1fr)_40px] items-center gap-5 rounded-[14px] px-3 py-2.5
         text-inherit no-underline
         transition-all duration-200 hover:bg-[rgba(255,244,232,0.055)] focus-visible:outline focus-visible:outline-2
         focus-visible:outline-offset-2 focus-visible:outline-[#ffd166] max-[800px]:gap-3
@@ -103,6 +104,7 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
         <span className="mt-1.5 font-serif text-[31px] tracking-[-0.05em] text-[#fffaf4] max-[560px]:text-[25px]">
           {date.day}
         </span>
+        <span className="mt-1 font-mono text-[8px] uppercase tracking-[0.1em] text-[#c5b7d0]">{date.weekday}</span>
       </span>
       <span className="flex min-w-0 flex-col justify-between gap-1">
         <span className="mb-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase
@@ -148,22 +150,22 @@ export const EventPreview = ({ events }: { events: PreviewEvent[] }) => {
 
   return (
     <section
-      className={`mx-auto mb-3 mt-2 w-[min(980px,calc(100%-64px))] rounded-[22px] border
+      className={`mx-auto mb-12 mt-2 w-[min(980px,calc(100%-64px))] rounded-[22px] border
         border-[rgba(255,244,232,0.16)] bg-[linear-gradient(145deg,rgba(255,244,232,0.045),rgba(255,244,232,0.025))]
-        px-7 py-5 shadow-[inset_0_1px_0_rgba(255,244,232,0.055)] max-[800px]:px-[18px]
+        px-7 py-4 shadow-[inset_0_1px_0_rgba(255,244,232,0.055)] max-[800px]:px-[18px]
         max-[560px]:w-[calc(100%-40px)]`}
       aria-labelledby="upcoming-title"
     >
       <div className="mx-auto w-full max-w-[980px]">
         <h2
           id="upcoming-title"
-          className="mb-2 font-mono text-[9px] font-normal uppercase tracking-[0.14em] text-[#ffd166]"
+          className="mb-3 font-mono text-[9px] font-normal uppercase tracking-[0.14em] text-[#ffd166]"
         >
           coming up
         </h2>
         <div>
           {events.slice(0, 5).map((event, index) => (
-            <div className={index > 0 ? 'border-t border-[rgba(255,244,232,0.14)] py-1.5' : 'pb-1.5'} key={event.id}>
+            <div className={index > 0 ? 'border-t border-[rgba(255,244,232,0.14)] py-1' : 'pb-1'} key={event.id}>
               <EventRow event={event} />
             </div>
           ))}
