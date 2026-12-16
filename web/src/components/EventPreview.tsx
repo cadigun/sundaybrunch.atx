@@ -88,9 +88,9 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
 
   return (
     <a
-      className={`group grid grid-cols-[54px_minmax(0,1fr)_40px] items-center gap-5 rounded-[14px] py-2
+      className={`group grid grid-cols-[54px_minmax(0,1fr)_40px] items-center gap-5 rounded-[14px] px-3 py-3
         text-inherit no-underline
-        transition-colors hover:bg-[rgba(255,244,232,0.045)] focus-visible:outline focus-visible:outline-2
+        transition-all duration-200 hover:bg-[rgba(255,244,232,0.055)] focus-visible:outline focus-visible:outline-2
         focus-visible:outline-offset-2 focus-visible:outline-[#ffd166] max-[800px]:gap-3
         max-[560px]:grid-cols-[42px_minmax(0,1fr)_32px] max-[560px]:gap-2 max-[560px]:px-1 max-[560px]:py-3`}
       href={href}
@@ -100,7 +100,7 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
     >
       <span className="grid justify-items-center border-r border-[rgba(255,244,232,0.16)] leading-none">
         <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#ffd166]">{date.month}</span>
-        <span className="mt-1.5 font-serif text-[29px] tracking-[-0.05em] text-[#fff4e8] max-[560px]:text-[24px]">
+        <span className="mt-1.5 font-serif text-[31px] tracking-[-0.05em] text-[#fffaf4] max-[560px]:text-[25px]">
           {date.day}
         </span>
       </span>
@@ -111,12 +111,12 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
           <span aria-hidden="true" className="text-[#c5b7d0]">·</span>
           <span>{getShortLocation(event)}</span>
           {countdownLabel && (
-            <span className="ml-1 border-l border-[rgba(255,244,232,0.2)] pl-2.5 text-[8px] text-[#ffd166]">
+            <span className="ml-1 rounded-full border border-[rgba(255,209,102,0.28)] bg-[rgba(255,209,102,0.09)] px-2 py-1 text-[8px] leading-none text-[#ffd166]">
               {countdownLabel}
             </span>
           )}
         </span>
-        <span className="block truncate font-sans text-[clamp(16px,2.4vw,18px)] font-medium leading-[1.2] tracking-[0.01em] text-[rgba(255,244,232,0.88)]">
+        <span className="block truncate font-sans text-[clamp(16px,2.4vw,18px)] font-medium leading-[1.2] tracking-[0.01em] text-[#fffaf4]">
           <EventName name={event.name} />
         </span>
         {event.description && (
@@ -130,8 +130,9 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
         )}
       </span>
       <span
-        className={`grid size-8 place-items-center rounded-full border border-[rgba(255,244,232,0.22)]
-          text-[#c5b7d0] transition-colors group-hover:border-[#ffd166] group-hover:text-[#ffd166]
+        className={`grid size-8 place-items-center rounded-full border border-[rgba(255,244,232,0.16)]
+          text-[rgba(197,183,208,0.72)] transition-all duration-200 group-hover:translate-x-0.5
+          group-hover:border-[#ffd166] group-hover:text-[#ffd166] group-focus-visible:translate-x-0.5
           max-[560px]:size-6`}
       >
         <svg aria-hidden="true" className="size-[15px]" viewBox="0 0 16 16" fill="none">
@@ -147,8 +148,9 @@ export const EventPreview = ({ events }: { events: PreviewEvent[] }) => {
 
   return (
     <section
-      className={`mx-auto mb-6 mt-2 w-[min(980px,calc(100%-64px))] rounded-[22px] border
-        border-[rgba(255,244,232,0.2)] bg-[rgba(255,244,232,0.035)] px-7 py-5 max-[800px]:px-[18px]
+      className={`mx-auto mb-3 mt-2 w-[min(980px,calc(100%-64px))] rounded-[22px] border
+        border-[rgba(255,244,232,0.16)] bg-[linear-gradient(145deg,rgba(255,244,232,0.045),rgba(255,244,232,0.025))]
+        px-7 py-5 shadow-[inset_0_1px_0_rgba(255,244,232,0.055)] max-[800px]:px-[18px]
         max-[560px]:w-[calc(100%-40px)]`}
       aria-labelledby="upcoming-title"
     >
@@ -161,7 +163,7 @@ export const EventPreview = ({ events }: { events: PreviewEvent[] }) => {
         </h2>
         <div>
           {events.slice(0, 5).map((event, index) => (
-            <div className={index > 0 ? 'border-t border-[rgba(255,244,232,0.14)] py-2' : 'pb-2'} key={event.id}>
+            <div className={index > 0 ? 'border-t border-[rgba(255,244,232,0.14)] py-1.5' : 'pb-1.5'} key={event.id}>
               <EventRow event={event} />
             </div>
           ))}
