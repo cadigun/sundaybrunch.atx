@@ -17,7 +17,7 @@ function tabFromPath(): Tab {
   if (path === '/prompts') return 'prompts'
   if (path === '/waitlist') return 'waitlist'
   if (path === '/emails' || path === '/email') return 'email'
-  return 'prompts'
+  return 'events'
 }
 
 export const Dashboard = () => {

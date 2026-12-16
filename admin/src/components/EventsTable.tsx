@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -72,13 +73,29 @@ export const EventsTable = ({
     }
     const rect = event.currentTarget.getBoundingClientRect()
     const menuWidth = 180
-    const menuHeight = 220
-    const top =
-      rect.bottom + menuHeight + 8 <= window.innerHeight ? rect.bottom + 6 : Math.max(8, rect.top - menuHeight - 6)
+    const top = Math.min(window.innerHeight - 8, rect.bottom + 6)
     const left = Math.max(8, Math.min(window.innerWidth - menuWidth - 8, rect.right - menuWidth))
     setOpenActionsId(id)
     setMenuPosition({ top, left })
   }
+
+  useLayoutEffect(() => {
+    if (!openActionsId || !menuRef.current) return
+    const button = actionButtonRefs.current.get(openActionsId)
+    if (!button) return
+
+    const buttonRect = button.getBoundingClientRect()
+    const menuRect = menuRef.current.getBoundingClientRect()
+    const gap = 6
+    const edge = 8
+    const top =
+      buttonRect.bottom + gap + menuRect.height <= window.innerHeight - edge
+        ? buttonRect.bottom + gap
+        : Math.max(edge, buttonRect.top - menuRect.height - gap)
+    const left = Math.max(edge, Math.min(window.innerWidth - menuRect.width - edge, buttonRect.right - menuRect.width))
+
+    setMenuPosition((current) => (current?.top === top && current.left === left ? current : { top, left }))
+  }, [openActionsId])
 
   useEffect(() => {
     if (!openActionsId) return
@@ -358,6 +375,7 @@ export const EventsTable = ({
                               zIndex: 30,
                             }}
                           >
+                            <CreateEventForm event={event} onSaved={onChanged} onClose={closeActions} store={store} />
                             <button
                               className={copied === `${event.id}:id` ? `${copyActionClass} copied` : copyActionClass}
                               type="button"
@@ -384,13 +402,11 @@ export const EventsTable = ({
                               onClose={closeActions}
                               store={store}
                             />
-                            <CreateEventForm event={event} onSaved={onChanged} onClose={closeActions} store={store} />
                             <button
-                              className={`inline-flex w-full items-center justify-start gap-1.5 p-[6px_9px]
-                                border-[1px_solid_#e2e2e2] rounded-[4px] text-[color:#555] bg-transparent text-[9px]
-                                font-mono cursor-pointer [&:hover:not(:disabled)]:border-[color:#999]
-                                [&:hover:not(:disabled)]:text-[color:#111] [&:hover:not(:disabled)]:bg-[#f7f7f7]
-                                [&:disabled]:cursor-wait [&:disabled]:opacity-[0.5]`}
+                              className={`inline-flex w-full items-center justify-start gap-1.5 rounded-[4px] border
+                                border-red-200 bg-red-50 p-[6px_9px] text-left font-mono text-[9px] text-red-700
+                                cursor-pointer transition-colors hover:border-red-300 hover:bg-red-100 hover:text-red-800
+                                disabled:cursor-wait disabled:opacity-50`}
                               type="button"
                               aria-label={`Delete ${event.title}`}
                               title="Delete event"
