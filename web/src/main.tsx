@@ -30,6 +30,7 @@ const EventPage = lazy(() =>
     default: EventPage,
   })),
 )
+const ScoringPage = lazy(() => import('./pages/ScoringPage').then(({ ScoringPage }) => ({ default: ScoringPage })))
 
 const RouteLoading = () => null
 
@@ -40,6 +41,7 @@ const App = () => (
       {/* <Route path="/e/:eventId" element={<EventPage />} /> */}
       <Route path="/404" element={<NotFoundPage />} />
       <Route path="/c/:promptId" element={<ChallengePage />} />
+      <Route path="/p/:sessionId" element={<ScoringPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route path="/privacy.html" element={<Navigate to="/privacy" replace />} />

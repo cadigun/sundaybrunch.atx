@@ -6,15 +6,25 @@ import { EventsTable } from '../components/EventsTable'
 import { CreateEventForm } from '../components/CreateEventForm'
 import { EmailComposer } from '../components/EmailComposer'
 import { WaitlistTable } from '../components/WaitlistTable'
+import { ScoringAdmin } from '../components/ScoringAdmin'
 import type { EventRecord, PromptData, WaitlistSignup } from '../types'
 
-type Tab = 'events' | 'prompts' | 'waitlist' | 'email'
+type Tab = 'events' | 'prompts' | 'scoring' | 'waitlist' | 'email'
 type Store = 'local' | 'production'
+type ScoringSession = {
+  id: string
+  event_id: string
+  event_title: string
+  game_type: string
+  state: { players: unknown[] }
+  created_time: string
+}
 
 function tabFromPath(): Tab {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
   if (path === '/events') return 'events'
   if (path === '/prompts') return 'prompts'
+  if (path === '/scoring') return 'scoring'
   if (path === '/waitlist') return 'waitlist'
   if (path === '/emails' || path === '/email') return 'email'
   return 'events'
@@ -27,6 +37,7 @@ export const Dashboard = () => {
   )
   const [events, setEvents] = useState<EventRecord[]>([])
   const [prompts, setPrompts] = useState<PromptData[]>([])
+  const [scoringSessions, setScoringSessions] = useState<ScoringSession[]>([])
   const [selectedPromptId, setSelectedPromptId] = useState<string | null>(null)
   const [signups, setSignups] = useState<WaitlistSignup[]>([])
   const [error, setError] = useState('')
@@ -126,24 +137,37 @@ export const Dashboard = () => {
               if (!response.ok) throw new Error(body.error ?? 'Could not load prompts.')
               setPrompts(Array.isArray(body.prompts) ? body.prompts : [])
             })
-          : tab === 'waitlist'
-            ? fetch(`/admin/api/waitlist?store=${store}`).then(async (response) => {
-                const body = await response.json()
-                if (!response.ok) throw new Error(body.error ?? 'Could not load waitlist.')
-                setSignups(Array.isArray(body.signups) ? body.signups : [])
-              })
-            : Promise.all([
-                fetch(`/admin/api/prompts?store=${store}`).then(async (response) => {
+          : tab === 'scoring'
+            ? Promise.all([
+                fetch(`/admin/api/events?store=${store}`).then(async (response) => {
                   const body = await response.json()
-                  if (!response.ok) throw new Error(body.error ?? 'Could not load prompts.')
-                  setPrompts(Array.isArray(body.prompts) ? body.prompts : [])
+                  if (!response.ok) throw new Error(body.error ?? 'Could not load events.')
+                  setEvents(Array.isArray(body.events) ? body.events : [])
                 }),
-                fetch(`/admin/api/waitlist?store=${store}`).then(async (response) => {
+                fetch(`/admin/api/scoring?store=${store}`).then(async (response) => {
+                  const body = await response.json()
+                  if (!response.ok) throw new Error(body.error ?? 'Could not load scoring sessions.')
+                  setScoringSessions(Array.isArray(body.sessions) ? body.sessions : [])
+                }),
+              ])
+            : tab === 'waitlist'
+              ? fetch(`/admin/api/waitlist?store=${store}`).then(async (response) => {
                   const body = await response.json()
                   if (!response.ok) throw new Error(body.error ?? 'Could not load waitlist.')
                   setSignups(Array.isArray(body.signups) ? body.signups : [])
-                }),
-              ])
+                })
+              : Promise.all([
+                  fetch(`/admin/api/prompts?store=${store}`).then(async (response) => {
+                    const body = await response.json()
+                    if (!response.ok) throw new Error(body.error ?? 'Could not load prompts.')
+                    setPrompts(Array.isArray(body.prompts) ? body.prompts : [])
+                  }),
+                  fetch(`/admin/api/waitlist?store=${store}`).then(async (response) => {
+                    const body = await response.json()
+                    if (!response.ok) throw new Error(body.error ?? 'Could not load waitlist.')
+                    setSignups(Array.isArray(body.signups) ? body.signups : [])
+                  }),
+                ])
 
     request
       .then(() => setError(''))
@@ -153,7 +177,15 @@ export const Dashboard = () => {
 
   const selectedPrompt = prompts.find((prompt) => prompt.id === selectedPromptId)
   const pageTitle =
-    tab === 'events' ? 'Events' : tab === 'prompts' ? 'Prompts' : tab === 'waitlist' ? 'Waitlist' : 'Send emails'
+    tab === 'events'
+      ? 'Events'
+      : tab === 'prompts'
+        ? 'Prompts'
+        : tab === 'scoring'
+          ? 'Scoring'
+          : tab === 'waitlist'
+            ? 'Waitlist'
+            : 'Send emails'
   return (
     <main className="flex min-h-screen max-[680px]:block">
       <aside
@@ -218,6 +250,25 @@ export const Dashboard = () => {
             aria-current={tab === 'prompts' ? 'page' : undefined}
           >
             Prompts
+          </a>
+          <a
+            href="/scoring"
+            className={
+              tab === 'scoring'
+                ? `block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent
+                  text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)]
+                  [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)]
+                  [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none
+                  max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active`
+                : `block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent
+                  text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)]
+                  [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)]
+                  [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none
+                  max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap`
+            }
+            aria-current={tab === 'scoring' ? 'page' : undefined}
+          >
+            Scoring
           </a>
           <a
             href="/waitlist"
@@ -364,6 +415,18 @@ export const Dashboard = () => {
               )}
             </section>
           )}
+
+          {tab === 'scoring' &&
+            (loading ? (
+              <p className="py-5 text-sm text-[var(--muted)]">Loading scoring sessions…</p>
+            ) : (
+              <ScoringAdmin
+                events={events}
+                sessions={scoringSessions}
+                store={store}
+                onChanged={() => setReload((value) => value + 1)}
+              />
+            ))}
 
           {tab === 'waitlist' && (
             <section className="grid gap-4 pb-[42px]">

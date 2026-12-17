@@ -22,7 +22,7 @@ const LegalLayout = ({ title, children }: { title: string; children: ReactNode }
         <h1 className="mb-[18px] text-[clamp(46px,8vw,76px)] font-bold leading-[0.9] tracking-[-0.08em] text-[#281b37]">
           {title}
         </h1>
-        <p className="mb-[65px] text-sm text-[#685b78]">Effective date: November 4, 2026</p>
+        <p className="mb-[65px] text-sm text-[#685b78]">Effective date: December 16, 2026</p>
         <div
           className={`border-t border-[rgba(40,27,55,0.22)] pt-9 [&_a]:underline [&_h2]:mb-[11px] [&_h2]:mt-[38px]
             [&_h2]:text-lg [&_h2]:font-bold [&_h2]:tracking-[-0.04em] [&_p]:text-sm [&_p]:leading-[1.75]
@@ -46,34 +46,35 @@ const LegalLayout = ({ title, children }: { title: string; children: ReactNode }
 export const PrivacyPage = () => (
   <LegalLayout title="Privacy policy">
     <p>
-      Thanks for visiting Pasture. This page outlines how Pasture (“Pasture,” “we,” “us,” or “our”) collects, uses, and
-      shares information when you visit our website, sign up for updates, or otherwise interact with us online.
+      This Privacy Policy explains how Pasture (“Pasture,” “we,” “us,” or “our”) handles personal information when you
+      use our website, sign up for updates, participate in events, or otherwise interact with us.
     </p>
     <h2>What we collect</h2>
     <p>
-      We collect the information you choose to provide, such as your email address and city or area. We may also collect
-      information about how you use the website, including device, browser, approximate location, pages viewed, and
-      interactions with the site. We may use cookies, analytics tools, and similar technologies for these purposes.
+      We collect personal information you choose to provide or submit through Pasture, including contact and profile
+      information, information related to event participation, and communications with us. The information involved
+      depends on how you interact with Pasture. We also collect certain device and usage information when you use the
+      website, such as browser and page interaction data. Cookies and similar technologies may be used for these
+      purposes.
     </p>
     <h2>How we use information</h2>
     <p>
-      We use information to operate, maintain, secure, and improve Pasture; understand interest in Pasture and potential
-      locations; communicate with you about Pasture, including launch updates and invitations; respond to questions;
-      prevent misuse; and comply with legal obligations.
+      We use personal information to operate, maintain, secure, and improve Pasture; coordinate and administer events;
+      communicate with you about Pasture and your participation; respond to questions; prevent misuse; and comply with
+      legal obligations.
     </p>
     <h2>Analytics and service providers</h2>
     <p>
-      We may use Google Analytics and other third-party providers for website hosting, analytics, communications,
-      security, and other business operations. These providers may process information on our behalf and may have their
-      own privacy policies. We may also disclose information when reasonably necessary to comply with law, protect
-      rights and safety, prevent fraud or misuse, or support a merger, financing, acquisition, or other business
-      transfer.
+      We use service providers to host and operate Pasture and support communications, security, analytics, and other
+      business operations. For example, Google Analytics may be used when analytics are enabled. These providers
+      process information for us in connection with their services and may have their own privacy policies. We may also
+      disclose personal information when reasonably necessary to comply with law, protect rights and safety, prevent
+      fraud or misuse, or support a business transfer.
     </p>
     <h2>Advertising and sale of information</h2>
     <p>
-      We do not sell your personal information for money. We do not knowingly use information you provide to us for
-      targeted advertising across unrelated websites. If our practices change, we will update this Policy and provide
-      any notices or choices required by applicable law.
+      We do not sell personal information for money. We do not knowingly use personal information for targeted
+      advertising across unrelated websites.
     </p>
     <h2>Retention and security</h2>
     <p>
@@ -81,17 +82,15 @@ export const PrivacyPage = () => (
       maintain business records, resolve disputes, enforce agreements, and comply with law. We use reasonable safeguards
       designed to protect information, but no method of transmission or storage is completely secure.
     </p>
-    <h2>Children</h2>
+    <h2>Age requirement</h2>
     <p>
-      Pasture is not directed to children under 13, and we do not knowingly collect personal information from children
-      under 13. If you believe a child has provided us with personal information, please contact us so we can take
-      appropriate action.
+      Pasture is intended for people who are at least 21 years old. We do not knowingly collect personal information
+      from people under 21. If you believe someone under 21 has provided personal information to us, please contact us.
     </p>
     <h2>Updates</h2>
     <p>
-      We may update this Policy from time to time. The updated version will be posted on this page with a revised
-      effective date. Your continued use of the website after an update means the updated Policy applies to your use of
-      the website, to the extent permitted by law.
+      We may revise this Policy from time to time. The current version and its effective date will be posted on this
+      page.
     </p>
     <h2>Contact</h2>
     <p>
@@ -107,17 +106,17 @@ export const TermsPage = () => (
       participating in Pasture. By using Pasture, you agree to these Terms.
     </p>
     <h2>About Pasture</h2>
-    <p>Pasture is a social app designed to help Christians meet in real life.</p>
+    <p>Pasture is a social service designed to help Christians meet in real life through gatherings, events, and related activities.</p>
     <h2>Eligibility and information</h2>
     <p>
-      Pasture is intended for people who are at least 18 years old. By using Pasture, you confirm that you meet this
+      Pasture is intended for people who are at least 21 years old. By using Pasture, you confirm that you meet this
       requirement and can enter into these Terms. You agree to provide accurate information and to update it when
       necessary.
     </p>
     <h2>Communications</h2>
     <p>
-      When you sign up for updates, we may send you news about Pasture, including invitations, locations, and related
-      product updates.
+      We may communicate with you about Pasture, events, and your participation. You agree to provide accurate
+      information when using Pasture and to follow any instructions or rules provided for an event.
     </p>
     <h2>Acceptable use</h2>
     <p>

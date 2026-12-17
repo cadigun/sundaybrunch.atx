@@ -26,6 +26,8 @@ Apply pending migrations to the remote D1 database with:
 npm run migrations:remote
 ```
 
+The pickleball scoring page uses the `scoring_sessions` D1 table from migration `2026_12_16_scoring_sessions.sql`. Apply this migration before creating sessions in production.
+
 ## Endpoints
 
 - `GET /health`
@@ -35,6 +37,11 @@ npm run migrations:remote
 - `GET /v1/challenges/:eventId` and `/api/v1/challenges/:eventId` to validate an event and return its public status
 - `POST /v1/challenges/:eventId/claim` and `/api/v1/challenges/:eventId/claim` to assign and persist one prompt per Instagram username
 - `POST /v1/challenges/:eventId/complete` and `/api/v1/challenges/:eventId/complete` to record completion
+- `GET /api/v1/scoring/:sessionId` and `PUT /api/v1/scoring/:sessionId` to load and save a pickleball session
+
+## Pickleball scoring sessions
+
+Admin creates a scoring session for an existing event. D1 stores the opaque session link ID, game type, and mutable session state as JSON. The state contains player groups, per-player game targets and activity, scheduled matches, scores, and completion status. The private link grants edit access to anyone who has it.
 
 ## Challenge event KV values
 
