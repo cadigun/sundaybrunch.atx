@@ -12,8 +12,10 @@ import {
   updateRoomSettings,
 } from './api'
 import { HostPanel } from './components/HostPanel'
+import { GameHistory } from './components/GameHistory'
 import { Leaderboard } from './components/Leaderboard'
 import { LiveCourts } from './components/LiveCourts'
+import { WaitingArea } from './components/WaitingArea'
 import type { PlayRoomData } from './types'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import { Checkmark } from '../../components/icons'
@@ -28,6 +30,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
   const [playerToken, setPlayerToken] = useState(() => localStorage.getItem(tokenKey(roomId)) ?? '')
   const [hostToken, setHostToken] = useState(initialHostToken ?? '')
   const [name, setName] = useState('')
+  const [subCount, setSubCount] = useState(0)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -62,10 +65,24 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
   }, [roomId, playerToken])
 
   const currentPlayer = data?.players.find((player) => player.id === data.current_player_id)
-  const eligible = useMemo(
-    () => data?.players.filter((player) => player.active && player.played < player.target_games).length ?? 0,
-    [data],
-  )
+  const waitingPlayers = useMemo(() => {
+    if (!data) return []
+    const playing = new Set(
+      data.matches
+        .filter((match) => match.status === 'scheduled')
+        .flatMap((match) => match.players.map((player) => player.id)),
+    )
+    return data.players.filter(
+      (player) => player.active && player.played < player.target_games && !playing.has(player.id),
+    )
+  }, [data])
+  const requiredSubs = waitingPlayers.length < 4 ? 4 - waitingPlayers.length : 0
+  const canStartCourtGame =
+    waitingPlayers.length >= 4 || (waitingPlayers.length >= 2 && subCount === requiredSubs)
+
+  useEffect(() => {
+    setSubCount((current) => Math.min(current, requiredSubs))
+  }, [requiredSubs])
 
   const runHostAction = async (action: () => Promise<unknown>) => {
     setBusy(true)
@@ -134,27 +151,26 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
         </div>
       </header>
       <div className="mx-auto grid w-full max-w-[1120px] flex-1 gap-6 overflow-visible pt-7 lg:grid-cols-[minmax(0,1fr)_290px]">
+        {data && (
+          <div className="col-span-full">
+            <p className="mb-1 mt-0 font-mono text-[8px] uppercase tracking-[0.12em] text-[#41624b]">
+              Pickleball · Adaptive shuffle
+            </p>
+            <h1 className="m-0 font-serif text-[clamp(28px,4vw,38px)] font-normal leading-none tracking-[-0.04em]">
+              {room?.title}
+            </h1>
+          </div>
+        )}
         <div className="grid content-start gap-5 overflow-visible">
           {data && (
             <>
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="mb-1 mt-0 font-mono text-[8px] uppercase tracking-[0.12em] text-[#41624b]">
-                    Pickleball · Adaptive shuffle
-                  </p>
-                  <h1 className="m-0 font-serif text-[clamp(28px,4vw,38px)] font-normal leading-none tracking-[-0.04em]">
-                    {room?.title}
-                  </h1>
-                </div>
-                <p className="m-0 text-[10px] text-[#72786d]">
-                  {data.players.filter((player) => player.active).length} players · {room?.court_count} courts
-                </p>
-              </div>
               <LiveCourts
                 room={data.room}
                 players={data.players}
                 matches={data.matches}
                 host={Boolean(hostToken)}
+                canStart={canStartCourtGame}
+                subCount={requiredSubs ? subCount : 0}
                 busy={busy}
                 onStartCourt={async (courtNumber, subCount) => {
                   setBusy(true)
@@ -162,6 +178,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                   try {
                     await startCourtGame(roomId, courtNumber, hostToken, subCount)
                     await load()
+                    setSubCount(0)
                     return true
                   } catch (cause) {
                     setError(cause instanceof Error ? cause.message : 'Could not start the game.')
@@ -172,25 +189,14 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                 }}
                 onFinish={(match, one, two) => runHostAction(() => finishMatch(roomId, match.id, hostToken, one, two))}
               />
-              {room && (
-                <HostPanel
-                  room={room}
-                  players={data.players}
-                  hostToken={hostToken || null}
-                  onUnlock={async (password) => {
-                    const result = await unlockHost(roomId, password)
-                    setHostToken(result.host_token)
-                    await load()
-                  }}
-                  onLock={() => setHostToken('')}
-                  onSaveSettings={(settings) => runHostAction(() => updateRoomSettings(roomId, hostToken, settings))}
-                  onSaveTarget={(playerId, target) =>
-                    runHostAction(() => updatePlayerTarget(roomId, playerId, hostToken, target))
-                  }
-                  onAddPlayer={(playerName) => runHostAction(() => addPlayer(roomId, hostToken, playerName))}
-                  onRemove={(playerId) => runHostAction(() => removePlayer(roomId, playerId, hostToken))}
-                />
-              )}
+              <WaitingArea
+                players={waitingPlayers}
+                host={Boolean(hostToken)}
+                subCount={subCount}
+                requiredSubs={requiredSubs}
+                onSubCountChange={setSubCount}
+              />
+              <GameHistory matches={data.matches} />
             </>
           )}
           {!data && <p className="text-xs text-[#72786d]">{error || 'Loading game room…'}</p>}
@@ -200,7 +206,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
             </p>
           )}
         </div>
-        <aside className="grid content-start gap-4 overflow-visible">
+        <aside className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-4 overflow-visible">
           {currentPlayer ? (
             <div className="rounded-[4px] border border-[#dedfd5] bg-[#fffefa] p-4">
               <p className="m-0 text-[10px] text-[#72786d]">Playing as</p>
@@ -246,6 +252,29 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
           {data && <Leaderboard players={data.players} />}
         </aside>
       </div>
+      {data && (
+        <div className="mx-auto grid w-full max-w-[1120px] gap-5 pt-6">
+          {room && (
+            <HostPanel
+              room={room}
+              players={data.players}
+              hostToken={hostToken || null}
+              onUnlock={async (password) => {
+                const result = await unlockHost(roomId, password)
+                setHostToken(result.host_token)
+                await load()
+              }}
+              onLock={() => setHostToken('')}
+              onSaveSettings={(settings) => runHostAction(() => updateRoomSettings(roomId, hostToken, settings))}
+              onSaveTarget={(playerId, target) =>
+                runHostAction(() => updatePlayerTarget(roomId, playerId, hostToken, target))
+              }
+              onAddPlayer={(playerName) => runHostAction(() => addPlayer(roomId, hostToken, playerName))}
+              onRemove={(playerId) => runHostAction(() => removePlayer(roomId, playerId, hostToken))}
+            />
+          )}
+        </div>
+      )}
       <OpenPlayFooter />
     </main>
   )

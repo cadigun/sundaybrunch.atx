@@ -6,6 +6,8 @@ export function LiveCourts({
   players,
   matches,
   host,
+  canStart,
+  subCount,
   onFinish,
   onStartCourt,
   busy,
@@ -14,24 +16,14 @@ export function LiveCourts({
   players: PlayPlayer[]
   matches: PlayMatch[]
   host: boolean
+  canStart: boolean
+  subCount: number
   onFinish: (match: PlayMatch, one: number, two: number) => Promise<void>
   onStartCourt: (courtNumber: number, subCount: number) => Promise<boolean>
   busy: boolean
 }) {
-  const [subCount, setSubCount] = useState(0)
-  const playing = new Set(
-    matches
-      .filter((match) => match.status === 'scheduled')
-      .flatMap((match) => match.players.map((player) => player.id)),
-  )
-  const waiting = players.filter(
-    (player) => player.active && player.played < player.target_games && !playing.has(player.id),
-  )
-  const requiredSubs = waiting.length < 4 ? 4 - waiting.length : 0
-  const canStart = waiting.length >= 4 || (waiting.length >= 2 && subCount === requiredSubs)
   const startCourtGame = async (courtNumber: number) => {
-    const started = await onStartCourt(courtNumber, requiredSubs ? subCount : 0)
-    if (started) setSubCount(0)
+    await onStartCourt(courtNumber, subCount)
   }
   return (
     <section className="grid gap-3">
@@ -56,41 +48,6 @@ export function LiveCourts({
           />
         )
       })}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#d9d9d0] pt-3">
-        <div className="min-w-0 flex-1">
-          <p className="m-0 text-[10px] uppercase tracking-wide text-[#72786d]">Waiting</p>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-            <span>{waiting.length ? waiting.map((player) => player.name).join(' · ') : 'No players waiting'}</span>
-            {host && Array.from({ length: subCount }, (_, index) => (
-              <span
-                key={index}
-                aria-label="Substitute"
-                className="rounded-[2px] bg-[#d9d9d0] px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-wide text-[#62685e]"
-              >
-                sub
-              </span>
-            ))}
-          </div>
-        </div>
-        {host && waiting.length >= 2 && waiting.length < 4 && subCount < requiredSubs && (
-          <button
-            type="button"
-            onClick={() => setSubCount((current) => current + 1)}
-            className="rounded-[3px] border border-[#41624b] px-3 py-2 text-[10px] text-[#41624b]"
-          >
-            Add sub #{subCount + 1}
-          </button>
-        )}
-        {host && subCount > 0 && (
-          <button
-            type="button"
-            onClick={() => setSubCount((current) => Math.max(0, current - 1))}
-            className="px-2 text-[10px] text-[#72786d] underline"
-          >
-            Remove sub #{subCount}
-          </button>
-        )}
-      </div>
     </section>
   )
 }
@@ -123,6 +80,10 @@ function Court({
   }, [match?.id, match?.score_one, match?.score_two])
   const teamOne = match?.players.filter((player) => player.team === 1) ?? []
   const teamTwo = match?.players.filter((player) => player.team === 2) ?? []
+  const teamOneWon =
+    match?.status === 'completed' && match.score_one !== null && match.score_two !== null && match.score_one > match.score_two
+  const teamTwoWon =
+    match?.status === 'completed' && match.score_one !== null && match.score_two !== null && match.score_two > match.score_one
   return (
     <article className="rounded-[4px] border border-[#dedfd5] bg-[#fffefa] p-3 sm:p-4">
       <div className="mb-2 flex items-center justify-between">
@@ -145,63 +106,64 @@ function Court({
       {match ? (
         <>
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-            <Team players={teamOne} allPlayers={players} />
+            <Team
+              players={teamOne}
+              allPlayers={players}
+              score={match?.status === 'completed' ? match.score_one : null}
+              winner={teamOneWon}
+            />
             <span className="font-mono text-[8px] uppercase text-[#72786d]">vs</span>
-            <Team players={teamTwo} allPlayers={players} right />
+            <Team
+              players={teamTwo}
+              allPlayers={players}
+              score={match?.status === 'completed' ? match.score_two : null}
+              winner={teamTwoWon}
+              right
+            />
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e5de] pt-2">
-            <span className="text-[9px] text-[#72786d]">
-              {[...teamOne, ...teamTwo]
-                .map((player) => {
-                  const state = players.find((item) => item.id === player.id)
-                  return state ? `${state.name} ${state.played}/${state.target_games}` : player.name
-                })
-                .join(' · ')}
-            </span>
-            {match.status === 'completed' ? (
-              <span className="font-mono text-xs font-medium">
-                {match.score_one} – {match.score_two}
-              </span>
-            ) : host ? (
-              <div className="flex items-center gap-1.5">
-                <input
-                  aria-label={`Court ${courtNumber} team one score`}
-                  type="number"
-                  min="0"
-                  max="99"
-                  value={one}
-                  placeholder="0"
-                  onChange={(event) => setOne(event.target.value === '' ? '' : Number(event.target.value))}
-                  className="h-8 w-10 rounded-[2px] border border-[#d5d8ce] text-center text-xs"
-                />
-                <span className="text-xs">–</span>
-                <input
-                  aria-label={`Court ${courtNumber} team two score`}
-                  type="number"
-                  min="0"
-                  max="99"
-                  value={two}
-                  placeholder="0"
-                  onChange={(event) => setTwo(event.target.value === '' ? '' : Number(event.target.value))}
-                  className="h-8 w-10 rounded-[2px] border border-[#d5d8ce] text-center text-xs"
-                />
-                <button
-                  disabled={busy || one === '' || two === ''}
-                  onClick={() => {
-                    setError('')
-                    void onFinish(match, Number(one), Number(two)).catch((cause) =>
-                      setError(cause instanceof Error ? cause.message : 'Could not save score.'),
-                    )
-                  }}
-                  className="rounded-[3px] bg-[#41624b] px-3 py-2 text-[10px] text-white disabled:opacity-50"
-                >
-                  Finish
-                </button>
-              </div>
-            ) : (
-              <span className="text-[10px] text-[#72786d]">Score pending</span>
-            )}
-          </div>
+          {match.status !== 'completed' && (
+            <div className="mt-2 flex flex-wrap items-center justify-end gap-2 border-t border-[#e5e5de] pt-2">
+              {host ? (
+                <div className="flex items-center gap-1.5">
+                  <input
+                    aria-label={`Court ${courtNumber} team one score`}
+                    type="number"
+                    min="0"
+                    max="99"
+                    value={one}
+                    placeholder="0"
+                    onChange={(event) => setOne(event.target.value === '' ? '' : Number(event.target.value))}
+                    className="h-8 w-10 rounded-[2px] border border-[#d5d8ce] text-center text-xs"
+                  />
+                  <span className="text-xs">–</span>
+                  <input
+                    aria-label={`Court ${courtNumber} team two score`}
+                    type="number"
+                    min="0"
+                    max="99"
+                    value={two}
+                    placeholder="0"
+                    onChange={(event) => setTwo(event.target.value === '' ? '' : Number(event.target.value))}
+                    className="h-8 w-10 rounded-[2px] border border-[#d5d8ce] text-center text-xs"
+                  />
+                  <button
+                    disabled={busy || one === '' || two === ''}
+                    onClick={() => {
+                      setError('')
+                      void onFinish(match, Number(one), Number(two)).catch((cause) =>
+                        setError(cause instanceof Error ? cause.message : 'Could not save score.'),
+                      )
+                    }}
+                    className="rounded-[3px] bg-[#41624b] px-3 py-2 text-[10px] text-white disabled:opacity-50"
+                  >
+                    Finish
+                  </button>
+                </div>
+              ) : (
+                <span className="text-[10px] text-[#72786d]">Score pending</span>
+              )}
+            </div>
+          )}
           {error && (
             <p role="alert" className="mb-0 mt-2 text-[10px] text-[#9c3d32]">
               {error}
@@ -218,33 +180,49 @@ function Court({
 function Team({
   players,
   allPlayers,
+  score,
+  winner = false,
   right = false,
 }: {
   players: PlayMatch['players']
   allPlayers: PlayPlayer[]
+  score?: number | null
+  winner?: boolean
   right?: boolean
 }) {
   return (
     <div
-      className={`flex min-h-14 flex-col justify-center gap-1 rounded-[8px] px-3 py-2 text-xs font-medium
-        ${right ? 'bg-[#efe5d6] text-right' : 'bg-[#e5eee0]'}`}
+      className={`flex min-h-14 min-w-0 items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-xs font-medium
+        ${right ? 'flex-row-reverse bg-[#efe5d6] text-right' : 'bg-[#e5eee0]'}`}
     >
-      {players.map((player) => (
-        player.sub ? (
-          <span
-            key={player.id}
-            aria-label="Substitute"
-            className={`self-center rounded-[2px] bg-[#d9d9d0] px-1.5 py-0.5 font-mono text-[7px] uppercase
-              tracking-wide text-[#62685e] ${right ? 'ml-auto' : ''}`}
-          >
-            sub
-          </span>
-        ) : (
-          <span key={player.id} className={`flex items-center gap-1 ${right ? 'justify-end' : ''}`}>
-            {allPlayers.find((item) => item.id === player.id)?.name ?? player.name}
-          </span>
-        )
-      ))}
+      <div className={`grid min-w-0 max-w-[75%] gap-1 ${right ? 'justify-items-end' : ''}`}>
+        {players.map((player) =>
+          player.sub ? (
+            <span
+              key={player.id}
+              aria-label="Substitute"
+              className={`rounded-[2px] bg-[#d9d9d0] px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-wide text-[#62685e]
+                ${right ? 'justify-self-end' : 'justify-self-start'}`}
+            >
+              sub
+            </span>
+          ) : (
+            <span key={player.id} className="truncate">
+              {allPlayers.find((item) => item.id === player.id)?.name ?? player.name}
+            </span>
+          ),
+        )}
+      </div>
+      {score !== null && score !== undefined && (
+        <div className="flex shrink-0 flex-col items-center gap-0.5">
+          {winner && (
+            <span className="rounded-[2px] bg-white/70 px-1 py-0.5 font-mono text-[6px] uppercase tracking-wide text-[#62685e]">
+              won
+            </span>
+          )}
+          <span className="font-mono text-sm font-semibold tabular-nums">{score}</span>
+        </div>
+      )}
     </div>
   )
 }

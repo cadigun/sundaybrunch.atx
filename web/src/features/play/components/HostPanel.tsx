@@ -167,9 +167,9 @@ export function HostPanel({
                 Save settings
               </button>
             </form>
-            <div>
-              <p className="mb-2 mt-0 text-xs font-semibold">Players</p>
-              <form onSubmit={addPlayer} className="mb-3 flex gap-2">
+            <div className="flex h-[300px] min-h-0 flex-col rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3 lg:h-[420px]">
+              <p className="mb-2 mt-0 shrink-0 text-xs font-semibold">Players</p>
+              <form onSubmit={addPlayer} className="mb-3 flex shrink-0 gap-2">
                 <input
                   value={playerName}
                   onChange={(event) => setPlayerName(event.target.value)}
@@ -186,7 +186,7 @@ export function HostPanel({
                   Add
                 </button>
               </form>
-              <div className="grid gap-1.5">
+              <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain pr-1">
                 {players
                   .filter((player) => player.active)
                   .map((player) => (
@@ -262,7 +262,7 @@ function HostPlayerRow({
         disabled={busy || target === player.target_games}
         className="text-[10px] text-[#41624b] disabled:opacity-40"
       >
-        Save target
+        Save
       </button>
       {confirming ? (
         <>
