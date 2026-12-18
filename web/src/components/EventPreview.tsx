@@ -100,7 +100,7 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
       rel="noreferrer"
       aria-label={`${event.name}${event.description ? `: ${event.description}` : ''}; ${formatDayLabel(event.startsAt)} at ${formatEventTime(event.startsAt)}, ${getShortLocation(event)}. ${event.rsvpUrl ? event.rsvpTitle || 'RSVP' : 'View event details'}`}
     >
-      <span className="grid justify-items-center border-r border-[rgba(255,244,232,0.16)] leading-none">
+      <span className="grid justify-items-start border-r border-[rgba(255,244,232,0.16)] leading-none">
         <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#ffd166]">{date.month}</span>
         <span className="mt-1.5 font-serif text-[31px] tracking-[-0.05em] text-[#fffaf4] max-[560px]:text-[25px]">
           {date.day}
@@ -119,14 +119,14 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
             </span>
           )}
         </span>
-        <span className="block truncate font-sans text-[clamp(16px,2.4vw,18px)] font-medium leading-[1.2] tracking-[0.01em] text-[#fffaf4]">
+        <span className="block truncate font-sans text-[clamp(14px,1.7vw,15px)] font-normal leading-[1.2] tracking-[0.01em] text-[#e8e0dc]">
           <EventName name={event.name} />
         </span>
         {event.description && (
           <span className="block truncate text-[11px] leading-relaxed text-[#c5b7d0]">{event.description}</span>
         )}
         {event.rsvpUrl && (
-          <span className="font-mono text-[9px] font-medium uppercase tracking-[0.04em] text-[#d0c7d6] transition group-hover:text-[#fff4e8]">
+          <span className="font-mono text-[9px] uppercase tracking-[0.04em] text-[#b7a7d3] transition group-hover:text-[#d1c5ff]">
             {event.rsvpTitle || 'RSVP'}
           </span>
         )}
