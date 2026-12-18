@@ -3,7 +3,7 @@ import { cors } from 'hono/cors'
 import type { Context } from 'hono'
 import { ClaimChallenge, CompleteChallenge, GetChallenge, SubmitEvent } from './endpoints/challenges'
 import { PostSignup } from './endpoints/postSignup'
-import { GetScoringSession, SaveScoringSession } from './endpoints/scoring'
+import playRoutes from './endpoints/play'
 import type { AppEnv } from './types'
 
 const allowed = ['https://pasture.place', 'https://www.pasture.place', 'http://localhost:5173']
@@ -14,8 +14,8 @@ app.use(
   '*',
   cors({
     origin: allowed,
-    allowMethods: ['GET', 'POST', 'PUT', 'OPTIONS'],
-    allowHeaders: ['Content-Type'],
+    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Authorization', 'X-Play-Player-Token'],
     credentials: false,
   }),
 )
@@ -70,9 +70,6 @@ app.post('/v1/challenges/:eventId/complete', CompleteChallenge)
 app.post('/api/v1/challenges/:eventId/complete', CompleteChallenge)
 app.post('/v1/events/:eventId/submit', SubmitEvent)
 app.post('/api/v1/events/:eventId/submit', SubmitEvent)
-app.get('/v1/scoring/:sessionId', GetScoringSession)
-app.get('/api/v1/scoring/:sessionId', GetScoringSession)
-app.put('/v1/scoring/:sessionId', SaveScoringSession)
-app.put('/api/v1/scoring/:sessionId', SaveScoringSession)
+app.route('/api/v1/play', playRoutes)
 
 export default app

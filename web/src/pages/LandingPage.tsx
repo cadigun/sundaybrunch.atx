@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import friendsImage from '../assets/friends.webp'
 import foodImage from '../assets/food.webp'
 import placesImage from '../assets/places.webp'
@@ -9,6 +8,7 @@ import { EventPreview, type PreviewEvent } from '../components/EventPreview'
 import { SignupCard } from '../components/SignupForm'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { getLandingEvents } from '../api/events'
+import { SiteFooter } from '../components/SiteFooter'
 
 export const LandingPage = () => {
   const [upcomingEvents, setUpcomingEvents] = useState<PreviewEvent[]>([])
@@ -236,28 +236,12 @@ export const LandingPage = () => {
         </section>
       </main>
 
-      <footer
-        className={`mx-auto flex min-h-[120px] w-[min(1220px,calc(100%-96px))] items-center justify-between gap-6
-          max-[800px]:min-h-[145px] max-[800px]:flex-wrap max-[800px]:py-[25px] max-[560px]:w-[calc(100%-40px)]`}
-      >
-        <a className="text-[25px] font-extrabold leading-none tracking-[-0.1em]" href="#top">
-          pasture
-        </a>
-        <p className="m-0 text-[11px] text-[#c5b7d0] max-[800px]:order-3 max-[800px]:w-full">
-          made for real life connections.
-        </p>
-        <div className="ml-auto flex gap-4 text-[10px] text-[#c5b7d0]">
-          <Link className="hover:text-[#fff4e8]" to="/privacy">
-            privacy
-          </Link>
-          <Link className="hover:text-[#fff4e8]" to="/terms">
-            terms
-          </Link>
-          <a className="hover:text-[#fff4e8]" href="mailto:hello@pasture.place">
-            hello@pasture.place
-          </a>
-        </div>
-      </footer>
+      <SiteFooter
+        brandColor="#fff4e8"
+        mutedColor="#c5b7d0"
+        containerClassName="w-[min(1220px,calc(100%-96px))] max-[560px]:w-[calc(100%-40px)]"
+        homeHref="/#top"
+      />
     </div>
   )
 }

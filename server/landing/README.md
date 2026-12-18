@@ -26,7 +26,7 @@ Apply pending migrations to the remote D1 database with:
 npm run migrations:remote
 ```
 
-The pickleball scoring page uses the `scoring_sessions` D1 table from migration `2026_12_16_scoring_sessions.sql`. Apply this migration before creating sessions in production.
+Self-serve Open Play rooms use the `play_rooms`, `play_players`, `play_matches`, and `play_host_sessions` tables from migration `2026_12_17_play_rooms.sql`. Rooms are private-link games that expire after seven days; host controls are protected by the password set at room creation. The former event-linked `scoring_sessions` table is dropped by migration `2026_12_18_remove_scoring_sessions.sql`.
 
 ## Endpoints
 
@@ -37,11 +37,9 @@ The pickleball scoring page uses the `scoring_sessions` D1 table from migration 
 - `GET /v1/challenges/:eventId` and `/api/v1/challenges/:eventId` to validate an event and return its public status
 - `POST /v1/challenges/:eventId/claim` and `/api/v1/challenges/:eventId/claim` to assign and persist one prompt per Instagram username
 - `POST /v1/challenges/:eventId/complete` and `/api/v1/challenges/:eventId/complete` to record completion
-- `GET /api/v1/scoring/:sessionId` and `PUT /api/v1/scoring/:sessionId` to load and save a pickleball session
-
-## Pickleball scoring sessions
-
-Admin creates a scoring session for an existing event. D1 stores the opaque session link ID, game type, and mutable session state as JSON. The state contains player groups, per-player game targets and activity, scheduled matches, scores, and completion status. The private link grants edit access to anyone who has it.
+- `POST /api/v1/play/rooms` to create a self-serve pickleball room
+- `GET /api/v1/play/rooms/:roomId` and `POST /api/v1/play/rooms/:roomId/join` to view and join a room
+- Host-protected room routes under `/api/v1/play/rooms/:roomId` to manage settings, players, rounds, and scores
 
 ## Challenge event KV values
 

@@ -12,12 +12,11 @@ export const WaitlistTable = ({
   onDeleted: (key: string) => void
 }) => {
   const [deletingEmail, setDeletingEmail] = useState<string | null>(null)
+  const [confirmingKey, setConfirmingKey] = useState<string | null>(null)
   const [error, setError] = useState('')
 
   const deleteSignup = async (signup: WaitlistSignup) => {
     const key = signup.kv_key ?? `signup:${encodeURIComponent(signup.email)}`
-    const label = signup.email || 'this entry with no email'
-    if (!window.confirm(`Delete the waitlist entry for ${label}?`)) return
     setDeletingEmail(key)
     setError('')
     try {
@@ -27,6 +26,7 @@ export const WaitlistTable = ({
       const body = await response.json()
       if (!response.ok) throw new Error(body.error ?? 'Could not delete waitlist entry.')
       onDeleted(key)
+      setConfirmingKey(null)
     } catch (deleteError) {
       setError(deleteError instanceof Error ? deleteError.message : 'Could not delete waitlist entry.')
     } finally {
@@ -116,26 +116,49 @@ export const WaitlistTable = ({
                     {formatDate(signup.submitted_at)}
                   </td>
                   <td className="border-t border-[#dedede] px-[9px] py-2 text-right align-middle">
-                    <button
-                      className={`inline-flex items-center gap-1.5 p-[6px_9px] border-[1px_solid_#e2e2e2] rounded-[4px]
-                        text-[color:#555] bg-transparent text-[9px] font-mono cursor-pointer
-                        [&:hover:not(:disabled)]:border-[color:#999] [&:hover:not(:disabled)]:text-[color:#111]
-                        [&:hover:not(:disabled)]:bg-[#f7f7f7] [&_svg]:w-[12px] [&_svg]:h-[12px] [&_svg]:[fill:none]
-                        [&_svg]:[stroke:currentColor] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round]
-                        [&_svg]:[stroke-width:1.5] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.5]`}
-                      type="button"
-                      aria-label={`Delete waitlist entry for ${signup.email || 'missing email'}`}
-                      title={`Delete ${signup.email || 'waitlist entry'}`}
-                      disabled={deletingEmail === (signup.kv_key ?? `signup:${encodeURIComponent(signup.email)}`)}
-                      onClick={() => deleteSignup(signup)}
-                    >
-                      <TrashIcon />
-                      <span>
-                        {deletingEmail === (signup.kv_key ?? `signup:${encodeURIComponent(signup.email)}`)
-                          ? 'Deleting'
-                          : 'Delete'}
-                      </span>
-                    </button>
+                    {confirmingKey === (signup.kv_key ?? `signup:${encodeURIComponent(signup.email)}`) ? (
+                      <div className="flex items-center justify-end gap-2">
+                        <span className="text-[9px] text-red-700">Delete?</span>
+                        <button
+                          type="button"
+                          disabled={deletingEmail === (signup.kv_key ?? `signup:${encodeURIComponent(signup.email)}`)}
+                          onClick={() => void deleteSignup(signup)}
+                          className="font-mono text-[9px] text-red-700 underline"
+                        >
+                          {deletingEmail === (signup.kv_key ?? `signup:${encodeURIComponent(signup.email)}`)
+                            ? 'Deleting…'
+                            : 'Confirm'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingKey(null)}
+                          className="font-mono text-[9px] text-stone-600 underline"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        className={`inline-flex items-center gap-1.5 p-[6px_9px] border-[1px_solid_#e2e2e2]
+                          rounded-[4px] text-[color:#555] bg-transparent text-[9px] font-mono cursor-pointer
+                          [&:hover:not(:disabled)]:border-[color:#999] [&:hover:not(:disabled)]:text-[color:#111]
+                          [&:hover:not(:disabled)]:bg-[#f7f7f7] [&_svg]:w-[12px] [&_svg]:h-[12px] [&_svg]:[fill:none]
+                          [&_svg]:[stroke:currentColor] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round]
+                          [&_svg]:[stroke-width:1.5] [&:disabled]:cursor-wait [&:disabled]:opacity-[0.5]`}
+                        type="button"
+                        aria-label={`Delete waitlist entry for ${signup.email || 'missing email'}`}
+                        title={`Delete ${signup.email || 'waitlist entry'}`}
+                        disabled={deletingEmail === (signup.kv_key ?? `signup:${encodeURIComponent(signup.email)}`)}
+                        onClick={() => setConfirmingKey(signup.kv_key ?? `signup:${encodeURIComponent(signup.email)}`)}
+                      >
+                        <TrashIcon />
+                        <span>
+                          {deletingEmail === (signup.kv_key ?? `signup:${encodeURIComponent(signup.email)}`)
+                            ? 'Deleting'
+                            : 'Delete'}
+                        </span>
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

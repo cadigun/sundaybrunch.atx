@@ -3,7 +3,7 @@ import { handleEmailApi } from './api/email'
 import { handleEventsApi } from './api/events'
 import { handlePromptsApi } from './api/prompts'
 import { handleWaitlistApi } from './api/waitlist'
-import { handleScoringApi } from './api/scoring'
+import { handlePlayApi } from './api/play'
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -11,7 +11,7 @@ export default {
     const response =
       (await handleEventsApi(request, env, url)) ??
       (await handlePromptsApi(request, env, url)) ??
-      (await handleScoringApi(request, env, url)) ??
+      (await handlePlayApi(request, env, url)) ??
       (await handleWaitlistApi(request, env, url)) ??
       (await handleEmailApi(request, env, url))
     return (
