@@ -73,6 +73,28 @@ async function roomOrError(c: Context<AppEnv>, id: string) {
   return { room }
 }
 
+async function subCleanupStatements(c: Context<AppEnv>, roomId: string, playerId: string) {
+  const result = await c.env.DB.prepare(
+    `SELECT m.id AS match_id, sub.id AS player_id
+    FROM play_matches m
+    JOIN play_match_players triggering_mp ON triggering_mp.match_id = m.id
+    JOIN play_match_players sub_mp ON sub_mp.match_id = m.id
+    JOIN play_players sub ON sub.id = sub_mp.player_id
+    WHERE m.room_id = ? AND m.status = 'scheduled' AND triggering_mp.player_id = ? AND sub.is_sub = 1`,
+  )
+    .bind(roomId, playerId)
+    .all<{ match_id: string; player_id: string }>()
+  const rows = result.results ?? []
+  return [
+    ...rows.map(({ match_id, player_id: subId }) =>
+      c.env.DB.prepare('DELETE FROM play_match_players WHERE match_id = ? AND player_id = ?').bind(match_id, subId),
+    ),
+    ...[...new Set(rows.map(({ player_id }) => player_id))].map((subId) =>
+      c.env.DB.prepare('DELETE FROM play_players WHERE id = ? AND is_sub = 1').bind(subId),
+    ),
+  ]
+}
+
 async function requireHost(c: Context<AppEnv>, roomId: string) {
   const token = c.req.header('Authorization')?.replace(/^Bearer\s+/i, '')
   if (!token) return null
@@ -137,7 +159,7 @@ api.get('/rooms/:roomId', async (c) => {
   const [playerRows, matchRows, participantRows] = await Promise.all([
     c.env.DB.prepare(
       `SELECT id, display_name, active, rating, target_games, joined_at
-      FROM play_players WHERE room_id = ? ORDER BY joined_at, display_name`,
+      FROM play_players WHERE room_id = ? AND is_sub = 0 ORDER BY joined_at, display_name`,
     )
       .bind(roomId)
       .all<any>(),
@@ -148,7 +170,7 @@ api.get('/rooms/:roomId', async (c) => {
       .bind(roomId)
       .all<any>(),
     c.env.DB.prepare(
-      `SELECT mp.match_id, mp.player_id, mp.team_number, p.display_name
+      `SELECT mp.match_id, mp.player_id, mp.team_number, p.display_name, p.is_sub
       FROM play_match_players mp JOIN play_matches m ON m.id = mp.match_id
       JOIN play_players p ON p.id = mp.player_id WHERE m.room_id = ? ORDER BY mp.team_number, p.display_name`,
     )
@@ -156,10 +178,15 @@ api.get('/rooms/:roomId', async (c) => {
       .all<any>(),
   ])
 
-  const participantsByMatch = new Map<string, Array<{ id: string; name: string; team: number }>>()
+  const participantsByMatch = new Map<string, Array<{ id: string; name: string; team: number; sub: boolean }>>()
   for (const row of participantRows.results ?? []) {
     const participants = participantsByMatch.get(row.match_id) ?? []
-    participants.push({ id: row.player_id, name: displayPlayerName(row.display_name), team: row.team_number })
+    participants.push({
+      id: row.player_id,
+      name: row.is_sub ? '' : displayPlayerName(row.display_name),
+      team: row.team_number,
+      sub: Boolean(row.is_sub),
+    })
     participantsByMatch.set(row.match_id, participants)
   }
   const matches = (matchRows.results ?? []).map((match: any) => ({
@@ -242,21 +269,25 @@ api.post('/rooms/:roomId/join', async (c) => {
   if (!name || enteredName.length > 40)
     return httpError(c, 400, 'Enter your first and last name or last initial, up to 40 characters.')
   const existingPlayers = await c.env.DB.prepare(
-    'SELECT id, display_name, claimed FROM play_players WHERE room_id = ? AND active = 1',
+    'SELECT id, display_name, claimed, active FROM play_players WHERE room_id = ? AND is_sub = 0 ORDER BY joined_at DESC',
   )
     .bind(roomId)
-    .all<{ id: string; display_name: string; claimed: number }>()
-  const existing = existingPlayers.results?.find((player) => normalizePlayerName(player.display_name) === name)
+    .all<{ id: string; display_name: string; claimed: number; active: number }>()
+  const matchingPlayers = (existingPlayers.results ?? []).filter(
+    (player) => normalizePlayerName(player.display_name) === name,
+  )
+  const existing = matchingPlayers.find((player) => player.active) ?? matchingPlayers[0]
   const playerToken = randomToken(32)
   if (existing) {
-    if (existing.claimed)
+    if (existing.active && existing.claimed)
       return httpError(c, 409, 'That name is already in this game. Add an initial or choose another name.')
     const claimed = await c.env.DB.prepare(
-      'UPDATE play_players SET join_token_hash = ?, claimed = 1 WHERE id = ? AND claimed = 0 AND active = 1',
+      `UPDATE play_players SET join_token_hash = ?, claimed = 1, active = 1
+      WHERE id = ? AND ((active = 1 AND claimed = 0) OR active = 0)`,
     )
       .bind(await sha256(playerToken), existing.id)
       .run()
-    if (!claimed.meta.changes) return httpError(c, 409, 'That player was just claimed. Try joining again.')
+    if (!claimed.meta.changes) return httpError(c, 409, 'That player was just claimed or rejoined. Try joining again.')
     return c.json(
       { player: { id: existing.id, name: displayPlayerName(name), active: true }, player_token: playerToken },
       200,
@@ -295,6 +326,7 @@ api.post('/rooms/:roomId/leave', async (c) => {
       `UPDATE play_matches SET status = 'cancelled' WHERE status = 'scheduled'
       AND id IN (SELECT match_id FROM play_match_players WHERE player_id = ?)`,
     ).bind(player.id),
+    ...(await subCleanupStatements(c, roomId, player.id)),
   ])
   return c.json({ ok: true })
 })
@@ -413,6 +445,7 @@ api.delete('/rooms/:roomId/players/:playerId', async (c) => {
   if ('error' in loaded) return loaded.error
   if (!(await requireHost(c, roomId))) return httpError(c, 401, 'Unlock Host view to remove players.')
   const playerId = c.req.param('playerId')
+  const cleanupStatements = await subCleanupStatements(c, roomId, playerId)
   const result = await c.env.DB.batch([
     c.env.DB.prepare('UPDATE play_players SET active = 0 WHERE id = ? AND room_id = ? AND active = 1').bind(
       playerId,
@@ -422,6 +455,7 @@ api.delete('/rooms/:roomId/players/:playerId', async (c) => {
       `UPDATE play_matches SET status = 'cancelled' WHERE status = 'scheduled'
       AND id IN (SELECT match_id FROM play_match_players WHERE player_id = ?)`,
     ).bind(playerId),
+    ...cleanupStatements,
   ])
   if (!result[0]?.meta.changes) return httpError(c, 404, 'Active player not found.')
   return c.json({ ok: true })
@@ -432,6 +466,7 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
   const loaded = await roomOrError(c, roomId)
   if ('error' in loaded) return loaded.error
   if (!(await requireHost(c, roomId))) return httpError(c, 401, 'Unlock Host view to start a game.')
+  const body = (await c.req.json().catch(() => null)) as { sub_count?: unknown } | null
   const courtNumber = Number(c.req.param('courtNumber'))
   if (!Number.isInteger(courtNumber) || courtNumber < 1 || courtNumber > loaded.room.court_count)
     return httpError(c, 400, 'Choose a valid court.')
@@ -448,7 +483,7 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
     FROM play_players p
     LEFT JOIN play_match_players mp ON mp.player_id = p.id
     LEFT JOIN play_matches m ON m.id = mp.match_id AND m.room_id = p.room_id
-    WHERE p.room_id = ? AND p.active = 1
+    WHERE p.room_id = ? AND p.active = 1 AND p.is_sub = 0
       AND NOT EXISTS (
         SELECT 1 FROM play_match_players active_mp
         JOIN play_matches active_m ON active_m.id = active_mp.match_id
@@ -462,12 +497,17 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
     .map((player: any) => ({ ...player, played: Number(player.played ?? 0) }))
     .filter((player: any) => player.played < player.target_games)
     .sort((a: any, b: any) => a.played - b.played || b.rating - a.rating || a.joined_at.localeCompare(b.joined_at))
-  if (eligible.length < 4) return httpError(c, 409, 'Four available players with games remaining are needed.')
+  if (eligible.length < 2) return httpError(c, 409, 'At least two regular players with games remaining are needed.')
+  const requiredSubs = Math.max(0, 4 - Math.min(4, eligible.length))
+  const subCount = Number(body?.sub_count ?? 0)
+  if (!Number.isInteger(subCount) || subCount !== requiredSubs)
+    return httpError(c, 400, `Add ${requiredSubs} sub${requiredSubs === 1 ? '' : 's'} to fill this court.`)
 
   const previousPairRows = await c.env.DB.prepare(
     `SELECT m.id AS match_id, mp.player_id, mp.team_number
     FROM play_matches m JOIN play_match_players mp ON mp.match_id = m.id
-    WHERE m.room_id = ? AND m.status = 'completed'`,
+    JOIN play_players p ON p.id = mp.player_id
+    WHERE m.room_id = ? AND m.status = 'completed' AND p.is_sub = 0`,
   )
     .bind(roomId)
     .all<any>()
@@ -488,7 +528,16 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
       }
   }
 
-  const selected = eligible.slice(0, 4).sort((a: any, b: any) => b.rating - a.rating)
+  const selected = eligible.slice(0, 4).map((player: any) => ({ ...player, is_sub: false }))
+  const courtPlayers = [
+    ...selected,
+    ...Array.from({ length: subCount }, (_, index) => ({
+      id: randomToken(12),
+      name: 'Sub',
+      rating: 1000,
+      is_sub: true,
+    })),
+  ].sort((a: any, b: any) => b.rating - a.rating)
   const maxRound = await c.env.DB.prepare(
     "SELECT MAX(round_number) AS round_number FROM play_matches WHERE room_id = ? AND status != 'cancelled'",
   )
@@ -496,9 +545,7 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
     .first<{ round_number: number | null }>()
   const roundNumber = (maxRound?.round_number ?? 0) + 1
   const statements: D1PreparedStatement[] = []
-  let created = 0
-  for (let offset = 0; offset + 3 < selected.length; offset += 4) {
-    const courtPlayers = selected.slice(offset, offset + 4)
+  for (let offset = 0; offset + 3 < courtPlayers.length; offset += 4) {
     const variants = [
       [
         [0, 1],
@@ -513,10 +560,17 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
         [1, 2],
       ],
     ]
-    const pairing = variants
+    const validVariants = variants.filter((teams) =>
+      teams.every((team) => team.some((index) => !courtPlayers[index].is_sub)),
+    )
+    const pairing = validVariants
       .map((teams) => {
-        const teamRatingOne = teams[0].reduce((sum, index) => sum + courtPlayers[index].rating, 0)
-        const teamRatingTwo = teams[1].reduce((sum, index) => sum + courtPlayers[index].rating, 0)
+        const teamRatings = teams.map((team) => {
+          const regularPlayers = team.map((index) => courtPlayers[index]).filter((player) => !player.is_sub)
+          return regularPlayers.reduce((sum, player) => sum + player.rating, 0) / regularPlayers.length
+        })
+        const teamRatingOne = teamRatings[0]
+        const teamRatingTwo = teamRatings[1]
         const repeats = teams.reduce((sum, team) => {
           const key = [courtPlayers[team[0]].id, courtPlayers[team[1]].id].sort().join(':')
           return sum + (pairHistory.get(key) ?? 0)
@@ -531,6 +585,14 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
       VALUES (?, ?, ?, ?)`,
       ).bind(matchId, roomId, roundNumber, courtNumber),
     )
+    for (const player of courtPlayers.filter((candidate: any) => candidate.is_sub))
+      statements.push(
+        c.env.DB.prepare(
+          `INSERT INTO play_players
+          (id, room_id, display_name, join_token_hash, claimed, active, target_games, is_sub)
+          VALUES (?, ?, ?, ?, 1, 0, 0, 1)`,
+        ).bind(player.id, roomId, player.name, await sha256(randomToken(32))),
+      )
     for (let teamNumber = 0; teamNumber < 2; teamNumber++)
       for (const playerIndex of pairing[teamNumber]) {
         statements.push(
@@ -541,10 +603,9 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
           ),
         )
       }
-    created++
   }
   await c.env.DB.batch(statements)
-  return c.json({ round_number: roundNumber, matches_created: created, court_number: courtNumber })
+  return c.json({ round_number: roundNumber, matches_created: 1, court_number: courtNumber })
 })
 
 api.post('/rooms/:roomId/matches/:matchId/finish', async (c) => {
@@ -572,7 +633,7 @@ api.post('/rooms/:roomId/matches/:matchId/finish', async (c) => {
     .first()
   if (!match) return httpError(c, 404, 'Scheduled game not found.')
   const participants = await c.env.DB.prepare(
-    `SELECT p.id, p.rating, mp.team_number FROM play_match_players mp
+    `SELECT p.id, p.rating, p.is_sub, mp.team_number FROM play_match_players mp
     JOIN play_players p ON p.id = mp.player_id WHERE mp.match_id = ?`,
   )
     .bind(matchId)
@@ -580,8 +641,12 @@ api.post('/rooms/:roomId/matches/:matchId/finish', async (c) => {
   const teamOne = (participants.results ?? []).filter((player: any) => player.team_number === 1)
   const teamTwo = (participants.results ?? []).filter((player: any) => player.team_number === 2)
   if (teamOne.length !== 2 || teamTwo.length !== 2) return httpError(c, 500, 'This game is missing players.')
-  const avgOne = teamOne.reduce((sum: number, player: any) => sum + player.rating, 0) / 2
-  const avgTwo = teamTwo.reduce((sum: number, player: any) => sum + player.rating, 0) / 2
+  const regularOne = teamOne.filter((player: any) => !player.is_sub)
+  const regularTwo = teamTwo.filter((player: any) => !player.is_sub)
+  if (!regularOne.length || !regularTwo.length)
+    return httpError(c, 500, 'Each team must include at least one regular player.')
+  const avgOne = regularOne.reduce((sum: number, player: any) => sum + player.rating, 0) / regularOne.length
+  const avgTwo = regularTwo.reduce((sum: number, player: any) => sum + player.rating, 0) / regularTwo.length
   const expectedOne = 1 / (1 + 10 ** ((avgTwo - avgOne) / 400))
   const actualOne = scoreOne === scoreTwo ? 0.5 : scoreOne > scoreTwo ? 1 : 0
   const delta = 24 * (actualOne - expectedOne)
@@ -590,10 +655,10 @@ api.post('/rooms/:roomId/matches/:matchId/finish', async (c) => {
       `UPDATE play_matches SET score_one = ?, score_two = ?, status = 'completed', completed_at = CURRENT_TIMESTAMP
       WHERE id = ? AND room_id = ? AND status = 'scheduled'`,
     ).bind(scoreOne, scoreTwo, matchId, roomId),
-    ...teamOne.map((player: any) =>
+    ...regularOne.map((player: any) =>
       c.env.DB.prepare('UPDATE play_players SET rating = rating + ? WHERE id = ?').bind(delta, player.id),
     ),
-    ...teamTwo.map((player: any) =>
+    ...regularTwo.map((player: any) =>
       c.env.DB.prepare('UPDATE play_players SET rating = rating - ? WHERE id = ?').bind(delta, player.id),
     ),
   ]

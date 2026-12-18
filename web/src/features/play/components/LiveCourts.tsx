@@ -15,9 +15,10 @@ export function LiveCourts({
   matches: PlayMatch[]
   host: boolean
   onFinish: (match: PlayMatch, one: number, two: number) => Promise<void>
-  onStartCourt: (courtNumber: number) => Promise<void>
+  onStartCourt: (courtNumber: number, subCount: number) => Promise<boolean>
   busy: boolean
 }) {
+  const [subCount, setSubCount] = useState(0)
   const playing = new Set(
     matches
       .filter((match) => match.status === 'scheduled')
@@ -26,6 +27,12 @@ export function LiveCourts({
   const waiting = players.filter(
     (player) => player.active && player.played < player.target_games && !playing.has(player.id),
   )
+  const requiredSubs = waiting.length < 4 ? 4 - waiting.length : 0
+  const canStart = waiting.length >= 4 || (waiting.length >= 2 && subCount === requiredSubs)
+  const startCourtGame = async (courtNumber: number) => {
+    const started = await onStartCourt(courtNumber, requiredSubs ? subCount : 0)
+    if (started) setSubCount(0)
+  }
   return (
     <section className="grid gap-3">
       {Array.from({ length: room.court_count }, (_, index) => {
@@ -41,23 +48,49 @@ export function LiveCourts({
             players={players}
             host={host}
             onFinish={onFinish}
-            onStart={() => onStartCourt(courtNumber)}
-            canStart={waiting.length >= 4}
+            onStart={async () => {
+              await startCourtGame(courtNumber)
+            }}
+            canStart={canStart}
             busy={busy}
           />
         )
       })}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#d9d9d0] pt-3">
-        <div>
+        <div className="min-w-0 flex-1">
           <p className="m-0 text-[10px] uppercase tracking-wide text-[#72786d]">Waiting</p>
-          <p className="mb-0 mt-1 text-xs">
-            {waiting.length ? waiting.map((player) => player.name).join(' · ') : 'No players waiting'}
-          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+            <span>{waiting.length ? waiting.map((player) => player.name).join(' · ') : 'No players waiting'}</span>
+            {host && Array.from({ length: subCount }, (_, index) => (
+              <span
+                key={index}
+                aria-label="Substitute"
+                className="rounded-[2px] bg-[#d9d9d0] px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-wide text-[#62685e]"
+              >
+                sub
+              </span>
+            ))}
+          </div>
         </div>
+        {host && waiting.length >= 2 && waiting.length < 4 && subCount < requiredSubs && (
+          <button
+            type="button"
+            onClick={() => setSubCount((current) => current + 1)}
+            className="rounded-[3px] border border-[#41624b] px-3 py-2 text-[10px] text-[#41624b]"
+          >
+            Add sub #{subCount + 1}
+          </button>
+        )}
+        {host && subCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setSubCount((current) => Math.max(0, current - 1))}
+            className="px-2 text-[10px] text-[#72786d] underline"
+          >
+            Remove sub #{subCount}
+          </button>
+        )}
       </div>
-      {host && waiting.length < 4 && (
-        <p className="m-0 text-[10px] text-[#72786d]">Four available players with games remaining are needed to start another game.</p>
-      )}
     </section>
   )
 }
@@ -197,7 +230,20 @@ function Team({
         ${right ? 'bg-[#efe5d6] text-right' : 'bg-[#e5eee0]'}`}
     >
       {players.map((player) => (
-        <span key={player.id}>{allPlayers.find((item) => item.id === player.id)?.name ?? player.name}</span>
+        player.sub ? (
+          <span
+            key={player.id}
+            aria-label="Substitute"
+            className={`self-center rounded-[2px] bg-[#d9d9d0] px-1.5 py-0.5 font-mono text-[7px] uppercase
+              tracking-wide text-[#62685e] ${right ? 'ml-auto' : ''}`}
+          >
+            sub
+          </span>
+        ) : (
+          <span key={player.id} className={`flex items-center gap-1 ${right ? 'justify-end' : ''}`}>
+            {allPlayers.find((item) => item.id === player.id)?.name ?? player.name}
+          </span>
+        )
       ))}
     </div>
   )

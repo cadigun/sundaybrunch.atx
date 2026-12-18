@@ -6,7 +6,7 @@ export const LegalLayout = ({ title, children }: { title: string; children: Reac
   usePageTitle(`${title} | Pasture`)
 
   return (
-    <div className="min-h-screen bg-[#fff4e8] font-sans text-[#281b37]">
+    <div className="min-h-screen bg-[#f3f1ea] font-sans text-[#281b37]">
       <div
         className={`mx-auto w-[min(780px,calc(100%-48px))] py-[38px] pb-20 max-[560px]:w-[calc(100%-40px)]
           max-[560px]:pt-6`}

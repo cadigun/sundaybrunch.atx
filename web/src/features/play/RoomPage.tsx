@@ -156,9 +156,20 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                 matches={data.matches}
                 host={Boolean(hostToken)}
                 busy={busy}
-                onStartCourt={(courtNumber) =>
-                  runHostAction(() => startCourtGame(roomId, courtNumber, hostToken))
-                }
+                onStartCourt={async (courtNumber, subCount) => {
+                  setBusy(true)
+                  setError('')
+                  try {
+                    await startCourtGame(roomId, courtNumber, hostToken, subCount)
+                    await load()
+                    return true
+                  } catch (cause) {
+                    setError(cause instanceof Error ? cause.message : 'Could not start the game.')
+                    return false
+                  } finally {
+                    setBusy(false)
+                  }
+                }}
                 onFinish={(match, one, two) => runHostAction(() => finishMatch(roomId, match.id, hostToken, one, two))}
               />
               {room && (

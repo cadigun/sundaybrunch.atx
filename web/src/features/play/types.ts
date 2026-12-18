@@ -33,7 +33,7 @@ export type PlayMatch = {
   status: 'scheduled' | 'completed' | 'cancelled'
   created_at: string
   completed_at: string | null
-  players: Array<{ id: string; name: string; team: 1 | 2 }>
+  players: Array<{ id: string; name: string; team: 1 | 2; sub: boolean }>
 }
 
 export type PlayRoomData = {

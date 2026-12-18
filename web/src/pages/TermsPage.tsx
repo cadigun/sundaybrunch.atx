@@ -17,18 +17,16 @@ export const TermsPage = () => (
       requirement and can enter into these Terms. You agree to provide accurate information and to update it when
       necessary.
     </p>
-    <h2>Communications</h2>
-    <p>
-      We may communicate with you about Pasture, events, and your participation. You agree to provide accurate
-      information when using Pasture and to follow any instructions or rules provided for an event or game. If you
-      create or join an open play room, information you add and game activity may be visible to other people with
-      access to that room.
-    </p>
     <h2>Acceptable use</h2>
     <p>
       You may not use Pasture to impersonate, exploit, or harm another person; submit unlawful or unauthorized content;
       infringe someone else’s rights; interfere with the service or its security; scrape or collect information without
       permission; or use Pasture for unlawful, abusive, fraudulent, or commercial purposes without our approval.
+    </p>
+    <h2>Open play</h2>
+    <p>
+      If you create or join an Open play, follow the instructions and any rules provided by the host.
+      Information you add and game activity may be visible to other people with access to the link.
     </p>
     <h2>Third-party services and links</h2>
     <p>
