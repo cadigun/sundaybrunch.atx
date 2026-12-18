@@ -6,6 +6,7 @@ import {
   joinRoom,
   leaveRoom,
   removePlayer,
+  startAdditionalGame,
   startCourtGame,
   unlockHost,
   updatePlayerTarget,
@@ -79,6 +80,24 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
   const requiredSubs = waitingPlayers.length < 4 ? 4 - waitingPlayers.length : 0
   const canStartCourtGame =
     waitingPlayers.length >= 4 || (waitingPlayers.length >= 2 && subCount === requiredSubs)
+  const regularGamesStillInProgress = Boolean(
+    data &&
+      data.matches.some(
+        (match) =>
+          match.status === 'scheduled' &&
+          match.players.some((participant) => {
+            if (participant.sub) return false
+            const player = data.players.find((candidate) => candidate.id === participant.id)
+            return player?.active && player.played < player.target_games
+          }),
+      ),
+  )
+  const canAddAdditionalGame = Boolean(
+    data &&
+      waitingPlayers.length === 0 &&
+      !regularGamesStillInProgress &&
+      data.players.filter((player) => player.active).length >= 4,
+  )
 
   useEffect(() => {
     setSubCount((current) => Math.min(current, requiredSubs))
@@ -192,6 +211,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
               <WaitingArea
                 players={waitingPlayers}
                 host={Boolean(hostToken)}
+                canAddAdditionalGame={canAddAdditionalGame}
                 subCount={subCount}
                 requiredSubs={requiredSubs}
                 onSubCountChange={setSubCount}
@@ -258,6 +278,8 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
             <HostPanel
               room={room}
               players={data.players}
+              matches={data.matches}
+              canAddAdditionalGame={canAddAdditionalGame}
               hostToken={hostToken || null}
               onUnlock={async (password) => {
                 const result = await unlockHost(roomId, password)
@@ -270,6 +292,10 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                 runHostAction(() => updatePlayerTarget(roomId, playerId, hostToken, target))
               }
               onAddPlayer={(playerName) => runHostAction(() => addPlayer(roomId, hostToken, playerName))}
+              onStartAdditionalGame={async (courtNumber, playerIds) => {
+                await startAdditionalGame(roomId, hostToken, courtNumber, playerIds)
+                await load()
+              }}
               onRemove={(playerId) => runHostAction(() => removePlayer(roomId, playerId, hostToken))}
             />
           )}

@@ -95,6 +95,18 @@ export const startCourtGame = (roomId: string, courtNumber: number, hostToken: s
     hostToken,
   )
 
+export const startAdditionalGame = (
+  roomId: string,
+  hostToken: string,
+  courtNumber: number,
+  playerIds: string[],
+) =>
+  request<{ round_number: number; court_number: number }>(
+    `/rooms/${encodeURIComponent(roomId)}/additional-games`,
+    { method: 'POST', body: JSON.stringify({ court_number: courtNumber, player_ids: playerIds }) },
+    hostToken,
+  )
+
 export const finishMatch = (roomId: string, matchId: string, hostToken: string, scoreOne: number, scoreTwo: number) =>
   request<{ ok: true }>(
     `/rooms/${encodeURIComponent(roomId)}/matches/${encodeURIComponent(matchId)}/finish`,

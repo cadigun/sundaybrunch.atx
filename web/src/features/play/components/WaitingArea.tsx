@@ -3,12 +3,14 @@ import type { PlayPlayer } from '../types'
 export function WaitingArea({
   players,
   host,
+  canAddAdditionalGame,
   subCount,
   requiredSubs,
   onSubCountChange,
 }: {
   players: PlayPlayer[]
   host: boolean
+  canAddAdditionalGame: boolean
   subCount: number
   requiredSubs: number
   onSubCountChange: (count: number) => void
@@ -20,6 +22,10 @@ export function WaitingArea({
         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
           {players.length ? (
             <span>{players.map((player) => player.name).join(' · ')}</span>
+          ) : canAddAdditionalGame ? (
+            <span className="text-[11px] italic text-[#989d93]">
+              No players waiting. The host can add an extra round.
+            </span>
           ) : (
             <span className="text-[11px] italic text-[#989d93]">No players waiting</span>
           )}

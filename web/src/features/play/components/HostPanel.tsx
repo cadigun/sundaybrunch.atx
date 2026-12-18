@@ -1,32 +1,42 @@
 import { useState, type FormEvent } from 'react'
-import type { PlayPlayer, PlayRoom } from '../types'
+import type { PlayMatch, PlayPlayer, PlayRoom } from '../types'
+import { Select } from './Select'
 
 type SettingsDraft = { title: string; court_count: number; target_games: number }
 
 export function HostPanel({
   room,
   players,
+  matches,
+  canAddAdditionalGame,
   hostToken,
   onUnlock,
   onLock,
   onSaveSettings,
   onSaveTarget,
   onAddPlayer,
+  onStartAdditionalGame,
   onRemove,
 }: {
   room: PlayRoom
   players: PlayPlayer[]
+  matches: PlayMatch[]
+  canAddAdditionalGame: boolean
   hostToken: string | null
   onUnlock: (password: string) => Promise<void>
   onLock: () => void
   onSaveSettings: (settings: SettingsDraft) => Promise<void>
   onSaveTarget: (playerId: string, target: number) => Promise<void>
   onAddPlayer: (name: string) => Promise<void>
+  onStartAdditionalGame: (courtNumber: number, playerIds: string[]) => Promise<void>
   onRemove: (playerId: string) => Promise<void>
 }) {
   const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
   const [playerName, setPlayerName] = useState('')
+  const [selectedPlayerIds, setSelectedPlayerIds] = useState<string[]>([])
+  const [selectedCourtNumber, setSelectedCourtNumber] = useState(1)
+  const [additionalGameOpen, setAdditionalGameOpen] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [settings, setSettings] = useState<SettingsDraft>({
@@ -34,6 +44,12 @@ export function HostPanel({
     court_count: room.court_count,
     target_games: room.target_games,
   })
+  const scheduledMatches = matches.filter((match) => match.status === 'scheduled')
+  const playingPlayerIds = new Set(scheduledMatches.flatMap((match) => match.players.map((player) => player.id)))
+  const availableCourts = Array.from({ length: room.court_count }, (_, index) => index + 1).filter(
+    (courtNumber) => !scheduledMatches.some((match) => match.court_number === courtNumber),
+  )
+  const availablePlayers = players.filter((player) => player.active && !playingPlayerIds.has(player.id))
 
   const unlock = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -71,6 +87,21 @@ export function HostPanel({
       setPlayerName('')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not add player.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  const startAdditionalGame = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const courtNumber = availableCourts.includes(selectedCourtNumber) ? selectedCourtNumber : (availableCourts[0] ?? 0)
+    if (selectedPlayerIds.length !== 4 || !courtNumber) return
+    setBusy(true)
+    setError('')
+    try {
+      await onStartAdditionalGame(courtNumber, selectedPlayerIds)
+      setSelectedPlayerIds([])
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not add an additional game.')
     } finally {
       setBusy(false)
     }
@@ -167,6 +198,73 @@ export function HostPanel({
                 Save settings
               </button>
             </form>
+            {canAddAdditionalGame && (
+              <section className="rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3">
+                <button
+                  type="button"
+                  aria-expanded={additionalGameOpen}
+                  aria-controls="play-additional-game-form"
+                  onClick={() => setAdditionalGameOpen((value) => !value)}
+                  className="flex w-full items-center justify-between gap-3 text-left"
+                >
+                  <span>
+                    <span className="block text-xs font-semibold">Additional game</span>
+                    <p className="m-0 text-[10px] text-[#72786d]">Choose players to play one more game.</p>
+                  </span>
+                  <span aria-hidden="true" className="shrink-0 text-xs text-[#41624b]">
+                    {additionalGameOpen ? '−' : '+'}
+                  </span>
+                </button>
+                <form
+                  id="play-additional-game-form"
+                  hidden={!additionalGameOpen}
+                  onSubmit={startAdditionalGame}
+                  className="mt-3 grid gap-2"
+                >
+                    <label className="grid gap-1 text-[10px] text-[#72786d]">
+                      Court
+                      <Select
+                        value={availableCourts.includes(selectedCourtNumber) ? selectedCourtNumber : (availableCourts[0] ?? '')}
+                        onChange={(event) => setSelectedCourtNumber(Number(event.target.value))}
+                        disabled={!availableCourts.length}
+                        textSize="xs"
+                      >
+                        {availableCourts.map((courtNumber) => (
+                          <option key={courtNumber} value={courtNumber}>Court {courtNumber}</option>
+                        ))}
+                        {!availableCourts.length && <option value="">No available courts</option>}
+                      </Select>
+                    </label>
+                    <div className="max-h-36 overflow-y-auto rounded-[3px] border border-[#e5e5de]">
+                      {availablePlayers.map((player) => {
+                        const checked = selectedPlayerIds.includes(player.id)
+                        return (
+                          <label key={player.id} className="flex items-center gap-2 border-b border-[#e5e5de] px-2 py-1.5 text-xs last:border-b-0">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={!checked && selectedPlayerIds.length >= 4}
+                              onChange={() =>
+                                setSelectedPlayerIds((current) =>
+                                  checked ? current.filter((id) => id !== player.id) : [...current, player.id],
+                                )
+                              }
+                            />
+                            <span>{player.name}</span>
+                          </label>
+                        )
+                      })}
+                      {!availablePlayers.length && <p className="m-0 p-2 text-[10px] text-[#72786d]">No players available.</p>}
+                    </div>
+                    <button
+                      disabled={busy || selectedPlayerIds.length !== 4 || !availableCourts.length}
+                      className="justify-self-start rounded-[3px] border border-[#41624b] px-3 py-2 text-[10px] text-[#41624b] disabled:opacity-50"
+                    >
+                      Add game ({selectedPlayerIds.length}/4)
+                    </button>
+                </form>
+              </section>
+            )}
             <div className="flex h-[300px] min-h-0 flex-col rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3 lg:h-[420px]">
               <p className="mb-2 mt-0 shrink-0 text-xs font-semibold">Players</p>
               <form onSubmit={addPlayer} className="mb-3 flex shrink-0 gap-2">

@@ -4,6 +4,7 @@ import { usePageTitle } from '../../../hooks/usePageTitle'
 import { createRoom } from '../api'
 import { OpenPlayBrand } from './OpenPlayBrand'
 import { OpenPlayFooter } from './OpenPlayFooter'
+import { Select } from './Select'
 
 export function CreateRoomForm() {
   const navigate = useNavigate()
@@ -124,18 +125,9 @@ export function CreateRoomForm() {
           </label>
           <label className="grid gap-1.5 text-xs font-medium">
             Sport
-            <span className="relative block">
-              <select
-                value="pickleball"
-                disabled
-                className="h-10 w-full appearance-none rounded-[3px] border border-[#d5d8ce] bg-[#f4f4ee] py-0 pl-3 pr-10 text-sm text-[#20251f]"
-              >
-                <option value="pickleball">Pickleball</option>
-              </select>
-              <svg aria-hidden="true" viewBox="0 0 20 20" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#62685e]">
-                <path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
-              </svg>
-            </span>
+            <Select value="pickleball" disabled>
+              <option value="pickleball">Pickleball</option>
+            </Select>
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="grid gap-1.5 text-xs font-medium">
@@ -165,18 +157,9 @@ export function CreateRoomForm() {
           </div>
           <label className="grid gap-1.5 text-xs font-medium">
             Scoring system
-            <span className="relative block">
-              <select
-                value="adaptive_shuffle"
-                disabled
-                className="h-10 w-full appearance-none rounded-[3px] border border-[#d5d8ce] bg-[#f4f4ee] py-0 pl-3 pr-10 text-sm text-[#20251f]"
-              >
-                <option value="adaptive_shuffle">Adaptive shuffle</option>
-              </select>
-              <svg aria-hidden="true" viewBox="0 0 20 20" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#62685e]">
-                <path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
-              </svg>
-            </span>
+            <Select value="adaptive_shuffle" disabled>
+              <option value="adaptive_shuffle">Adaptive shuffle</option>
+            </Select>
             <span className="font-normal leading-5 text-[#72786d]">
               Players move between courts by performance.
             </span>

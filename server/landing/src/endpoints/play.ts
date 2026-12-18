@@ -608,6 +608,84 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
   return c.json({ round_number: roundNumber, matches_created: 1, court_number: courtNumber })
 })
 
+api.post('/rooms/:roomId/additional-games', async (c) => {
+  const roomId = c.req.param('roomId')
+  const loaded = await roomOrError(c, roomId)
+  if ('error' in loaded) return loaded.error
+  if (!(await requireHost(c, roomId))) return httpError(c, 401, 'Unlock Host view to add a game.')
+
+  const body = (await c.req.json().catch(() => null)) as { player_ids?: unknown; court_number?: unknown } | null
+  const playerIds = body?.player_ids
+  const courtNumber = Number(body?.court_number)
+  if (!Array.isArray(playerIds) || playerIds.length !== 4 || playerIds.some((id) => typeof id !== 'string'))
+    return httpError(c, 400, 'Choose four players for the additional game.')
+  if (new Set(playerIds).size !== 4) return httpError(c, 400, 'Choose four different players.')
+  const selectedPlayerIds = playerIds as string[]
+  if (!Number.isInteger(courtNumber) || courtNumber < 1 || courtNumber > loaded.room.court_count)
+    return httpError(c, 400, 'Choose a valid court.')
+
+  const pendingCourt = await c.env.DB.prepare(
+    "SELECT id FROM play_matches WHERE room_id = ? AND court_number = ? AND status = 'scheduled' LIMIT 1",
+  )
+    .bind(roomId, courtNumber)
+    .first()
+  if (pendingCourt) return httpError(c, 409, 'Finish the current game on this court before adding a game.')
+
+  const placeholders = selectedPlayerIds.map(() => '?').join(', ')
+  const selectedResult = await c.env.DB.prepare(
+    `SELECT id, rating FROM play_players WHERE room_id = ? AND active = 1 AND is_sub = 0
+      AND id IN (${placeholders})
+      AND NOT EXISTS (
+        SELECT 1 FROM play_match_players mp JOIN play_matches m ON m.id = mp.match_id
+        WHERE mp.player_id = play_players.id AND m.room_id = play_players.room_id AND m.status = 'scheduled'
+      )`,
+  )
+    .bind(roomId, ...selectedPlayerIds)
+    .all<{ id: string; rating: number }>()
+  const selected = selectedResult.results ?? []
+  if (selected.length !== 4)
+    return httpError(c, 409, 'Choose four active players who are not already playing.')
+
+  const variants = [
+    [[0, 1], [2, 3]],
+    [[0, 2], [1, 3]],
+    [[0, 3], [1, 2]],
+  ]
+  const pairing = variants
+    .map((teams) => {
+      const teamRatings = teams.map((team) => team.reduce((sum, index) => sum + selected[index].rating, 0) / 2)
+      return { teams, difference: Math.abs(teamRatings[0] - teamRatings[1]) }
+    })
+    .sort((a, b) => a.difference - b.difference)[0].teams
+
+  const maxRound = await c.env.DB.prepare(
+    "SELECT MAX(round_number) AS round_number FROM play_matches WHERE room_id = ? AND status != 'cancelled'",
+  )
+    .bind(roomId)
+    .first<{ round_number: number | null }>()
+  const roundNumber = (maxRound?.round_number ?? 0) + 1
+  const matchId = randomToken(12)
+  const statements: D1PreparedStatement[] = [
+    c.env.DB.prepare('INSERT INTO play_matches (id, room_id, round_number, court_number) VALUES (?, ?, ?, ?)').bind(
+      matchId,
+      roomId,
+      roundNumber,
+      courtNumber,
+    ),
+  ]
+  for (let teamIndex = 0; teamIndex < pairing.length; teamIndex++)
+    for (const playerIndex of pairing[teamIndex])
+      statements.push(
+        c.env.DB.prepare('INSERT INTO play_match_players (match_id, player_id, team_number) VALUES (?, ?, ?)').bind(
+          matchId,
+          selected[playerIndex].id,
+          teamIndex + 1,
+        ),
+      )
+  await c.env.DB.batch(statements)
+  return c.json({ round_number: roundNumber, court_number: courtNumber })
+})
+
 api.post('/rooms/:roomId/matches/:matchId/finish', async (c) => {
   const roomId = c.req.param('roomId')
   const loaded = await roomOrError(c, roomId)
