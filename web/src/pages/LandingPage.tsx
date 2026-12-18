@@ -12,7 +12,7 @@ import { SiteFooter } from '../components/SiteFooter'
 
 export const LandingPage = () => {
   const [upcomingEvents, setUpcomingEvents] = useState<PreviewEvent[]>([])
-  usePageTitle('Pasture — Come solo. Leave with new friends.')
+  usePageTitle('Pasture — Christian social community.')
 
   useEffect(() => {
     let cancelled = false

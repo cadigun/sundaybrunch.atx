@@ -15,7 +15,7 @@ export function CreateRoomForm() {
   const [joinError, setJoinError] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
-  usePageTitle('Start a game | Open Play')
+  usePageTitle('Start a game | Open play')
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -59,7 +59,7 @@ export function CreateRoomForm() {
         <span
           className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#72786d] max-[560px]:w-full"
         >
-          Community game rooms
+          Community open play
         </span>
       </header>
       <section
@@ -72,13 +72,13 @@ export function CreateRoomForm() {
             className={`mb-4 mt-0 max-w-[460px] font-serif text-[clamp(34px,5vw,52px)] font-normal leading-[0.98]
               tracking-[-0.04em]`}
           >
-            A good game starts with a good shuffle.
+            A good game starts with the right plan.
           </h1>
           <p className="m-0 max-w-[420px] text-[13px] leading-6 text-[#62685e]">
-            Set up your courts, share the link, and let Open Play keep the games moving.
+            Set up your courts, share the link and let Open play keep the games moving.
           </p>
           <div className="mt-7 max-w-[360px] border-t border-[#d9d9d0] pt-4">
-            <p className="mb-2 mt-0 text-xs font-medium">Joining an existing game?</p>
+            <p className="mb-2 mt-0 text-xs font-medium">Joining a game?</p>
             <form onSubmit={joinExistingRoom} className="flex gap-2">
               <input
                 value={roomCode}
@@ -90,7 +90,7 @@ export function CreateRoomForm() {
                 autoCapitalize="characters"
                 autoComplete="off"
                 aria-label="Four-character room code"
-                placeholder="Room code"
+                placeholder="enter code"
                 className={`h-9 min-w-0 flex-1 rounded-[3px] border border-[#d5d8ce] bg-white px-3 font-mono text-xs
                   uppercase tracking-[0.12em]`}
               />
@@ -111,7 +111,7 @@ export function CreateRoomForm() {
             </p>
           )}
           <label className="grid gap-1.5 text-xs font-medium">
-            Title
+            Game title
             <input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
@@ -124,13 +124,18 @@ export function CreateRoomForm() {
           </label>
           <label className="grid gap-1.5 text-xs font-medium">
             Sport
-            <select
-              value="pickleball"
-              disabled
-              className="h-10 rounded-[3px] border border-[#d5d8ce] bg-[#f4f4ee] px-3 text-sm text-[#20251f]"
-            >
-              <option value="pickleball">Pickleball</option>
-            </select>
+            <span className="relative block">
+              <select
+                value="pickleball"
+                disabled
+                className="h-10 w-full appearance-none rounded-[3px] border border-[#d5d8ce] bg-[#f4f4ee] py-0 pl-3 pr-10 text-sm text-[#20251f]"
+              >
+                <option value="pickleball">Pickleball</option>
+              </select>
+              <svg aria-hidden="true" viewBox="0 0 20 20" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#62685e]">
+                <path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+              </svg>
+            </span>
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="grid gap-1.5 text-xs font-medium">
@@ -160,15 +165,20 @@ export function CreateRoomForm() {
           </div>
           <label className="grid gap-1.5 text-xs font-medium">
             Scoring system
-            <select
-              value="adaptive_shuffle"
-              disabled
-              className="h-10 rounded-[3px] border border-[#d5d8ce] bg-[#f4f4ee] px-3 text-sm text-[#20251f]"
-            >
-              <option value="adaptive_shuffle">Adaptive shuffle</option>
-            </select>
+            <span className="relative block">
+              <select
+                value="adaptive_shuffle"
+                disabled
+                className="h-10 w-full appearance-none rounded-[3px] border border-[#d5d8ce] bg-[#f4f4ee] py-0 pl-3 pr-10 text-sm text-[#20251f]"
+              >
+                <option value="adaptive_shuffle">Adaptive shuffle</option>
+              </select>
+              <svg aria-hidden="true" viewBox="0 0 20 20" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#62685e]">
+                <path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+              </svg>
+            </span>
             <span className="font-normal leading-5 text-[#72786d]">
-              Players move between courts by performance. Partners rotate each round.
+              Players move between courts by performance.
             </span>
           </label>
           <label className="grid gap-1.5 text-xs font-medium">
@@ -194,11 +204,8 @@ export function CreateRoomForm() {
             className={`mt-1 h-11 rounded-[3px] bg-[#41624b] px-4 text-sm font-medium text-white transition
               hover:bg-[#304c38] disabled:opacity-60`}
           >
-            {saving ? 'Creating room…' : 'Create Open Play'}
+            {saving ? 'Creating room…' : 'Create open play'}
           </button>
-          <p className="m-0 text-center text-[10px] leading-4 text-[#72786d]">
-            Your private room link stays active for seven days.
-          </p>
         </form>
       </section>
       <OpenPlayFooter />

@@ -10,11 +10,11 @@ const LandingPage = lazy(() =>
   })),
 )
 const PrivacyPage = lazy(() =>
-  import('./pages/LegalPage').then(({ PrivacyPage }) => ({
+  import('./pages/PrivacyPage').then(({ PrivacyPage }) => ({
     default: PrivacyPage,
   })),
 )
-const TermsPage = lazy(() => import('./pages/LegalPage').then(({ TermsPage }) => ({ default: TermsPage })))
+const TermsPage = lazy(() => import('./pages/TermsPage').then(({ TermsPage }) => ({ default: TermsPage })))
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then(({ NotFoundPage }) => ({
     default: NotFoundPage,

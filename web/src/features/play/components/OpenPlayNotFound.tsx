@@ -5,7 +5,7 @@ import { OpenPlayBrand } from './OpenPlayBrand'
 import { OpenPlayFooter } from './OpenPlayFooter'
 
 export function OpenPlayNotFound() {
-  usePageTitle('Page not found | Open Play')
+  usePageTitle('Page not found | Open play')
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f3f1ea] px-5 text-[#20251f] sm:px-8">

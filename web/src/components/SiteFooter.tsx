@@ -5,6 +5,7 @@ type SiteFooterProps = {
   mutedColor: string
   containerClassName: string
   homeHref?: string
+  compact?: boolean
 }
 
 export function SiteFooter({
@@ -12,12 +13,15 @@ export function SiteFooter({
   mutedColor,
   containerClassName,
   homeHref = '/',
+  compact = false,
 }: SiteFooterProps) {
   return (
     <footer
-      className={`mx-auto flex min-h-[120px] w-full items-center justify-between gap-6 py-6
-        max-[800px]:min-h-[145px] max-[800px]:flex-wrap max-[800px]:gap-x-6 max-[800px]:gap-y-3
-        max-[800px]:py-[25px] ${containerClassName}`}
+      className={`mx-auto flex w-full items-center justify-between gap-6
+        ${compact
+          ? 'min-h-0 py-3 max-[800px]:min-h-0 max-[800px]:py-3'
+          : 'min-h-[120px] py-6 max-[800px]:min-h-[145px] max-[800px]:py-[25px]'}
+        max-[800px]:flex-wrap max-[800px]:gap-x-6 max-[800px]:gap-y-3 ${containerClassName}`}
     >
       <div className="flex items-center gap-4">
         <Link
