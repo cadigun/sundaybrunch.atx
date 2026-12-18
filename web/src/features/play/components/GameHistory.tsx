@@ -7,11 +7,15 @@ export function GameHistory({ matches }: { matches: PlayMatch[] }) {
     .sort((a, b) => a.round_number - b.round_number || a.court_number - b.court_number)
 
   return (
-    <section className="flex h-[300px] min-h-0 w-full flex-col border-t border-[#d9d9d0] pt-4 lg:h-[420px]">
+    <section
+      className={`flex w-full flex-col border-t border-[#d9d9d0] pt-4 ${
+        completedGames.length ? 'h-[300px] min-h-0 lg:h-[420px]' : ''
+      }`}
+    >
       <h2 id="play-game-history-heading" className="mb-3 shrink-0 text-xs font-medium text-[#41624b]">
         History
       </h2>
-      <div id="play-game-history-content" className="min-h-0 flex-1">
+      <div id="play-game-history-content" className={completedGames.length ? 'min-h-0 flex-1' : ''}>
         {completedGames.length ? (
           <ol className="m-0 h-full list-none divide-y divide-[#e5e5de] overflow-y-auto overscroll-contain rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-0">
             {completedGames.map((match, index) => {
@@ -46,7 +50,7 @@ export function GameHistory({ matches }: { matches: PlayMatch[] }) {
             })}
           </ol>
         ) : (
-          <p className="m-0 text-xs text-[#72786d]">Completed games and scores will appear here.</p>
+          <p className="m-0 text-[11px] italic text-[#989d93]">No completed games yet.</p>
         )}
       </div>
     </section>

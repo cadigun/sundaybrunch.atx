@@ -17,7 +17,10 @@ export function Leaderboard({ players }: { players: PlayPlayer[] }) {
     )
 
   return (
-    <section aria-labelledby="play-leaderboard-heading" className="flex h-[300px] min-h-0 flex-col border-t border-[#d9d9d0] pt-4 lg:h-full">
+    <section
+      aria-labelledby="play-leaderboard-heading"
+      className={`flex flex-col border-t border-[#d9d9d0] pt-4 ${standings.length ? 'h-[300px] min-h-0 lg:h-[420px]' : ''}`}
+    >
       <div className="mb-3 flex shrink-0 items-baseline justify-between gap-2">
         <h2 id="play-leaderboard-heading" className="m-0 text-xs font-medium text-[#41624b]">
           Leaderboard
@@ -55,7 +58,7 @@ export function Leaderboard({ players }: { players: PlayPlayer[] }) {
           </div>
         </div>
       ) : (
-        <p className="m-0 min-h-0 flex-1 text-xs text-[#72786d]">Standings appear after the first game is finished.</p>
+        <p className="m-0 text-[11px] italic text-[#989d93]">No standings yet.</p>
       )}
     </section>
   )

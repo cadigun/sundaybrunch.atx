@@ -24,7 +24,7 @@ import { OpenPlayBrand } from './components/OpenPlayBrand'
 import { OpenPlayFooter } from './components/OpenPlayFooter'
 import { OpenPlayNotFound } from './components/OpenPlayNotFound'
 
-const tokenKey = (id: string) => `open-play-player:${id}`
+const tokenKey = (id: string) => `open-play-player:${id.toUpperCase()}`
 
 export function RoomPage({ roomId, initialHostToken }: { roomId: string; initialHostToken?: string }) {
   const [data, setData] = useState<PlayRoomData | null>(null)
@@ -273,7 +273,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
             </p>
           )}
         </div>
-        <aside className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-4 overflow-visible">
+        <aside className="grid content-start gap-4 overflow-visible">
           {data && room && (
             <HostPanel
               room={room}

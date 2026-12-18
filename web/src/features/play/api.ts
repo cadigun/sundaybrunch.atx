@@ -2,6 +2,7 @@ import { apiBaseUrl } from '../../api/constant'
 import type { PlayError, PlayRoomData } from './types'
 
 const base = `${apiBaseUrl}/api/v1/play`
+const roomPath = (roomId: string) => encodeURIComponent(roomId.toUpperCase())
 
 export class PlayApiError extends Error {
   constructor(
@@ -37,19 +38,19 @@ export const createRoom = (draft: {
   })
 
 export const getRoom = (roomId: string, playerToken?: string) =>
-  request<PlayRoomData>(`/rooms/${encodeURIComponent(roomId)}`, {}, undefined, playerToken)
+  request<PlayRoomData>(`/rooms/${roomPath(roomId)}`, {}, undefined, playerToken)
 
 export const joinRoom = (roomId: string, name: string) =>
-  request<{ player: { id: string; name: string }; player_token: string }>(`/rooms/${encodeURIComponent(roomId)}/join`, {
+  request<{ player: { id: string; name: string }; player_token: string }>(`/rooms/${roomPath(roomId)}/join`, {
     method: 'POST',
     body: JSON.stringify({ name }),
   })
 
 export const leaveRoom = (roomId: string, playerToken: string) =>
-  request<{ ok: true }>(`/rooms/${encodeURIComponent(roomId)}/leave`, { method: 'POST' }, undefined, playerToken)
+  request<{ ok: true }>(`/rooms/${roomPath(roomId)}/leave`, { method: 'POST' }, undefined, playerToken)
 
 export const unlockHost = (roomId: string, password: string) =>
-  request<{ host_token: string; expires_at: string }>(`/rooms/${encodeURIComponent(roomId)}/host/unlock`, {
+  request<{ host_token: string; expires_at: string }>(`/rooms/${roomPath(roomId)}/host/unlock`, {
     method: 'POST',
     body: JSON.stringify({ password }),
   })
@@ -64,7 +65,7 @@ export const updateRoomSettings = (
   },
 ) =>
   request<{ ok: true }>(
-    `/rooms/${encodeURIComponent(roomId)}/settings`,
+    `/rooms/${roomPath(roomId)}/settings`,
     {
       method: 'PATCH',
       body: JSON.stringify(settings),
@@ -74,7 +75,7 @@ export const updateRoomSettings = (
 
 export const updatePlayerTarget = (roomId: string, playerId: string, hostToken: string, targetGames: number) =>
   request<{ ok: true }>(
-    `/rooms/${encodeURIComponent(roomId)}/players/${encodeURIComponent(playerId)}`,
+    `/rooms/${roomPath(roomId)}/players/${encodeURIComponent(playerId)}`,
     {
       method: 'PATCH',
       body: JSON.stringify({ target_games: targetGames }),
@@ -84,7 +85,7 @@ export const updatePlayerTarget = (roomId: string, playerId: string, hostToken: 
 
 export const removePlayer = (roomId: string, playerId: string, hostToken: string) =>
   request<{ ok: true }>(
-    `/rooms/${encodeURIComponent(roomId)}/players/${encodeURIComponent(playerId)}`,
+    `/rooms/${roomPath(roomId)}/players/${encodeURIComponent(playerId)}`,
     {
       method: 'DELETE',
     },
@@ -93,14 +94,14 @@ export const removePlayer = (roomId: string, playerId: string, hostToken: string
 
 export const addPlayer = (roomId: string, hostToken: string, name: string) =>
   request<{ player: { id: string; name: string; active: true } }>(
-    `/rooms/${encodeURIComponent(roomId)}/players`,
+    `/rooms/${roomPath(roomId)}/players`,
     { method: 'POST', body: JSON.stringify({ name }) },
     hostToken,
   )
 
 export const startCourtGame = (roomId: string, courtNumber: number, hostToken: string, subCount: number) =>
   request<{ round_number: number; matches_created: number; court_number: number }>(
-    `/rooms/${encodeURIComponent(roomId)}/courts/${courtNumber}/start`,
+    `/rooms/${roomPath(roomId)}/courts/${courtNumber}/start`,
     { method: 'POST', body: JSON.stringify({ sub_count: subCount }) },
     hostToken,
   )
@@ -112,14 +113,14 @@ export const startAdditionalGame = (
   playerIds: string[],
 ) =>
   request<{ round_number: number; court_number: number }>(
-    `/rooms/${encodeURIComponent(roomId)}/additional-games`,
+    `/rooms/${roomPath(roomId)}/additional-games`,
     { method: 'POST', body: JSON.stringify({ court_number: courtNumber, player_ids: playerIds }) },
     hostToken,
   )
 
 export const finishMatch = (roomId: string, matchId: string, hostToken: string, scoreOne: number, scoreTwo: number) =>
   request<{ ok: true }>(
-    `/rooms/${encodeURIComponent(roomId)}/matches/${encodeURIComponent(matchId)}/finish`,
+    `/rooms/${roomPath(roomId)}/matches/${encodeURIComponent(matchId)}/finish`,
     {
       method: 'POST',
       body: JSON.stringify({ score_one: scoreOne, score_two: scoreTwo }),
