@@ -26,18 +26,19 @@ export function Leaderboard({ players }: { players: PlayPlayer[] }) {
       {standings.length ? (
         <div className="overflow-hidden rounded-[3px] border border-[#dedfd5] bg-[#fffefa]">
           <div
-            className={`grid grid-cols-[26px_minmax(0,1fr)_56px_56px] gap-2 border-b border-[#e5e5de] px-3 py-2
+            className={`grid grid-cols-[26px_minmax(0,1fr)_48px_40px_40px] gap-2 border-b border-[#e5e5de] px-3 py-2
               font-mono text-[8px] uppercase tracking-[0.08em] text-[#72786d]`}
           >
             <span>#</span>
             <span>Player</span>
             <span className="text-right">Played</span>
-            <span className="text-right">Win %</span>
+            <span className="text-right">Wins</span>
+            <span className="text-right">%</span>
           </div>
           {standings.map((player, index) => (
             <div
               key={player.id}
-              className={`grid grid-cols-[26px_minmax(0,1fr)_56px_56px] gap-2 px-3 py-2 text-xs
+              className={`grid grid-cols-[26px_minmax(0,1fr)_48px_40px_40px] gap-2 px-3 py-2 text-xs
                 ${index === 0 ? 'bg-[#edf2e9] text-[#304c38]' : 'text-[#20251f]'}
                 ${index < standings.length - 1 ? 'border-b border-[#e5e5de]' : ''}`}
             >
@@ -46,6 +47,7 @@ export function Leaderboard({ players }: { players: PlayPlayer[] }) {
               <span className="text-right font-mono text-[10px]">
                 {player.played}/{player.target_games}
               </span>
+              <span className="text-right font-mono text-[10px]">{player.wins}</span>
               <span className="text-right font-mono text-[10px]">{percentage(player)}%</span>
             </div>
           ))}

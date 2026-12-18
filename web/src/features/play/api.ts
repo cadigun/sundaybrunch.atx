@@ -88,9 +88,9 @@ export const addPlayer = (roomId: string, hostToken: string, name: string) =>
     hostToken,
   )
 
-export const startRound = (roomId: string, hostToken: string) =>
-  request<{ round_number: number; matches_created: number }>(
-    `/rooms/${encodeURIComponent(roomId)}/rounds`,
+export const startCourtGame = (roomId: string, courtNumber: number, hostToken: string) =>
+  request<{ round_number: number; matches_created: number; court_number: number }>(
+    `/rooms/${encodeURIComponent(roomId)}/courts/${courtNumber}/start`,
     {
       method: 'POST',
     },

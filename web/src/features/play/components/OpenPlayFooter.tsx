@@ -5,9 +5,8 @@ export function OpenPlayFooter() {
     <SiteFooter
       brandColor="#41624b"
       mutedColor="#72786d"
-      containerClassName="mt-6 max-w-[1120px]"
+      containerClassName="mt-auto mb-[-40px] max-w-[1120px]"
       homeHref="/play"
-      compact
     />
   )
 }

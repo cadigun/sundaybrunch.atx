@@ -6,7 +6,7 @@ import {
   joinRoom,
   leaveRoom,
   removePlayer,
-  startRound,
+  startCourtGame,
   unlockHost,
   updatePlayerTarget,
   updateRoomSettings,
@@ -62,9 +62,6 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
   }, [roomId, playerToken])
 
   const currentPlayer = data?.players.find((player) => player.id === data.current_player_id)
-  const currentRound = data?.current_round ?? 0
-  const activeScheduled =
-    data?.matches.some((match) => match.round_number === currentRound && match.status === 'scheduled') ?? false
   const eligible = useMemo(
     () => data?.players.filter((player) => player.active && player.played < player.target_games).length ?? 0,
     [data],
@@ -116,7 +113,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
 
   return (
     <main
-      className={`min-h-screen overflow-visible bg-[#f3f1ea] px-5 pb-[calc(env(safe-area-inset-bottom)+4rem)]
+      className={`flex min-h-screen flex-col overflow-visible bg-[#f3f1ea] px-5 pb-[calc(env(safe-area-inset-bottom)+4rem)]
         text-[#20251f] sm:px-8`}
     >
       <header
@@ -125,7 +122,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
       >
         <OpenPlayBrand />
         <div className="flex items-center gap-3 max-[560px]:w-full max-[560px]:justify-between">
-          <span className="font-mono text-[9px] text-[#72786d]">Valid until {expires || 'in 7 days'}</span>
+          <span className="font-mono text-[9px] text-[#72786d]">This link expires {expires || 'in 7 days'}</span>
           <button
             onClick={() => void copyLink()}
             aria-label={copied ? 'Room link copied' : 'Share room link'}
@@ -136,7 +133,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
           </button>
         </div>
       </header>
-      <div className="mx-auto grid w-full max-w-[1120px] gap-6 overflow-visible pt-7 lg:grid-cols-[minmax(0,1fr)_290px]">
+      <div className="mx-auto grid w-full max-w-[1120px] flex-1 gap-6 overflow-visible pt-7 lg:grid-cols-[minmax(0,1fr)_290px]">
         <div className="grid content-start gap-5 overflow-visible">
           {data && (
             <>
@@ -150,18 +147,18 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                   </h1>
                 </div>
                 <p className="m-0 text-[10px] text-[#72786d]">
-                  {data.players.filter((player) => player.active).length} players · {room?.court_count} courts · Round{' '}
-                  {currentRound || '—'}
+                  {data.players.filter((player) => player.active).length} players · {room?.court_count} courts
                 </p>
               </div>
               <LiveCourts
                 room={data.room}
                 players={data.players}
                 matches={data.matches}
-                round={currentRound}
                 host={Boolean(hostToken)}
                 busy={busy}
-                onNextRound={() => runHostAction(() => startRound(roomId, hostToken))}
+                onStartCourt={(courtNumber) =>
+                  runHostAction(() => startCourtGame(roomId, courtNumber, hostToken))
+                }
                 onFinish={(match, one, two) => runHostAction(() => finishMatch(roomId, match.id, hostToken, one, two))}
               />
               {room && (
@@ -222,7 +219,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                   onChange={(event) => setName(event.target.value)}
                   required
                   maxLength={40}
-                  placeholder="Your name"
+                  placeholder="Your name (e.g. Jordan T.)"
                   className={`h-9 rounded-[3px] border border-[#d5d8ce] px-2.5 text-xs outline-none
                     focus:border-[#41624b]`}
                 />

@@ -50,7 +50,7 @@ export function CreateRoomForm() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f3f1ea] px-5 pb-12 text-[#20251f] sm:px-8">
+    <main className="flex min-h-screen flex-col bg-[#f3f1ea] px-5 pb-12 text-[#20251f] sm:px-8">
       <header
         className={`mx-auto flex min-h-[76px] w-full max-w-[1120px] flex-wrap items-center justify-between gap-3
           border-b border-[#d9d9d0] py-3 sm:flex-nowrap sm:py-0`}
@@ -59,11 +59,11 @@ export function CreateRoomForm() {
         <span
           className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#72786d] max-[560px]:w-full"
         >
-          Community open play
+          public preview
         </span>
       </header>
       <section
-        className={`mx-auto grid w-full max-w-[1120px] gap-10 pt-10 md:grid-cols-[minmax(0,0.8fr)_minmax(390px,1fr)]
+        className={`mx-auto grid w-full max-w-[1120px] flex-1 gap-10 pt-10 md:grid-cols-[minmax(0,0.8fr)_minmax(390px,1fr)]
           md:gap-16 md:pt-16`}
       >
         <div className="pt-2">

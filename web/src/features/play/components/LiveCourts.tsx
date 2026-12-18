@@ -5,41 +5,34 @@ export function LiveCourts({
   room,
   players,
   matches,
-  round,
   host,
   onFinish,
-  onNextRound,
+  onStartCourt,
   busy,
 }: {
   room: PlayRoom
   players: PlayPlayer[]
   matches: PlayMatch[]
-  round: number
   host: boolean
   onFinish: (match: PlayMatch, one: number, two: number) => Promise<void>
-  onNextRound: () => Promise<void>
+  onStartCourt: (courtNumber: number) => Promise<void>
   busy: boolean
 }) {
-  const roundMatches = matches.filter((match) => match.round_number === round && match.status !== 'cancelled')
-  const scheduled = roundMatches.some((match) => match.status === 'scheduled')
   const playing = new Set(
-    roundMatches
+    matches
       .filter((match) => match.status === 'scheduled')
       .flatMap((match) => match.players.map((player) => player.id)),
   )
   const waiting = players.filter(
     (player) => player.active && player.played < player.target_games && !playing.has(player.id),
   )
-  const eligibleCount = players.filter((player) => player.active && player.played < player.target_games).length
   return (
     <section className="grid gap-3">
-      <div className="flex items-baseline justify-between border-b border-[#d9d9d0] pb-2">
-        <h2 className="m-0 font-serif text-xl font-normal">{round ? `Round ${round}` : 'Courts'}</h2>
-        <span className="text-[10px] text-[#72786d]">{room.court_count} courts</span>
-      </div>
       {Array.from({ length: room.court_count }, (_, index) => {
         const courtNumber = index + 1
-        const match = roundMatches.find((item) => item.court_number === courtNumber)
+        const match = matches
+          .filter((item) => item.court_number === courtNumber && item.status !== 'cancelled')
+          .at(-1)
         return (
           <Court
             key={courtNumber}
@@ -48,6 +41,8 @@ export function LiveCourts({
             players={players}
             host={host}
             onFinish={onFinish}
+            onStart={() => onStartCourt(courtNumber)}
+            canStart={waiting.length >= 4}
             busy={busy}
           />
         )
@@ -59,18 +54,9 @@ export function LiveCourts({
             {waiting.length ? waiting.map((player) => player.name).join(' · ') : 'No players waiting'}
           </p>
         </div>
-        {host && (
-          <button
-            disabled={busy || scheduled || eligibleCount < 4}
-            onClick={() => void onNextRound()}
-            className="rounded-[3px] bg-[#41624b] px-4 py-2.5 text-xs font-medium text-white disabled:opacity-40"
-          >
-            {busy ? 'Working…' : 'Start next round'}
-          </button>
-        )}
       </div>
-      {host && !scheduled && eligibleCount < 4 && (
-        <p className="m-0 text-[10px] text-[#72786d]">Four active players with games remaining are needed to start.</p>
+      {host && waiting.length < 4 && (
+        <p className="m-0 text-[10px] text-[#72786d]">Four available players with games remaining are needed to start another game.</p>
       )}
     </section>
   )
@@ -82,6 +68,8 @@ function Court({
   players,
   host,
   onFinish,
+  onStart,
+  canStart,
   busy,
 }: {
   courtNumber: number
@@ -89,6 +77,8 @@ function Court({
   players: PlayPlayer[]
   host: boolean
   onFinish: (match: PlayMatch, one: number, two: number) => Promise<void>
+  onStart: () => Promise<void>
+  canStart: boolean
   busy: boolean
 }) {
   const [one, setOne] = useState<number | ''>(match?.score_one ?? '')
@@ -104,9 +94,20 @@ function Court({
     <article className="rounded-[4px] border border-[#dedfd5] bg-[#fffefa] p-3 sm:p-4">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="m-0 text-xs font-semibold">Court {courtNumber}</h3>
-        <span className="font-mono text-[8px] uppercase tracking-wide text-[#72786d]">
-          {match?.status ?? 'Waiting'}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-[8px] uppercase tracking-wide text-[#72786d]">
+            {match?.status ?? 'Waiting'}
+          </span>
+          {host && match?.status !== 'scheduled' && (
+            <button
+              disabled={busy || !canStart}
+              onClick={() => void onStart()}
+              className="rounded-[3px] bg-[#41624b] px-2.5 py-1.5 text-[9px] font-medium text-white disabled:opacity-40"
+            >
+              {busy ? 'Loading…' : 'Next game'}
+            </button>
+          )}
+        </div>
       </div>
       {match ? (
         <>
@@ -175,7 +176,7 @@ function Court({
           )}
         </>
       ) : (
-        <p className="m-0 py-3 text-[10px] text-[#72786d]">No game scheduled on this court.</p>
+        <p className="m-0 py-3 text-[10px] text-[#72786d]">No game has started on this court.</p>
       )}
     </article>
   )
