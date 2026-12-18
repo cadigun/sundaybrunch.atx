@@ -4,7 +4,7 @@ export const PrivacyPage = () => (
   <LegalLayout title="Privacy policy">
     <p>
       This Privacy Policy explains how Pasture (“Pasture,” “we,” “us,” or “our”) handles personal information when you
-      use our website and open play tools, sign up for updates, participate in events or games, or otherwise interact
+      use our website and Open Play tools, sign up for updates, participate in events or games, or otherwise interact
       with us.
     </p>
     <h2>What we collect</h2>

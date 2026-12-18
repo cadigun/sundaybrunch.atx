@@ -8,7 +8,7 @@ export const TermsPage = () => (
     </p>
     <h2>About Pasture</h2>
     <p>
-      Pasture is a social service designed to help Christians meet in real life through gatherings, events, open play,
+      Pasture is a social service designed to help Christians meet in real life through gatherings, events, Open Play,
       and related activities.
     </p>
     <h2>Eligibility and information</h2>
@@ -23,9 +23,9 @@ export const TermsPage = () => (
       infringe someone else’s rights; interfere with the service or its security; scrape or collect information without
       permission; or use Pasture for unlawful, abusive, fraudulent, or commercial purposes without our approval.
     </p>
-    <h2>Open play</h2>
+    <h2>Open Play</h2>
     <p>
-      If you create or join an Open play, follow the instructions and any rules provided by the host.
+      If you create or join an Open Play room, follow the instructions and any rules provided by the host.
       Information you add and game activity may be visible to other people with access to the link.
     </p>
     <h2>Third-party services and links</h2>

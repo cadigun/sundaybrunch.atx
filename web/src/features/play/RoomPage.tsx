@@ -37,7 +37,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
   const [copied, setCopied] = useState(false)
 
   const isRoomNotFound = error === 'Game room not found.'
-  usePageTitle(isRoomNotFound ? 'Game room not found | Open play' : `${data?.room.title ?? 'Game room'} | Open play`)
+  usePageTitle(isRoomNotFound ? 'Game room not found | Open Play' : `${data?.room.title ?? 'Game room'} | Open Play`)
   const load = useCallback(async () => {
     const result = await getRoom(roomId, playerToken || undefined)
     setData(result)

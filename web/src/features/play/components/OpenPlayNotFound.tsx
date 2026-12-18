@@ -5,7 +5,7 @@ import { OpenPlayBrand } from './OpenPlayBrand'
 import { OpenPlayFooter } from './OpenPlayFooter'
 
 export function OpenPlayNotFound() {
-  usePageTitle('Page not found | Open play')
+  usePageTitle('Page not found | Open Play')
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f3f1ea] px-5 text-[#20251f] sm:px-8">
@@ -24,7 +24,7 @@ export function OpenPlayNotFound() {
           className="inline-flex items-center gap-2 rounded-[3px] bg-[#41624b] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.08em] text-white transition hover:bg-[#334f3b]"
           to="/play"
         >
-          back to open play <ArrowUpRight />
+          back to Open Play <ArrowUpRight />
         </Link>
       </main>
       <OpenPlayFooter />

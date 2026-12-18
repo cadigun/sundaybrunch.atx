@@ -16,7 +16,7 @@ export function CreateRoomForm() {
   const [joinError, setJoinError] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
-  usePageTitle('Start a game | Open play')
+  usePageTitle('Start a game | Open Play')
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -76,7 +76,7 @@ export function CreateRoomForm() {
             A good game starts with the right plan.
           </h1>
           <p className="m-0 max-w-[420px] text-[13px] leading-6 text-[#62685e]">
-            Set up your courts, share the link and let Open play keep the games moving.
+            Set up your courts, share the link and let Open Play keep the games moving.
           </p>
           <div className="mt-7 max-w-[360px] border-t border-[#d9d9d0] pt-4">
             <p className="mb-2 mt-0 text-xs font-medium">Joining a game?</p>
@@ -187,7 +187,7 @@ export function CreateRoomForm() {
             className={`mt-1 h-11 rounded-[3px] bg-[#41624b] px-4 text-sm font-medium text-white transition
               hover:bg-[#304c38] disabled:opacity-60`}
           >
-            {saving ? 'Creating room…' : 'Create open play'}
+            {saving ? 'Creating room…' : 'Create Open Play'}
           </button>
         </form>
       </section>
