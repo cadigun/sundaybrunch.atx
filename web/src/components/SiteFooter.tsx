@@ -17,7 +17,7 @@ export function SiteFooter({
 }: SiteFooterProps) {
   return (
     <footer
-      className={`mx-auto flex w-full items-center justify-between gap-6
+      className={`mx-auto flex items-center justify-between gap-6
         ${compact
           ? 'min-h-0 py-3 max-[800px]:min-h-0 max-[800px]:py-3'
           : 'min-h-[120px] py-6 max-[800px]:min-h-[145px] max-[800px]:py-[25px]'}

@@ -10,11 +10,15 @@ export const PrivacyPage = () => (
     <h2>What we collect</h2>
     <p>
       We collect personal information you choose to provide or submit through Pasture, including contact and profile
-      information, information related to event and game participation, and communications with us. This may include
-      information you use to join or organize a game and related gameplay information. Information shown in an open
-      play room, such as player names and game activity, can be visible to people who have access to that room. We also
-      collect certain device and usage information when you use the website, such as browser and page interaction data.
-      Cookies and similar technologies may be used for these purposes.
+      information, information related to event participation, and communications with us. We also collect certain
+      device and usage information when you use the website, such as browser and page interaction data. Cookies and
+      similar technologies may be used for these purposes.
+    </p>
+    <h2>Open Play</h2>
+    <p>
+      When you use Open Play, we handle information you provide to join or organize a game, along with game
+      participation and scoring information. Player names and game activity may be visible to anyone with access to the
+      room link.
     </p>
     <h2>How we use information</h2>
     <p>
@@ -47,7 +51,11 @@ export const PrivacyPage = () => (
       from people under 21. If you believe someone under 21 has provided personal information to us, please contact us.
     </p>
     <h2>Updates</h2>
-    <p>We may revise this Policy from time to time. The current version and its effective date will be posted on this page.</p>
+    <p>
+      We may revise this Policy from time to time. The current version and its effective date will be posted on this page.
+      Your continued use of the website after an update means the updated Policy applies to your use of the website, to
+      the extent permitted by law.
+    </p>
     <h2>Contact</h2>
     <p>
       Questions about this policy can be sent to <a href="mailto:hello@pasture.place">hello@pasture.place</a>.
