@@ -80,7 +80,7 @@ export function CreateRoomForm() {
           </p>
           <div className="mt-7 max-w-[360px] border-t border-[#d9d9d0] pt-4">
             <p className="mb-2 mt-0 text-xs font-medium">Joining a game?</p>
-            <form onSubmit={joinExistingRoom} className="flex gap-2">
+            <form id="open-play-join-by-code-form" onSubmit={joinExistingRoom} className="flex gap-2">
               <input
                 value={roomCode}
                 onChange={(event) => {
@@ -105,7 +105,7 @@ export function CreateRoomForm() {
           </div>
         </div>
 
-        <form onSubmit={submit} className="grid gap-4 rounded-[5px] border border-[#dedfd5] bg-[#fffefa] p-5 sm:p-7">
+        <form id="open-play-create-room-form" onSubmit={submit} className="grid gap-4 rounded-[5px] border border-[#dedfd5] bg-[#fffefa] p-5 sm:p-7">
           {error && (
             <p role="alert" className="m-0 rounded-[3px] bg-[#f9e5df] px-3 py-2 text-xs text-[#7b3d3d]">
               {error}

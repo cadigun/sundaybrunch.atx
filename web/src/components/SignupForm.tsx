@@ -69,7 +69,7 @@ const SignupForm = () => {
   return (
     <>
       <SignupCardCopy />
-      <form className="mt-[15px] grid gap-2" onSubmit={handleSubmit}>
+      <form id="interest-signup-form" className="mt-[15px] grid gap-2" onSubmit={handleSubmit}>
         <label className="sr-only" htmlFor="signup-email">
           Email address
         </label>

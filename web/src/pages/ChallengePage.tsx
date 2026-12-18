@@ -353,7 +353,7 @@ export const ChallengePage = () => {
               </p>
             </div>
 
-            <form className="grid gap-[9px]" onSubmit={handleClaim}>
+            <form id="challenge-claim-form" className="grid gap-[9px]" onSubmit={handleClaim}>
               {!pollVote && participantFields.includes('first_name') && (
                 <>
                   <label
@@ -562,7 +562,7 @@ export const ChallengePage = () => {
                   {assignedPrompt}
                 </p>
               </div>
-              <form className="mt-[30px] grid gap-[9px]" onSubmit={handleComplete}>
+              <form id="challenge-completion-form" className="mt-[30px] grid gap-[9px]" onSubmit={handleComplete}>
                 <label
                   className="mt-2 flex justify-between text-[11px] font-bold text-[#211a2f]"
                   htmlFor="challenge-fun-fact"

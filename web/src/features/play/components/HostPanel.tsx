@@ -119,7 +119,7 @@ export function HostPanel({
       </button>
       {open &&
         (!hostToken ? (
-          <form onSubmit={unlock} className="mt-3 flex flex-wrap gap-2">
+          <form id="open-play-host-unlock-form" onSubmit={unlock} className="mt-3 flex flex-wrap gap-2">
             <input
               type="password"
               value={password}
@@ -153,7 +153,7 @@ export function HostPanel({
                 Lock
               </button>
             </div>
-            <form onSubmit={saveSettings} className="grid gap-2 rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3">
+            <form id="open-play-host-settings-form" onSubmit={saveSettings} className="grid gap-2 rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3">
               <p className="m-0 text-xs font-semibold">Game settings</p>
               <input
                 value={settings.title}
@@ -216,7 +216,7 @@ export function HostPanel({
                   </span>
                 </button>
                 <form
-                  id="play-additional-game-form"
+                  id="open-play-additional-game-form"
                   hidden={!additionalGameOpen}
                   onSubmit={startAdditionalGame}
                   className="mt-3 grid gap-2"
@@ -267,7 +267,7 @@ export function HostPanel({
             )}
             <div className="flex h-[300px] min-h-0 flex-col rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3 lg:h-[420px]">
               <p className="mb-2 mt-0 shrink-0 text-xs font-semibold">Players</p>
-              <form onSubmit={addPlayer} className="mb-3 flex shrink-0 gap-2">
+              <form id="open-play-host-add-player-form" onSubmit={addPlayer} className="mb-3 flex shrink-0 gap-2">
                 <input
                   value={playerName}
                   onChange={(event) => setPlayerName(event.target.value)}

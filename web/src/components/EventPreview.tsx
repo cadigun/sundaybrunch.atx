@@ -89,6 +89,7 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
 
   return (
     <a
+      id={`${isExternal ? 'event-rsvp' : 'event-details'}-link-${event.id}`}
       className={`group grid grid-cols-[54px_minmax(0,1fr)_40px] items-center gap-5 rounded-[14px] px-3 py-2.5
         text-inherit no-underline
         transition-all duration-200 hover:bg-[rgba(255,244,232,0.055)] focus-visible:outline focus-visible:outline-2
@@ -110,7 +111,7 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
         <span className="mb-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase
           leading-[1.35] tracking-[0.03em] text-[#c5b7d0] max-[560px]:text-[10px]">
           <span className="text-[#c5b7d0]">{formatEventTime(event.startsAt)}</span>
-          <span aria-hidden="true" className="text-[#c5b7d0]">·</span>
+          <span aria-hidden="true" className="-mx-1.5 text-[#c5b7d0]">·</span>
           <span>{getShortLocation(event)}</span>
           {countdownLabel && (
             <span className="ml-1 rounded-full border border-[rgba(255,209,102,0.28)] bg-[rgba(255,209,102,0.09)] px-2 py-1 text-[8px] leading-none text-[#ffd166]">
@@ -125,8 +126,7 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
           <span className="block truncate text-[11px] leading-relaxed text-[#c5b7d0]">{event.description}</span>
         )}
         {event.rsvpUrl && (
-          <span className="font-mono text-[9px] uppercase tracking-[0.02em]
-            text-[rgba(197,183,208,0.65)]">
+          <span className="font-mono text-[9px] font-medium uppercase tracking-[0.04em] text-[#d0c7d6] transition group-hover:text-[#fff4e8]">
             {event.rsvpTitle || 'RSVP'}
           </span>
         )}
