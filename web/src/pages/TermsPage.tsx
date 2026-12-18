@@ -8,7 +8,7 @@ export const TermsPage = () => (
     </p>
     <h2>About Pasture</h2>
     <p>
-      Pasture is a social service designed to help Christians meet in real life through gatherings, events, Open Play,
+      Pasture is a social platform designed to help Christians meet in real life through gatherings, events, Open Play,
       and related activities.
     </p>
     <h2>Eligibility and information</h2>

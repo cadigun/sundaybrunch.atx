@@ -208,30 +208,52 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                 }}
                 onFinish={(match, one, two) => runHostAction(() => finishMatch(roomId, match.id, hostToken, one, two))}
               />
-              {room && (
-                <HostPanel
-                  room={room}
-                  players={data.players}
-                  matches={data.matches}
-                  canAddAdditionalGame={canAddAdditionalGame}
-                  hostToken={hostToken || null}
-                  onUnlock={async (password) => {
-                    const result = await unlockHost(roomId, password)
-                    setHostToken(result.host_token)
-                    await load()
-                  }}
-                  onLock={() => setHostToken('')}
-                  onSaveSettings={(settings) => runHostAction(() => updateRoomSettings(roomId, hostToken, settings))}
-                  onSaveTarget={(playerId, target) =>
-                    runHostAction(() => updatePlayerTarget(roomId, playerId, hostToken, target))
-                  }
-                  onAddPlayer={(playerName) => runHostAction(() => addPlayer(roomId, hostToken, playerName))}
-                  onStartAdditionalGame={async (courtNumber, playerIds) => {
-                    await startAdditionalGame(roomId, hostToken, courtNumber, playerIds)
-                    await load()
-                  }}
-                  onRemove={(playerId) => runHostAction(() => removePlayer(roomId, playerId, hostToken))}
-                />
+              {currentPlayer ? (
+                <div className="rounded-[4px] border border-[#dedfd5] bg-[#fffefa] p-4">
+                  <p className="m-0 text-[10px] text-[#72786d]">Playing as</p>
+                  <p className="mb-3 mt-1 text-sm font-medium">{currentPlayer.name}</p>
+                  <button
+                    onClick={() =>
+                      void runHostAction(async () => {
+                        await leaveRoom(roomId, playerToken)
+                        localStorage.removeItem(tokenKey(roomId))
+                        setPlayerToken('')
+                      })
+                    }
+                    className="text-[10px] text-[#72786d] underline"
+                  >
+                    Leave this game
+                  </button>
+                </div>
+              ) : (
+                data && (
+                  <form
+                    id="open-play-join-form"
+                    onSubmit={submitJoin}
+                    className="grid gap-2 rounded-[4px] border border-[#dedfd5] bg-[#fffefa] p-4"
+                  >
+                    <p className="m-0 text-sm font-medium">Join the game</p>
+                    <p className="m-0 text-[10px] leading-4 text-[#72786d]">
+                      Choose the name everyone will see on the courts. If the host already added you, enter that same
+                      name.
+                    </p>
+                    <input
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      required
+                      maxLength={40}
+                      placeholder="Your name (e.g. Jordan T.)"
+                      className={`h-9 rounded-[3px] border border-[#d5d8ce] px-2.5 text-xs outline-none
+                        focus:border-[#41624b]`}
+                    />
+                    <button
+                      disabled={busy}
+                      className="rounded-[3px] bg-[#41624b] px-3 py-2.5 text-xs text-white disabled:opacity-50"
+                    >
+                      Join
+                    </button>
+                  </form>
+                )
               )}
               <WaitingArea
                 players={waitingPlayers}
@@ -252,47 +274,30 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
           )}
         </div>
         <aside className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-4 overflow-visible">
-          {currentPlayer ? (
-            <div className="rounded-[4px] border border-[#dedfd5] bg-[#fffefa] p-4">
-              <p className="m-0 text-[10px] text-[#72786d]">Playing as</p>
-              <p className="mb-3 mt-1 text-sm font-medium">{currentPlayer.name}</p>
-              <button
-                onClick={() =>
-                  void runHostAction(async () => {
-                    await leaveRoom(roomId, playerToken)
-                    localStorage.removeItem(tokenKey(roomId))
-                    setPlayerToken('')
-                  })
-                }
-                className="text-[10px] text-[#72786d] underline"
-              >
-                Leave this game
-              </button>
-            </div>
-          ) : (
-            data && (
-              <form id="open-play-join-form" onSubmit={submitJoin} className="grid gap-2 rounded-[4px] border border-[#dedfd5] bg-[#fffefa] p-4">
-                <p className="m-0 text-sm font-medium">Join the game</p>
-                <p className="m-0 text-[10px] leading-4 text-[#72786d]">
-                  Choose the name everyone will see on the courts. If the host already added you, enter that same name.
-                </p>
-                <input
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  required
-                  maxLength={40}
-                  placeholder="Your name (e.g. Jordan T.)"
-                  className={`h-9 rounded-[3px] border border-[#d5d8ce] px-2.5 text-xs outline-none
-                    focus:border-[#41624b]`}
-                />
-                <button
-                  disabled={busy}
-                  className="rounded-[3px] bg-[#41624b] px-3 py-2.5 text-xs text-white disabled:opacity-50"
-                >
-                  Join
-                </button>
-              </form>
-            )
+          {data && room && (
+            <HostPanel
+              room={room}
+              players={data.players}
+              matches={data.matches}
+              canAddAdditionalGame={canAddAdditionalGame}
+              hostToken={hostToken || null}
+              onUnlock={async (password) => {
+                const result = await unlockHost(roomId, password)
+                setHostToken(result.host_token)
+                await load()
+              }}
+              onLock={() => setHostToken('')}
+              onSaveSettings={(settings) => runHostAction(() => updateRoomSettings(roomId, hostToken, settings))}
+              onSaveTarget={(playerId, target) =>
+                runHostAction(() => updatePlayerTarget(roomId, playerId, hostToken, target))
+              }
+              onAddPlayer={(playerName) => runHostAction(() => addPlayer(roomId, hostToken, playerName))}
+              onStartAdditionalGame={async (courtNumber, playerIds) => {
+                await startAdditionalGame(roomId, hostToken, courtNumber, playerIds)
+                await load()
+              }}
+              onRemove={(playerId) => runHostAction(() => removePlayer(roomId, playerId, hostToken))}
+            />
           )}
           {data && <Leaderboard players={data.players} />}
         </aside>

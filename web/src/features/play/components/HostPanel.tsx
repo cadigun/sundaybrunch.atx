@@ -33,6 +33,7 @@ export function HostPanel({
 }) {
   const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [playerName, setPlayerName] = useState('')
   const [selectedPlayerIds, setSelectedPlayerIds] = useState<string[]>([])
   const [selectedCourtNumber, setSelectedCourtNumber] = useState(1)
@@ -108,7 +109,7 @@ export function HostPanel({
   }
 
   return (
-    <section className="mt-6 border-t border-[#d9d9d0] pt-4">
+    <section>
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -120,17 +121,27 @@ export function HostPanel({
       {open &&
         (!hostToken ? (
           <form id="open-play-host-unlock-form" onSubmit={unlock} className="mt-3 flex flex-wrap gap-2">
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              autoComplete="current-password"
-              aria-label="Host password"
-              placeholder="Host password"
-              className={`h-9 min-w-0 flex-1 rounded-[3px] border border-[#d5d8ce] bg-white px-3 text-xs outline-none
-                focus:border-[#41624b]`}
-            />
+            <div className="flex h-9 min-w-0 flex-1 overflow-hidden rounded-[3px] border border-[#d5d8ce] bg-white focus-within:border-[#41624b]">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                autoComplete="current-password"
+                aria-label="Host password"
+                placeholder="Host password"
+                className="h-full min-w-0 flex-1 bg-transparent px-3 text-xs outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? 'Hide host password' : 'Show host password'}
+                aria-pressed={showPassword}
+                className="px-3 text-[10px] text-[#41624b] hover:bg-[#f3f1ea] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#41624b]"
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
             <button
               disabled={busy}
               className="rounded-[3px] bg-[#41624b] px-3 py-2 text-xs text-white disabled:opacity-60"
@@ -144,16 +155,8 @@ export function HostPanel({
             )}
           </form>
         ) : (
-          <div className="mt-4 grid gap-5 pb-2">
-            <div className="flex items-center justify-between">
-              <p className="m-0 text-[10px] text-[#72786d]">
-                Host controls are available on this device until the session expires.
-              </p>
-              <button type="button" onClick={onLock} className="text-[10px] text-[#41624b] underline">
-                Lock
-              </button>
-            </div>
-            <form id="open-play-host-settings-form" onSubmit={saveSettings} className="grid gap-2 rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3">
+          <div className="grid gap-5 pb-2">
+            <form id="open-play-host-settings-form" onSubmit={saveSettings} className="mt-3 grid gap-2 rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3">
               <p className="m-0 text-xs font-semibold">Game settings</p>
               <input
                 value={settings.title}
@@ -190,13 +193,21 @@ export function HostPanel({
                   />
                 </label>
               </div>
-              <button
-                disabled={busy}
-                className={`justify-self-start rounded-[3px] border border-[#41624b] px-3 py-2 text-[10px]
-                  text-[#41624b] disabled:opacity-60`}
-              >
-                Save settings
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  disabled={busy}
+                  className="rounded-[3px] border border-[#41624b] px-3 py-2 text-[10px] text-[#41624b] disabled:opacity-60"
+                >
+                  Save settings
+                </button>
+                <button
+                  type="button"
+                  onClick={onLock}
+                  className="rounded-[3px] border border-[#cfd3c8] px-3 py-2 text-[10px] text-[#41624b] transition-colors hover:bg-[#f3f1ea]"
+                >
+                  Lock
+                </button>
+              </div>
             </form>
             {canAddAdditionalGame && (
               <section className="rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3">
