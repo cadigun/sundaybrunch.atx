@@ -26,7 +26,7 @@ Apply pending migrations to the remote D1 database with:
 npm run migrations:remote
 ```
 
-Self-serve Open Play rooms use the `play_rooms`, `play_players`, `play_matches`, and `play_host_sessions` tables from migration `2026_12_17_play_rooms.sql`. Rooms are private-link games that expire after seven days; host controls are protected by the password set at room creation. The former event-linked `scoring_sessions` table is dropped by migration `2026_12_18_remove_scoring_sessions.sql`.
+Self-serve Open Play rooms use the `play_rooms`, `play_players`, `play_matches`, and `play_host_sessions` tables from migration `2026_12_17_play_rooms.sql`. Rooms are private-link games that expire after seven days; host controls are protected by the password set at room creation.
 
 ## Endpoints
 
