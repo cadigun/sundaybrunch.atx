@@ -10,11 +10,11 @@ const LandingPage = lazy(() =>
   })),
 )
 const PrivacyPage = lazy(() =>
-  import('./pages/LegalPage').then(({ PrivacyPage }) => ({
+  import('./pages/PrivacyPage').then(({ PrivacyPage }) => ({
     default: PrivacyPage,
   })),
 )
-const TermsPage = lazy(() => import('./pages/LegalPage').then(({ TermsPage }) => ({ default: TermsPage })))
+const TermsPage = lazy(() => import('./pages/TermsPage').then(({ TermsPage }) => ({ default: TermsPage })))
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then(({ NotFoundPage }) => ({
     default: NotFoundPage,
@@ -30,6 +30,7 @@ const EventPage = lazy(() =>
     default: EventPage,
   })),
 )
+const PlayPage = lazy(() => import('./features/play/PlayPage').then(({ PlayPage }) => ({ default: PlayPage })))
 
 const RouteLoading = () => null
 
@@ -40,6 +41,8 @@ const App = () => (
       {/* <Route path="/e/:eventId" element={<EventPage />} /> */}
       <Route path="/404" element={<NotFoundPage />} />
       <Route path="/c/:promptId" element={<ChallengePage />} />
+      <Route path="/play" element={<PlayPage />} />
+      <Route path="/play/:roomId" element={<PlayPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route path="/privacy.html" element={<Navigate to="/privacy" replace />} />

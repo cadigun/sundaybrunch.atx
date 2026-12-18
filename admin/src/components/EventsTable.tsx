@@ -32,6 +32,7 @@ export const EventsTable = ({
   const [searchText, setSearchText] = useState('')
   const [openFilter, setOpenFilter] = useState<OpenFilter>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState('')
   const [deletedId, setDeletedId] = useState<string | null>(null)
@@ -133,7 +134,6 @@ export const EventsTable = ({
   }
 
   const deleteEvent = async (eventRecord: EventRecord) => {
-    if (!window.confirm(`Delete “${eventRecord.title}”? This cannot be undone.`)) return
     setDeletingId(eventRecord.id)
     setError('')
     try {
@@ -402,25 +402,48 @@ export const EventsTable = ({
                               onClose={closeActions}
                               store={store}
                             />
-                            <button
-                              className={`inline-flex w-full items-center justify-start gap-1.5 rounded-[4px] border
-                                border-red-200 bg-red-50 p-[6px_9px] text-left font-mono text-[9px] text-red-700
-                                cursor-pointer transition-colors hover:border-red-300 hover:bg-red-100 hover:text-red-800
-                                disabled:cursor-wait disabled:opacity-50`}
-                              type="button"
-                              aria-label={`Delete ${event.title}`}
-                              title="Delete event"
-                              disabled={deletingId === event.id}
-                              onClick={() => void deleteEvent(event)}
-                            >
-                              <span>
-                                {deletedId === event.id
-                                  ? 'Deleted ✓'
-                                  : deletingId === event.id
-                                    ? 'Deleting…'
-                                    : 'Delete'}
-                              </span>
-                            </button>
+                            {confirmingDeleteId === event.id ? (
+                              <div className="grid gap-1 rounded border border-red-200 bg-red-50 p-2">
+                                <span className="text-[10px] text-red-800">Delete this event permanently?</span>
+                                <div className="flex gap-2">
+                                  <button
+                                    type="button"
+                                    disabled={deletingId === event.id}
+                                    onClick={() => void deleteEvent(event)}
+                                    className="font-mono text-[9px] text-red-700 underline disabled:opacity-50"
+                                  >
+                                    {deletingId === event.id ? 'Deleting…' : 'Confirm delete'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmingDeleteId(null)}
+                                    className="font-mono text-[9px] text-stone-600 underline"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <button
+                                className={`inline-flex w-full items-center justify-start gap-1.5 rounded-[4px] border
+                                  border-red-200 bg-red-50 p-[6px_9px] text-left font-mono text-[9px] text-red-700
+                                  cursor-pointer transition-colors hover:border-red-300 hover:bg-red-100
+                                  hover:text-red-800 disabled:cursor-wait disabled:opacity-50`}
+                                type="button"
+                                aria-label={`Delete ${event.title}`}
+                                title="Delete event"
+                                disabled={deletingId === event.id}
+                                onClick={() => setConfirmingDeleteId(event.id)}
+                              >
+                                <span>
+                                  {deletedId === event.id
+                                    ? 'Deleted ✓'
+                                    : deletingId === event.id
+                                      ? 'Deleting…'
+                                      : 'Delete'}
+                                </span>
+                              </button>
+                            )}
                           </div>,
                           document.body,
                         )}

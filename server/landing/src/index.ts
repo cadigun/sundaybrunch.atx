@@ -3,13 +3,10 @@ import { cors } from 'hono/cors'
 import type { Context } from 'hono'
 import { ClaimChallenge, CompleteChallenge, GetChallenge, SubmitEvent } from './endpoints/challenges'
 import { PostSignup } from './endpoints/postSignup'
+import playRoutes from './endpoints/play'
 import type { AppEnv } from './types'
 
-const allowed = [
-  'https://pasture.place',
-  'https://www.pasture.place',
-  'http://localhost:5173',
-]
+const allowed = ['https://pasture.place', 'https://www.pasture.place', 'http://localhost:5173']
 
 const app = new Hono<AppEnv>()
 
@@ -17,8 +14,8 @@ app.use(
   '*',
   cors({
     origin: allowed,
-    allowMethods: ['GET', 'POST', 'OPTIONS'],
-    allowHeaders: ['Content-Type'],
+    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Authorization', 'X-Play-Player-Token'],
     credentials: false,
   }),
 )
@@ -32,7 +29,9 @@ const GetLandingEvents = async (c: Context<AppEnv>) => {
        FROM events
        WHERE status = ?
        ORDER BY start_time ASC, id ASC`,
-    ).bind('open').all()
+    )
+      .bind('open')
+      .all()
     return c.json({ events: result.results ?? [] })
   } catch {
     return c.json({ ok: false, error: 'Could not load events' }, 500)
@@ -71,5 +70,6 @@ app.post('/v1/challenges/:eventId/complete', CompleteChallenge)
 app.post('/api/v1/challenges/:eventId/complete', CompleteChallenge)
 app.post('/v1/events/:eventId/submit', SubmitEvent)
 app.post('/api/v1/events/:eventId/submit', SubmitEvent)
+app.route('/api/v1/play', playRoutes)
 
 export default app

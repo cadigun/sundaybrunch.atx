@@ -6,15 +6,17 @@ import { EventsTable } from '../components/EventsTable'
 import { CreateEventForm } from '../components/CreateEventForm'
 import { EmailComposer } from '../components/EmailComposer'
 import { WaitlistTable } from '../components/WaitlistTable'
+import { PlayRoomsTable, type PlayRoom } from '../components/PlayRoomsTable'
 import type { EventRecord, PromptData, WaitlistSignup } from '../types'
 
-type Tab = 'events' | 'prompts' | 'waitlist' | 'email'
+type Tab = 'events' | 'prompts' | 'play' | 'waitlist' | 'email'
 type Store = 'local' | 'production'
 
 function tabFromPath(): Tab {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
   if (path === '/events') return 'events'
   if (path === '/prompts') return 'prompts'
+  if (path === '/scoring' || path === '/play') return 'play'
   if (path === '/waitlist') return 'waitlist'
   if (path === '/emails' || path === '/email') return 'email'
   return 'events'
@@ -27,12 +29,18 @@ export const Dashboard = () => {
   )
   const [events, setEvents] = useState<EventRecord[]>([])
   const [prompts, setPrompts] = useState<PromptData[]>([])
+  const [playRooms, setPlayRooms] = useState<PlayRoom[]>([])
   const [selectedPromptId, setSelectedPromptId] = useState<string | null>(null)
   const [signups, setSignups] = useState<WaitlistSignup[]>([])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [reload, setReload] = useState(0)
   const [deletingPromptId, setDeletingPromptId] = useState<string | null>(null)
+  const [pendingPromptDelete, setPendingPromptDelete] = useState<{
+    id: string
+    name: string
+    submissionCount: number
+  } | null>(null)
   const [endingPromptId, setEndingPromptId] = useState<string | null>(null)
   const [cloneSourceId, setCloneSourceId] = useState<string | null>(null)
 
@@ -42,12 +50,7 @@ export const Dashboard = () => {
     setStoreValue(value)
   }
 
-  const deletePrompt = async (promptId: string, promptName: string, submissionCount: number) => {
-    const confirmed = window.confirm(
-      `Delete "${promptName}" and its${submissionCount} submissions? The prompt and its submissions cannot be restored.`,
-    )
-    if (!confirmed) return
-
+  const deletePrompt = async (promptId: string) => {
     setDeletingPromptId(promptId)
     try {
       const response = await fetch(`/admin/api/prompts/${encodeURIComponent(promptId)}?store=${store}`, {
@@ -57,6 +60,7 @@ export const Dashboard = () => {
       if (!response.ok) throw new Error(body.error ?? 'Could not delete prompt.')
       setPrompts((current) => current.filter((prompt) => prompt.id !== promptId))
       setSelectedPromptId((current) => (current === promptId ? null : current))
+      setPendingPromptDelete(null)
       setError('')
     } catch (deleteError) {
       setError(deleteError instanceof Error ? deleteError.message : 'Could not delete prompt.')
@@ -126,24 +130,30 @@ export const Dashboard = () => {
               if (!response.ok) throw new Error(body.error ?? 'Could not load prompts.')
               setPrompts(Array.isArray(body.prompts) ? body.prompts : [])
             })
-          : tab === 'waitlist'
-            ? fetch(`/admin/api/waitlist?store=${store}`).then(async (response) => {
+          : tab === 'play'
+            ? fetch(`/admin/api/play?store=${store}`).then(async (response) => {
                 const body = await response.json()
-                if (!response.ok) throw new Error(body.error ?? 'Could not load waitlist.')
-                setSignups(Array.isArray(body.signups) ? body.signups : [])
+                if (!response.ok) throw new Error(body.error ?? 'Could not load Open Play rooms.')
+                setPlayRooms(Array.isArray(body.rooms) ? body.rooms : [])
               })
-            : Promise.all([
-                fetch(`/admin/api/prompts?store=${store}`).then(async (response) => {
-                  const body = await response.json()
-                  if (!response.ok) throw new Error(body.error ?? 'Could not load prompts.')
-                  setPrompts(Array.isArray(body.prompts) ? body.prompts : [])
-                }),
-                fetch(`/admin/api/waitlist?store=${store}`).then(async (response) => {
+            : tab === 'waitlist'
+              ? fetch(`/admin/api/waitlist?store=${store}`).then(async (response) => {
                   const body = await response.json()
                   if (!response.ok) throw new Error(body.error ?? 'Could not load waitlist.')
                   setSignups(Array.isArray(body.signups) ? body.signups : [])
-                }),
-              ])
+                })
+              : Promise.all([
+                  fetch(`/admin/api/prompts?store=${store}`).then(async (response) => {
+                    const body = await response.json()
+                    if (!response.ok) throw new Error(body.error ?? 'Could not load prompts.')
+                    setPrompts(Array.isArray(body.prompts) ? body.prompts : [])
+                  }),
+                  fetch(`/admin/api/waitlist?store=${store}`).then(async (response) => {
+                    const body = await response.json()
+                    if (!response.ok) throw new Error(body.error ?? 'Could not load waitlist.')
+                    setSignups(Array.isArray(body.signups) ? body.signups : [])
+                  }),
+                ])
 
     request
       .then(() => setError(''))
@@ -153,7 +163,15 @@ export const Dashboard = () => {
 
   const selectedPrompt = prompts.find((prompt) => prompt.id === selectedPromptId)
   const pageTitle =
-    tab === 'events' ? 'Events' : tab === 'prompts' ? 'Prompts' : tab === 'waitlist' ? 'Waitlist' : 'Send emails'
+    tab === 'events'
+      ? 'Events'
+      : tab === 'prompts'
+        ? 'Prompts'
+        : tab === 'play'
+          ? 'Open Play'
+          : tab === 'waitlist'
+            ? 'Waitlist'
+            : 'Send emails'
   return (
     <main className="flex min-h-screen max-[680px]:block">
       <aside
@@ -218,6 +236,25 @@ export const Dashboard = () => {
             aria-current={tab === 'prompts' ? 'page' : undefined}
           >
             Prompts
+          </a>
+          <a
+            href="/play"
+            className={
+              tab === 'play'
+                ? `block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent
+                  text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)]
+                  [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)]
+                  [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none
+                  max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap active`
+                : `block w-full p-[11px] border-[1px_solid_transparent] rounded-[5px] text-[color:#444] bg-transparent
+                  text-[12px] text-left [text-decoration:none] cursor-pointer [&:hover]:text-[color:var(--ink)]
+                  [&:hover]:bg-[#e4e6e6] [&.active]:border-[color:#d7d9d9] [&.active]:text-[color:var(--ink)]
+                  [&.active]:bg-[#fff] [&.active]:font-semibold max-[680px]:w-[auto] max-[680px]:flex-none
+                  max-[680px]:p-[9px_11px] max-[680px]:whitespace-nowrap`
+            }
+            aria-current={tab === 'play' ? 'page' : undefined}
+          >
+            Open Play
           </a>
           <a
             href="/waitlist"
@@ -299,6 +336,35 @@ export const Dashboard = () => {
               {error}
             </p>
           )}
+          {pendingPromptDelete && (
+            <div
+              className={`mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-red-200
+              bg-red-50 px-4 py-3`}
+            >
+              <p className="m-0 text-[12px] text-red-800">
+                Delete “{pendingPromptDelete.name}” and its {pendingPromptDelete.submissionCount} submissions? This
+                cannot be undone.
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPendingPromptDelete(null)}
+                  className="rounded border border-stone-300 bg-white px-3 py-1.5 text-[11px]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={deletingPromptId === pendingPromptDelete.id}
+                  onClick={() => void deletePrompt(pendingPromptDelete.id)}
+                  className={`rounded border border-red-700 bg-red-700 px-3 py-1.5 text-[11px] text-white
+                  disabled:opacity-60`}
+                >
+                  {deletingPromptId === pendingPromptDelete.id ? 'Deleting…' : 'Delete prompt'}
+                </button>
+              </div>
+            </div>
+          )}
           {tab === 'events' && (
             <section className="grid gap-4 pb-[42px]">
               <div className="flex justify-end">
@@ -349,7 +415,7 @@ export const Dashboard = () => {
                     store={store}
                     deletingId={deletingPromptId}
                     onSelect={setSelectedPromptId}
-                    onDelete={deletePrompt}
+                    onDelete={(id, name, submissionCount) => setPendingPromptDelete({ id, name, submissionCount })}
                   />
                   {selectedPrompt && (
                     <PromptCard
@@ -364,6 +430,13 @@ export const Dashboard = () => {
               )}
             </section>
           )}
+
+          {tab === 'play' &&
+            (loading ? (
+              <p className="py-5 text-sm text-[var(--muted)]">Loading Open Play rooms…</p>
+            ) : (
+              <PlayRoomsTable rooms={playRooms} store={store} />
+            ))}
 
           {tab === 'waitlist' && (
             <section className="grid gap-4 pb-[42px]">
