@@ -3,6 +3,16 @@ import type { PlayError, PlayRoomData } from './types'
 
 const base = `${apiBaseUrl}/api/v1/play`
 
+export class PlayApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message)
+    this.name = 'PlayApiError'
+  }
+}
+
 async function request<T>(path: string, init: RequestInit = {}, hostToken?: string, playerToken?: string): Promise<T> {
   const headers = new Headers(init.headers)
   if (init.body) headers.set('Content-Type', 'application/json')
@@ -10,7 +20,7 @@ async function request<T>(path: string, init: RequestInit = {}, hostToken?: stri
   if (playerToken) headers.set('X-Play-Player-Token', playerToken)
   const response = await fetch(`${base}${path}`, { ...init, headers })
   const body = (await response.json().catch(() => ({}))) as PlayError & T
-  if (!response.ok) throw new Error(body.error ?? `Request failed (${response.status}).`)
+  if (!response.ok) throw new PlayApiError(body.error ?? 'The game room could not be loaded.', response.status)
   return body
 }
 
