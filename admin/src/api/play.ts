@@ -1,10 +1,42 @@
 import { jsonHeaders, selectEventsDatabase, type Env } from './shared'
 
 export async function handlePlayApi(request: Request, env: Env, url: URL): Promise<Response | null> {
+  const passwordPath = url.pathname.match(/^\/api\/play\/([^/]+)\/password$/)
+  const db = selectEventsDatabase(env, url.searchParams.get('store'))
+
+  if (passwordPath) {
+    if (request.method !== 'PATCH') return new Response('Method not allowed', { status: 405 })
+    let roomId: string
+    try {
+      roomId = decodeURIComponent(passwordPath[1])
+    } catch {
+      return Response.json({ error: 'Invalid room code.' }, { status: 400, headers: jsonHeaders })
+    }
+    const body: unknown = await request.json().catch(() => null)
+    const password = body && typeof body === 'object' && 'password' in body ? body.password : undefined
+    if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
+      return Response.json({ error: 'Password must be 8–128 characters.' }, { status: 400, headers: jsonHeaders })
+    }
+
+    try {
+      const salt = [...crypto.getRandomValues(new Uint8Array(16))]
+        .map((byte) => byte.toString(16).padStart(2, '0'))
+        .join('')
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}:${password}`))
+      const hash = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+      const result = await db
+        .prepare('UPDATE play_rooms SET host_password_salt = ?, host_password_hash = ? WHERE id = ?')
+        .bind(salt, hash, roomId)
+        .run()
+      if (!result.meta.changes) return Response.json({ error: 'Game room not found.' }, { status: 404, headers: jsonHeaders })
+      return Response.json({ ok: true }, { headers: jsonHeaders })
+    } catch {
+      return Response.json({ error: 'Could not update the host password.' }, { status: 500, headers: jsonHeaders })
+    }
+  }
+
   if (url.pathname !== '/api/play') return null
   if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 })
-
-  const db = selectEventsDatabase(env, url.searchParams.get('store'))
   try {
     const result = await db
       .prepare(

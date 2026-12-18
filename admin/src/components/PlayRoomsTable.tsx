@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { formatDate } from '../lib/format'
 
 export type PlayRoom = {
@@ -18,6 +18,10 @@ export type PlayRoom = {
 
 export function PlayRoomsTable({ rooms, store }: { rooms: PlayRoom[]; store: 'local' | 'production' }) {
   const [copied, setCopied] = useState('')
+  const [passwordRoomId, setPasswordRoomId] = useState('')
+  const [password, setPassword] = useState('')
+  const [passwordBusy, setPasswordBusy] = useState(false)
+  const [passwordMessage, setPasswordMessage] = useState('')
   const roomUrl = (id: string) =>
     `${store === 'production' ? 'https://pasture.place' : 'http://localhost:5173'}/play/${encodeURIComponent(id)}`
 
@@ -29,6 +33,29 @@ export function PlayRoomsTable({ rooms, store }: { rooms: PlayRoom[]; store: 'lo
     } catch {
       setCopied(`${room.id}:error`)
       window.setTimeout(() => setCopied(''), 1600)
+    }
+  }
+
+  const updatePassword = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!passwordRoomId) return
+    setPasswordBusy(true)
+    setPasswordMessage('')
+    try {
+      const response = await fetch(`/admin/api/play/${encodeURIComponent(passwordRoomId)}/password?store=${store}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      })
+      const body = await response.json()
+      if (!response.ok) throw new Error(body.error ?? 'Could not update host password.')
+      setPasswordRoomId('')
+      setPassword('')
+      setPasswordMessage(`Password updated for ${passwordRoomId}.`)
+    } catch (error) {
+      setPasswordMessage(error instanceof Error ? error.message : 'Could not update host password.')
+    } finally {
+      setPasswordBusy(false)
     }
   }
 
@@ -58,7 +85,7 @@ export function PlayRoomsTable({ rooms, store }: { rooms: PlayRoom[]; store: 'lo
           <table className="min-w-[900px] w-full border-collapse text-left text-[11px]">
             <thead>
               <tr>
-                {['Room', 'Status', 'Players', 'Courts', 'Round', 'Games', 'Expires', 'Link'].map((heading) => (
+                {['Room', 'Status', 'Players', 'Courts', 'Round', 'Games', 'Expires', 'Link', 'Host password'].map((heading) => (
                   <th
                     key={heading}
                     className={`border-b border-[#c9c9c9] px-[9px] py-[8px] font-mono text-[9px] uppercase
@@ -124,6 +151,55 @@ export function PlayRoomsTable({ rooms, store }: { rooms: PlayRoom[]; store: 'lo
                         </button>
                       </div>
                     </td>
+                    <td className="border-t border-[#dedede] px-[9px] py-3 align-middle">
+                      {passwordRoomId === room.id ? (
+                        <form onSubmit={updatePassword} className="flex items-center gap-1.5">
+                          <input
+                            type="password"
+                            autoComplete="new-password"
+                            minLength={8}
+                            maxLength={128}
+                            required
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            aria-label={`New host password for ${room.title}`}
+                            placeholder="New password"
+                            className="w-32 rounded border border-stone-300 px-2 py-1 text-[10px]"
+                          />
+                          <button
+                            type="submit"
+                            disabled={passwordBusy}
+                            className="whitespace-nowrap rounded border border-stone-300 bg-white px-2 py-1 font-mono text-[9px] text-stone-700 disabled:opacity-50"
+                          >
+                            {passwordBusy ? 'Saving…' : 'Save'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={passwordBusy}
+                            onClick={() => {
+                              setPasswordRoomId('')
+                              setPassword('')
+                              setPasswordMessage('')
+                            }}
+                            className="font-mono text-[9px] text-stone-500 underline"
+                          >
+                            Cancel
+                          </button>
+                        </form>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPasswordRoomId(room.id)
+                            setPassword('')
+                            setPasswordMessage('')
+                          }}
+                          className="whitespace-nowrap text-stone-900 underline underline-offset-2"
+                        >
+                          Set password
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 )
               })}
@@ -131,6 +207,7 @@ export function PlayRoomsTable({ rooms, store }: { rooms: PlayRoom[]; store: 'lo
           </table>
         </div>
       )}
+      {passwordMessage && <p className="m-0 text-xs text-[var(--muted)]" role="status">{passwordMessage}</p>}
     </section>
   )
 }
