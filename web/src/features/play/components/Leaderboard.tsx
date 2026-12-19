@@ -19,7 +19,7 @@ export function Leaderboard({ players }: { players: PlayPlayer[] }) {
   return (
     <section
       aria-labelledby="play-leaderboard-heading"
-      className={`flex flex-col border-t border-[#d9d9d0] pt-4 ${standings.length ? 'h-[300px] min-h-0 lg:h-[420px]' : ''}`}
+      className={`flex flex-col border-t border-[#d9d9d0] pt-4 ${standings.length ? 'h-[420px] min-h-0 lg:h-auto lg:min-h-0 lg:flex-1' : ''}`}
     >
       <div className="mb-3 flex shrink-0 items-baseline justify-between gap-2">
         <h2 id="play-leaderboard-heading" className="m-0 text-xs font-medium text-[#41624b]">

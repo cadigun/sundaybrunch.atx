@@ -9,7 +9,7 @@ export function GameHistory({ matches }: { matches: PlayMatch[] }) {
   return (
     <section
       className={`flex w-full flex-col border-t border-[#d9d9d0] pt-4 ${
-        completedGames.length ? 'h-[300px] min-h-0 lg:h-[420px]' : ''
+        completedGames.length ? 'h-[420px] min-h-0' : ''
       }`}
     >
       <h2 id="play-game-history-heading" className="mb-3 shrink-0 text-xs font-medium text-[#41624b]">
@@ -67,7 +67,7 @@ function TeamNames({
   winner: boolean
 }) {
   const wonBadge = winner && (
-    <span className="shrink-0 rounded-[2px] bg-[#f0f0eb] px-1 py-0.5 font-mono text-[6px] uppercase tracking-wide text-[#62685e]">
+    <span className="shrink-0 rounded-[2px] bg-[#f0f0eb] px-1 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-wide text-[#62685e]">
       won
     </span>
   )

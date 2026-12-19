@@ -177,7 +177,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
             <p className="mb-1 mt-0 font-mono text-[8px] uppercase tracking-[0.12em] text-[#41624b]">
               Pickleball · Adaptive shuffle
             </p>
-            <h1 className="m-0 text-[clamp(28px,4vw,38px)] font-semibold leading-none tracking-[-0.05em]">
+            <h1 className="m-0 text-[clamp(28px,4vw,30px)] font-semibold leading-none tracking-[-0.05em]">
               {room?.title}
             </h1>
           </div>
@@ -211,9 +211,10 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                 onFinish={(match, one, two) => runHostAction(() => finishMatch(roomId, match.id, hostToken, one, two))}
               />
               {currentPlayer ? (
-                <div className="rounded-[4px] border border-[#dedfd5] bg-[#fffefa] p-4">
-                  <p className="m-0 text-[10px] text-[#72786d]">Playing as</p>
-                  <p className="mb-3 mt-1 text-sm font-medium">{currentPlayer.name}</p>
+                <div className="flex items-center justify-between gap-3 rounded-[4px] border border-[#dedfd5] bg-[#fffefa] px-3 py-2">
+                  <div className="flex min-w-0 items-baseline gap-2">
+                    <p className="m-0 truncate text-xs font-medium">Hello, <strong>{currentPlayer.name}</strong></p>
+                  </div>
                   <button
                     onClick={() =>
                       void runHostAction(async () => {
@@ -222,7 +223,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                         setPlayerToken('')
                       })
                     }
-                    className="text-[10px] text-[#72786d] underline"
+                    className="shrink-0 text-[9px] text-[#72786d] underline"
                   >
                     Leave this game
                   </button>
@@ -275,7 +276,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
             </p>
           )}
         </div>
-        <aside className="grid content-start gap-4 overflow-visible">
+        <aside className="flex flex-col gap-4 overflow-visible lg:min-h-0">
           {data && room && (
             <HostPanel
               room={room}

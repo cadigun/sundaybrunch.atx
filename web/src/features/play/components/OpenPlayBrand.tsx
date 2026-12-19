@@ -7,10 +7,10 @@ export function OpenPlayBrand() {
       className="inline-flex items-center gap-2 text-[#41624b] no-underline"
     >
       <span className="flex h-7 items-center gap-2 sm:h-6">
-        <span className="font-mono text-[12px] font-medium uppercase tracking-[0.14em] sm:text-[10px]">
+        <span className="font-mono text-[12px] font-medium uppercase tracking-[0.05em]">
           Open Play
         </span>
-        <span aria-hidden="true" className="text-[12px] text-[#a2a69b] sm:text-[10px]">
+        <span aria-hidden="true" className="text-[16px] text-[#a2a69b]">
           |
         </span>
       </span>
