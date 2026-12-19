@@ -62,10 +62,10 @@ function httpError(c: Context<AppEnv>, status: number, error: string) {
 
 async function roomOrError(c: Context<AppEnv>, id: string) {
   const room = await c.env.DB.prepare('SELECT * FROM play_rooms WHERE id = ?').bind(id).first<any>()
-  if (!room) return { error: httpError(c, 404, 'Game room not found.') }
+  if (!room) return { error: httpError(c, 404, 'game not found.') }
   if (Date.parse(room.expires_at) <= Date.now()) {
     await c.env.DB.prepare('DELETE FROM play_rooms WHERE id = ?').bind(id).run()
-    return { error: httpError(c, 410, 'This game room has expired.') }
+    return { error: httpError(c, 410, 'This game has expired. Ask the host for a new code.') }
   }
   return { room }
 }
@@ -110,13 +110,13 @@ api.post('/rooms', async (c) => {
   const password = typeof body?.host_password === 'string' ? body.host_password : ''
   const courtCount = Number(body?.court_count ?? 2)
   const targetGames = Number(body?.target_games ?? 6)
-  if (!title || title.length > 90) return httpError(c, 400, 'Give the game a name of 1–90 characters.')
-  if (body?.sport !== 'pickleball') return httpError(c, 400, 'Pickleball is the only available sport right now.')
+  if (!title || title.length > 90) return httpError(c, 400, 'Enter a game name with up to 90 characters.')
+  if (body?.sport !== 'pickleball') return httpError(c, 400, 'Only pickleball is available right now.')
   if (!Number.isInteger(courtCount) || courtCount < 1 || courtCount > 12)
     return httpError(c, 400, 'Choose between 1 and 12 courts.')
   if (!Number.isInteger(targetGames) || targetGames < 1 || targetGames > 30)
     return httpError(c, 400, 'Choose between 1 and 30 games per player.')
-  if (password.length < 8 || password.length > 128) return httpError(c, 400, 'Host password must be 8–128 characters.')
+  if (password.length < 8 || password.length > 128) return httpError(c, 400, 'Use 8 to 128 characters for the host password.')
 
   let id = ''
   for (let attempt = 0; attempt < 8; attempt++) {
@@ -127,7 +127,7 @@ api.post('/rooms', async (c) => {
       break
     }
   }
-  if (!id) return httpError(c, 503, 'Could not create a short room code. Please try again.')
+  if (!id) return httpError(c, 503, 'We couldn’t create the room. Please try again.')
   const salt = toHex(crypto.getRandomValues(new Uint8Array(16)).buffer)
   const hash = await passwordHash(password, salt)
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
@@ -147,6 +147,11 @@ api.post('/rooms', async (c) => {
   ])
   return c.json({ room_id: id, expires_at: expiresAt, host_token: hostToken }, 201)
 })
+
+// Repeat joins can identify the player without granting permission to leave on their behalf.
+async function playerViewToken(id: string, joinTokenHash: string) {
+  return `view:${id}:${await sha256('play-view:' + joinTokenHash)}`
+}
 
 api.get('/rooms/:roomId', async (c) => {
   const roomId = c.req.param('roomId')
@@ -229,9 +234,17 @@ api.get('/rooms/:roomId', async (c) => {
       }
     }
   const token = c.req.header('X-Play-Player-Token')
-  const currentPlayerHash = token ? await sha256(token) : null
   let currentPlayerId: string | null = null
-  if (currentPlayerHash) {
+  if (token?.startsWith('view:')) {
+    const id = token.split(':')[1]
+    const player = await c.env.DB.prepare(
+      'SELECT join_token_hash FROM play_players WHERE room_id = ? AND id = ? AND active = 1 AND is_sub = 0',
+    )
+      .bind(roomId, id)
+      .first<{ join_token_hash: string }>()
+    if (player && secureEqual(token, await playerViewToken(id, player.join_token_hash))) currentPlayerId = id
+  } else if (token) {
+    const currentPlayerHash = await sha256(token)
     const current = await c.env.DB.prepare(
       'SELECT id FROM play_players WHERE room_id = ? AND join_token_hash = ? AND active = 1',
     )
@@ -253,6 +266,7 @@ api.get('/rooms/:roomId', async (c) => {
     players: [...playersById.values()],
     matches,
     current_player_id: currentPlayerId,
+    can_leave: Boolean(currentPlayerId && !token?.startsWith('view:')),
   })
 })
 
@@ -264,7 +278,7 @@ api.post('/rooms/:roomId/join', async (c) => {
   const enteredName = typeof body?.name === 'string' ? body.name.trim() : ''
   const name = normalizePlayerName(enteredName)
   if (!name || enteredName.length > 40)
-    return httpError(c, 400, 'Enter your first and last name or last initial, up to 40 characters.')
+    return httpError(c, 400, 'Enter your first name and last initial, like Alex R. Use up to 40 characters.')
   const existingPlayers = await c.env.DB.prepare(
     'SELECT id, display_name, claimed, active FROM play_players WHERE room_id = ? AND is_sub = 0 ORDER BY joined_at DESC',
   )
@@ -274,34 +288,40 @@ api.post('/rooms/:roomId/join', async (c) => {
     (player) => normalizePlayerName(player.display_name) === name,
   )
   const existing = matchingPlayers.find((player) => player.active) ?? matchingPlayers[0]
+  const joined = (id: string, token: string, status: 200 | 201) =>
+    c.json({ player: { id, name: displayPlayerName(name), active: true }, player_token: token }, status)
+
   const playerToken = randomToken(32)
   if (existing) {
-    if (existing.active && existing.claimed)
-      return httpError(c, 409, 'That name is already in this game. Add an initial or choose another name.')
-    const claimed = await c.env.DB.prepare(
-      `UPDATE play_players SET join_token_hash = ?, claimed = 1, active = 1
-      WHERE id = ? AND ((active = 1 AND claimed = 0) OR active = 0)`,
-    )
-      .bind(await sha256(playerToken), existing.id)
-      .run()
-    if (!claimed.meta.changes) return httpError(c, 409, 'That player was just claimed or rejoined. Try joining again.')
-    return c.json(
-      { player: { id: existing.id, name: displayPlayerName(name), active: true }, player_token: playerToken },
-      200,
-    )
-  }
-  const id = randomToken(12)
-  try {
-    await c.env.DB.prepare(
+    if (!existing.active || !existing.claimed) {
+      const result = await c.env.DB.prepare(
+        `UPDATE play_players SET join_token_hash = ?, claimed = 1, active = 1
+         WHERE id = ? AND (claimed = 0 OR active = 0)`,
+      )
+        .bind(await sha256(playerToken), existing.id)
+        .run()
+      if (result.meta.changes) return joined(existing.id, playerToken, 200)
+    }
+  } else {
+    const id = randomToken(12)
+    const result = await c.env.DB.prepare(
       `INSERT INTO play_players (id, room_id, display_name, join_token_hash, claimed, target_games)
-      VALUES (?, ?, ?, ?, 1, ?)`,
+       VALUES (?, ?, ?, ?, 1, ?) ON CONFLICT DO NOTHING`,
     )
       .bind(id, roomId, name, await sha256(playerToken), loaded.room.target_games)
       .run()
-  } catch {
-    return httpError(c, 409, 'That name is already in this game. Add an initial or choose another name.')
+    if (result.meta.changes) return joined(id, playerToken, 201)
   }
-  return c.json({ player: { id, name: displayPlayerName(name), active: true }, player_token: playerToken }, 201)
+
+  // Also handles another device joining between the initial lookup and the write.
+  const player = await c.env.DB.prepare(
+    `SELECT id, join_token_hash FROM play_players
+     WHERE room_id = ? AND active = 1 AND is_sub = 0 AND (id = ? OR display_name = ? COLLATE NOCASE)`,
+  )
+    .bind(roomId, existing?.id ?? null, name)
+    .first<{ id: string; join_token_hash: string }>()
+  if (!player) return httpError(c, 409, 'The player list changed. Please join again.')
+  return joined(player.id, await playerViewToken(player.id, player.join_token_hash), 200)
 })
 
 api.post('/rooms/:roomId/leave', async (c) => {
@@ -309,14 +329,14 @@ api.post('/rooms/:roomId/leave', async (c) => {
   const loaded = await roomOrError(c, roomId)
   if ('error' in loaded) return loaded.error
   const token = c.req.header('X-Play-Player-Token')
-  if (!token) return httpError(c, 401, 'Sign in to leave this game.')
+  if (!token) return httpError(c, 401, 'You’re not signed in to this game.')
   const hash = await sha256(token)
   const player = await c.env.DB.prepare(
     'SELECT id FROM play_players WHERE room_id = ? AND join_token_hash = ? AND active = 1',
   )
     .bind(roomId, hash)
     .first<{ id: string }>()
-  if (!player) return httpError(c, 404, 'Player not found.')
+  if (!player) return httpError(c, 404, 'We couldn’t find you in this game. Refresh the page to check.')
   await c.env.DB.batch([
     c.env.DB.prepare('UPDATE play_players SET active = 0 WHERE id = ?').bind(player.id),
     c.env.DB.prepare(
@@ -336,7 +356,7 @@ api.post('/rooms/:roomId/host/unlock', async (c) => {
   if (typeof body?.password !== 'string') return httpError(c, 400, 'Enter the host password.')
   const candidate = await passwordHash(body.password, loaded.room.host_password_salt)
   if (!secureEqual(candidate, loaded.room.host_password_hash))
-    return httpError(c, 401, 'That host password is incorrect.')
+    return httpError(c, 401, 'Incorrect host password. Please try again.')
   const token = randomToken(32)
   const expiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString()
   await c.env.DB.prepare('INSERT INTO play_host_sessions (token_hash, room_id, expires_at) VALUES (?, ?, ?)')
@@ -354,18 +374,18 @@ api.patch('/rooms/:roomId/settings', async (c) => {
   const title = typeof body?.title === 'string' ? body.title.trim() : loaded.room.title
   const courtCount = body?.court_count === undefined ? loaded.room.court_count : Number(body.court_count)
   const targetGames = body?.target_games === undefined ? loaded.room.target_games : Number(body.target_games)
-  if (!title || title.length > 90) return httpError(c, 400, 'Game name must be 1–90 characters.')
+  if (!title || title.length > 90) return httpError(c, 400, 'Enter a game name with up to 90 characters.')
   if (!Number.isInteger(courtCount) || courtCount < 1 || courtCount > 12)
     return httpError(c, 400, 'Choose between 1 and 12 courts.')
   if (!Number.isInteger(targetGames) || targetGames < 1 || targetGames > 30)
-    return httpError(c, 400, 'Choose between 1 and 30 games.')
+    return httpError(c, 400, 'Choose between 1 and 30 games per player.')
   if (courtCount !== loaded.room.court_count) {
     const pending = await c.env.DB.prepare(
       "SELECT id FROM play_matches WHERE room_id = ? AND status = 'scheduled' LIMIT 1",
     )
       .bind(roomId)
       .first()
-    if (pending) return httpError(c, 409, 'Finish the current round before changing the number of courts.')
+    if (pending) return httpError(c, 409, 'Finish all games in progress before changing the number of courts.')
   }
   await c.env.DB.batch([
     c.env.DB.prepare('UPDATE play_rooms SET title = ?, court_count = ?, target_games = ? WHERE id = ?').bind(
@@ -393,13 +413,13 @@ api.patch('/rooms/:roomId/players/:playerId', async (c) => {
   if (!(await requireHost(c, roomId))) return httpError(c, 401, 'Unlock Host view to edit players.')
   const body = (await c.req.json().catch(() => null)) as { target_games?: unknown } | null
   const target = Number(body?.target_games)
-  if (!Number.isInteger(target) || target < 0 || target > 30) return httpError(c, 400, 'Choose between 0 and 30 games.')
+  if (!Number.isInteger(target) || target < 0 || target > 30) return httpError(c, 400, 'Choose between 0 and 30 games for this player.')
   const result = await c.env.DB.prepare(
     'UPDATE play_players SET target_games = ? WHERE id = ? AND room_id = ? AND active = 1',
   )
     .bind(target, c.req.param('playerId'), roomId)
     .run()
-  if (!result.meta.changes) return httpError(c, 404, 'Active player not found.')
+  if (!result.meta.changes) return httpError(c, 404, 'This player isn’t active. Refresh the page to update the list.')
   return c.json({ ok: true })
 })
 
@@ -413,15 +433,15 @@ api.post('/rooms/:roomId/players', async (c) => {
   const name = normalizePlayerName(enteredName)
   const target = body?.target_games === undefined ? loaded.room.target_games : Number(body.target_games)
   if (!name || enteredName.length > 40)
-    return httpError(c, 400, 'Enter the player’s first and last name or last initial, up to 40 characters.')
-  if (!Number.isInteger(target) || target < 0 || target > 30) return httpError(c, 400, 'Choose between 0 and 30 games.')
+    return httpError(c, 400, 'Enter the player’s first name and last initial, like Alex R. Use up to 40 characters.')
+  if (!Number.isInteger(target) || target < 0 || target > 30) return httpError(c, 400, 'Choose between 0 and 30 games for this player.')
   const existingPlayers = await c.env.DB.prepare(
     'SELECT display_name FROM play_players WHERE room_id = ? AND active = 1',
   )
     .bind(roomId)
     .all<{ display_name: string }>()
   if (existingPlayers.results?.some((player) => normalizePlayerName(player.display_name) === name))
-    return httpError(c, 409, 'That name is already in this game. Choose another name.')
+    return httpError(c, 409, 'That name is taken. Try a nickname and the player’s last initial.')
   const id = randomToken(12)
   const unclaimedTokenHash = await sha256(randomToken(32))
   try {
@@ -431,7 +451,7 @@ api.post('/rooms/:roomId/players', async (c) => {
       .bind(id, roomId, name, unclaimedTokenHash, target)
       .run()
   } catch {
-    return httpError(c, 409, 'That name is already in this game. Choose another name.')
+    return httpError(c, 409, 'That name is taken. Try a nickname and the player’s last initial.')
   }
   return c.json({ player: { id, name: displayPlayerName(name), active: true } }, 201)
 })
@@ -454,7 +474,7 @@ api.delete('/rooms/:roomId/players/:playerId', async (c) => {
     ).bind(playerId),
     ...cleanupStatements,
   ])
-  if (!result[0]?.meta.changes) return httpError(c, 404, 'Active player not found.')
+  if (!result[0]?.meta.changes) return httpError(c, 404, 'This player isn’t active. Refresh the page to update the list.')
   return c.json({ ok: true })
 })
 
@@ -466,7 +486,7 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
   const body = (await c.req.json().catch(() => null)) as { sub_count?: unknown } | null
   const courtNumber = Number(c.req.param('courtNumber'))
   if (!Number.isInteger(courtNumber) || courtNumber < 1 || courtNumber > loaded.room.court_count)
-    return httpError(c, 400, 'Choose a valid court.')
+    return httpError(c, 400, 'Choose a court from the list.')
   const pending = await c.env.DB.prepare(
     "SELECT id FROM play_matches WHERE room_id = ? AND court_number = ? AND status = 'scheduled' LIMIT 1",
   )
@@ -494,11 +514,17 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
     .map((player: any) => ({ ...player, played: Number(player.played ?? 0) }))
     .filter((player: any) => player.played < player.target_games)
     .sort((a: any, b: any) => a.played - b.played || b.rating - a.rating || a.joined_at.localeCompare(b.joined_at))
-  if (eligible.length < 2) return httpError(c, 409, 'At least two regular players with games remaining are needed.')
+  if (eligible.length < 2) return httpError(c, 409, 'At least two regular players with games left must be free to play.')
   const requiredSubs = Math.max(0, 4 - Math.min(4, eligible.length))
   const subCount = Number(body?.sub_count ?? 0)
   if (!Number.isInteger(subCount) || subCount !== requiredSubs)
-    return httpError(c, 400, `Add ${requiredSubs} sub${requiredSubs === 1 ? '' : 's'} to fill this court.`)
+    return httpError(
+      c,
+      400,
+      requiredSubs === 0
+        ? 'Start this game without subs. Enough players are available.'
+        : `Add ${requiredSubs} sub${requiredSubs === 1 ? '' : 's'} to fill this court.`,
+    )
 
   const previousPairRows = await c.env.DB.prepare(
     `SELECT m.id AS match_id, mp.player_id, mp.team_number
@@ -615,18 +641,18 @@ api.post('/rooms/:roomId/additional-games', async (c) => {
   const playerIds = body?.player_ids
   const courtNumber = Number(body?.court_number)
   if (!Array.isArray(playerIds) || playerIds.length !== 4 || playerIds.some((id) => typeof id !== 'string'))
-    return httpError(c, 400, 'Choose four players for the additional game.')
+    return httpError(c, 400, 'Choose four players for this game.')
   if (new Set(playerIds).size !== 4) return httpError(c, 400, 'Choose four different players.')
   const selectedPlayerIds = playerIds as string[]
   if (!Number.isInteger(courtNumber) || courtNumber < 1 || courtNumber > loaded.room.court_count)
-    return httpError(c, 400, 'Choose a valid court.')
+    return httpError(c, 400, 'Choose a court from the list.')
 
   const pendingCourt = await c.env.DB.prepare(
     "SELECT id FROM play_matches WHERE room_id = ? AND court_number = ? AND status = 'scheduled' LIMIT 1",
   )
     .bind(roomId, courtNumber)
     .first()
-  if (pendingCourt) return httpError(c, 409, 'Finish the current game on this court before adding a game.')
+  if (pendingCourt) return httpError(c, 409, 'Finish the current game on this court before starting another.')
 
   const placeholders = selectedPlayerIds.map(() => '?').join(', ')
   const selectedResult = await c.env.DB.prepare(
@@ -641,7 +667,7 @@ api.post('/rooms/:roomId/additional-games', async (c) => {
     .all<{ id: string; rating: number }>()
   const selected = selectedResult.results ?? []
   if (selected.length !== 4)
-    return httpError(c, 409, 'Choose four active players who are not already playing.')
+    return httpError(c, 409, 'Choose four active players who aren’t on another court.')
 
   const variants = [
     [[0, 1], [2, 3]],
@@ -699,14 +725,14 @@ api.post('/rooms/:roomId/matches/:matchId/finish', async (c) => {
     scoreOne > 99 ||
     scoreTwo > 99
   )
-    return httpError(c, 400, 'Enter whole-number scores between 0 and 99.')
+    return httpError(c, 400, 'Enter a whole number from 0 to 99 for each score.')
   const matchId = c.req.param('matchId')
   const match = await c.env.DB.prepare(
     "SELECT id FROM play_matches WHERE id = ? AND room_id = ? AND status = 'scheduled'",
   )
     .bind(matchId, roomId)
     .first()
-  if (!match) return httpError(c, 404, 'Scheduled game not found.')
+  if (!match) return httpError(c, 404, 'We couldn’t find this game. Refresh the page to see the latest games.')
   const participants = await c.env.DB.prepare(
     `SELECT p.id, p.rating, p.is_sub, mp.team_number FROM play_match_players mp
     JOIN play_players p ON p.id = mp.player_id WHERE mp.match_id = ?`,
@@ -715,11 +741,11 @@ api.post('/rooms/:roomId/matches/:matchId/finish', async (c) => {
     .all<any>()
   const teamOne = (participants.results ?? []).filter((player: any) => player.team_number === 1)
   const teamTwo = (participants.results ?? []).filter((player: any) => player.team_number === 2)
-  if (teamOne.length !== 2 || teamTwo.length !== 2) return httpError(c, 500, 'This game is missing players.')
+  if (teamOne.length !== 2 || teamTwo.length !== 2) return httpError(c, 500, 'We couldn’t save the score because players are missing from this game.')
   const regularOne = teamOne.filter((player: any) => !player.is_sub)
   const regularTwo = teamTwo.filter((player: any) => !player.is_sub)
   if (!regularOne.length || !regularTwo.length)
-    return httpError(c, 500, 'Each team must include at least one regular player.')
+    return httpError(c, 500, 'We couldn’t save the score. Each team needs at least one regular player.')
   const avgOne = regularOne.reduce((sum: number, player: any) => sum + player.rating, 0) / regularOne.length
   const avgTwo = regularTwo.reduce((sum: number, player: any) => sum + player.rating, 0) / regularTwo.length
   const expectedOne = 1 / (1 + 10 ** ((avgTwo - avgOne) / 400))
@@ -738,7 +764,7 @@ api.post('/rooms/:roomId/matches/:matchId/finish', async (c) => {
     ),
   ]
   const result = await c.env.DB.batch(statements)
-  if (!result[0]?.meta.changes) return httpError(c, 409, 'This game was already finished.')
+  if (!result[0]?.meta.changes) return httpError(c, 409, 'This game has already ended. Refresh the page to see the result.')
   return c.json({ ok: true })
 })
 

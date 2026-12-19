@@ -365,21 +365,33 @@ function HostPlayerRow({
       setBusy(false)
     }
   }
-  const remove = async () => {
+  const confirmAction = async () => {
     setBusy(true)
     setError('')
     try {
       await onRemove(player.id)
       setConfirming(false)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not remove player.')
+      setError(cause instanceof Error ? cause.message : 'Could not update player.')
     } finally {
       setBusy(false)
     }
   }
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-[3px] bg-[#f2f2ec] px-2 py-2">
-      <span className="min-w-24 flex-1 text-xs">{player.name}</span>
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[3px] bg-[#f2f2ec] px-2 py-1.5">
+      <div className="flex min-w-24 flex-1 flex-col items-start text-[11px] leading-4">
+        <span className="max-w-full break-words text-xs">{player.name}</span>
+        {!confirming && (
+          <button
+            type="button"
+            aria-label={`Remove ${player.name}`}
+            onClick={() => setConfirming(true)}
+            className="text-[#9c3d32] underline"
+          >
+            Remove
+          </button>
+        )}
+      </div>
       <input
         type="number"
         min="0"
@@ -397,19 +409,15 @@ function HostPlayerRow({
       >
         Save
       </button>
-      {confirming ? (
-        <>
-          <button type="button" onClick={() => void remove()} disabled={busy} className="text-[10px] text-[#9c3d32]">
+      {confirming && (
+        <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+          <button type="button" onClick={() => void confirmAction()} disabled={busy} className="text-[#9c3d32]">
             Confirm remove
           </button>
-          <button type="button" onClick={() => setConfirming(false)} className="text-[10px] text-[#72786d]">
+          <button type="button" disabled={busy} onClick={() => setConfirming(false)} className="text-[#72786d]">
             Cancel
           </button>
-        </>
-      ) : (
-        <button type="button" onClick={() => setConfirming(true)} className="text-[10px] text-[#9c3d32]">
-          Remove
-        </button>
+        </div>
       )}
       {error && (
         <p role="alert" className="m-0 w-full text-[10px] text-[#9c3d32]">

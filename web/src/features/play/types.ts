@@ -40,6 +40,7 @@ export type PlayRoomData = {
   room: PlayRoom
   players: PlayPlayer[]
   matches: PlayMatch[]
+  can_leave: boolean
   current_player_id: string | null
 }
 

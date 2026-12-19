@@ -30,16 +30,17 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
   const [data, setData] = useState<PlayRoomData | null>(null)
   const [playerToken, setPlayerToken] = useState(() => localStorage.getItem(tokenKey(roomId)) ?? '')
   const [hostToken, setHostToken] = useState(initialHostToken ?? '')
+  const [joinError, setJoinError] = useState('')
   const [name, setName] = useState('')
   const [subCount, setSubCount] = useState(0)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  const isRoomNotFound = error === 'Game room not found.'
-  usePageTitle(isRoomNotFound ? 'Game room not found | Open Play' : `${data?.room.title ?? 'Game room'} | Open Play`)
+  const isRoomNotFound = error === 'game not found.'
+  usePageTitle(isRoomNotFound ? 'game not found | Open Play' : `${data?.room.title ?? 'Game room'} | Open Play`)
   const load = useCallback(async () => {
-    const result = await getRoom(roomId, playerToken || undefined)
+    const result = await getRoom(roomId, playerToken)
     setData(result)
     setError('')
   }, [roomId, playerToken])
@@ -48,8 +49,12 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
     let alive = true
     const refresh = async () => {
       try {
-        const result = await getRoom(roomId, playerToken || undefined)
+        const result = await getRoom(roomId, playerToken)
         if (alive) {
+          if (playerToken && !result.current_player_id) {
+            if (localStorage.getItem(tokenKey(roomId)) === playerToken) localStorage.removeItem(tokenKey(roomId))
+            setPlayerToken('')
+          }
           setData(result)
           setError('')
         }
@@ -65,7 +70,11 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
     }
   }, [roomId, playerToken])
 
-  const currentPlayer = data?.players.find((player) => player.id === data.current_player_id)
+  const currentPlayer = playerToken ? data?.players.find((player) => player.id === data.current_player_id) : undefined
+  const disconnect = () => {
+    if (localStorage.getItem(tokenKey(roomId)) === playerToken) localStorage.removeItem(tokenKey(roomId))
+    setPlayerToken('')
+  }
   const waitingPlayers = useMemo(() => {
     if (!data) return []
     const playing = new Set(
@@ -119,13 +128,13 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
     setBusy(true)
     setError('')
     try {
+      setJoinError('')
       const result = await joinRoom(roomId, name.trim())
       localStorage.setItem(tokenKey(roomId), result.player_token)
       setPlayerToken(result.player_token)
       setName('')
-      await load()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not join the game.')
+      setJoinError(cause instanceof Error ? cause.message : 'Could not join the game.')
     } finally {
       setBusy(false)
     }
@@ -150,8 +159,8 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
     <div className={'flex min-h-screen flex-col overflow-visible bg-[#f3f1ea] text-[#20251f]'}>
       <div className="px-5 sm:px-8">
         <header
-          className={`mx-auto flex min-h-[76px] w-full max-w-[1120px] flex-wrap items-center justify-between
-            gap-3 py-3 sm:flex-nowrap sm:py-0`}
+          className={`mx-auto flex min-h-[76px] w-full max-w-[1120px] flex-wrap items-center justify-between gap-3 py-3
+            sm:flex-nowrap sm:py-0`}
         >
           <OpenPlayBrand />
           <div className="flex items-center gap-3 max-[560px]:w-full max-[560px]:justify-between">
@@ -184,6 +193,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
             </div>
           )}
           <div className="grid content-start gap-5 overflow-visible">
+            {!data && <p className="text-xs text-[#72786d]">{error || 'Loading game room…'}</p>}
             {data && (
               <>
                 {currentPlayer ? (
@@ -196,18 +206,23 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                         Hello, <strong>{currentPlayer.name}</strong>
                       </p>
                     </div>
-                    <button
-                      onClick={() =>
-                        void runHostAction(async () => {
-                          await leaveRoom(roomId, playerToken)
-                          localStorage.removeItem(tokenKey(roomId))
-                          setPlayerToken('')
-                        })
-                      }
-                      className="shrink-0 text-[9px] text-[#72786d] underline"
-                    >
-                      Leave this game
-                    </button>
+                    {data.can_leave ? (
+                      <button
+                        onClick={() =>
+                          void runHostAction(async () => {
+                            await leaveRoom(roomId, playerToken)
+                            disconnect()
+                          })
+                        }
+                        className="shrink-0 text-[9px] text-[#72786d] underline"
+                      >
+                        Leave this game
+                      </button>
+                    ) : (
+                      <span className="max-w-[60%] text-right text-[10px] leading-4 text-[#62695f]">
+                        Leaving? Ask the host to remove you.
+                      </span>
+                    )}
                   </div>
                 ) : (
                   <form
@@ -220,22 +235,39 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                       Choose the name everyone will see on the courts. If the host already added you, enter that same
                       name.
                     </p>
-                    <input
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      required
-                      maxLength={40}
-                      placeholder="Your name (e.g. Jordan T.)"
-                      className={`h-9 rounded-[3px] border border-[#d5d8ce] px-2.5 text-xs outline-none
-                        focus:border-[#41624b]`}
-                    />
-                    <button
-                      disabled={busy}
-                      className="rounded-[3px] bg-[#41624b] px-3 py-2.5 text-xs text-white disabled:opacity-50"
-                    >
-                      Join
-                    </button>
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                      <input
+                        value={name}
+                        onChange={(event) => {
+                          setName(event.target.value)
+                          setJoinError('')
+                        }}
+                        required
+                        maxLength={40}
+                        aria-label="Your name"
+                        placeholder="Your name (e.g. Jordan T.)"
+                        className={`h-11 min-w-0 rounded-[3px] border border-[#d5d8ce] bg-white px-3 text-sm
+                          outline-none focus:border-[#41624b]`}
+                      />
+                      <button
+                        disabled={busy}
+                        className={`h-11 rounded-[3px] border border-[#41624b] bg-transparent px-3 text-xs
+                          text-[#41624b] transition hover:bg-[#41624b] hover:text-white disabled:opacity-60`}
+                      >
+                        Join
+                      </button>
+                      {joinError && (
+                        <p role="alert" className="col-span-2 m-0 text-[10px] text-[#9c3d32]">
+                          {joinError}
+                        </p>
+                      )}
+                    </div>
                   </form>
+                )}
+                {error && (
+                  <p role="alert" className="m-0 rounded-[3px] bg-[#f9e5df] px-3 py-2 text-xs text-[#7b3d3d]">
+                    {error}
+                  </p>
                 )}
                 <LiveCourts
                   room={data.room}
@@ -275,12 +307,6 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                 <GameHistory matches={data.matches} />
               </>
             )}
-            {!data && <p className="text-xs text-[#72786d]">{error || 'Loading game room…'}</p>}
-            {error && (
-              <p role="alert" className="m-0 rounded-[3px] bg-[#f9e5df] px-3 py-2 text-xs text-[#7b3d3d]">
-                {error}
-              </p>
-            )}
           </div>
           <aside className="flex flex-col gap-4 overflow-visible lg:min-h-0">
             {data && room && (
@@ -293,7 +319,6 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                 onUnlock={async (password) => {
                   const result = await unlockHost(roomId, password)
                   setHostToken(result.host_token)
-                  await load()
                 }}
                 onLock={() => setHostToken('')}
                 onSaveSettings={(settings) => runHostAction(() => updateRoomSettings(roomId, hostToken, settings))}
