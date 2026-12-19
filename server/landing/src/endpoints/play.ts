@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono'
 import type { AppEnv } from '../types'
 
 const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz1234567890'
-const roomCodeChars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
+const roomCodeChars = '2345679ACDEFGHJKMNPQRSTVWXYZ'
 const api = new Hono<AppEnv>()
 
 function randomToken(length = 24) {

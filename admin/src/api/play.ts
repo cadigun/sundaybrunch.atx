@@ -36,6 +36,25 @@ export async function handlePlayApi(request: Request, env: Env, url: URL): Promi
     }
   }
 
+  const roomPath = url.pathname.match(/^\/api\/play\/([^/]+)$/)
+  if (roomPath) {
+    if (request.method !== 'DELETE') return new Response('Method not allowed', { status: 405 })
+    let roomId: string
+    try {
+      roomId = decodeURIComponent(roomPath[1])
+    } catch {
+      return Response.json({ error: 'Invalid game code.' }, { status: 400, headers: jsonHeaders })
+    }
+    try {
+      const result = await db.prepare('DELETE FROM play_rooms WHERE id = ?').bind(roomId).run()
+      if (!result.meta.changes)
+        return Response.json({ error: 'Game not found.' }, { status: 404, headers: jsonHeaders })
+      return Response.json({ ok: true }, { headers: jsonHeaders })
+    } catch {
+      return Response.json({ error: 'Could not delete the game.' }, { status: 500, headers: jsonHeaders })
+    }
+  }
+
   if (url.pathname !== '/api/play') return null
   if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 })
   try {

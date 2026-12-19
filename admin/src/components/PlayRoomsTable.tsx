@@ -16,12 +16,24 @@ export type PlayRoom = {
   scheduled_games: number
 }
 
-export function PlayRoomsTable({ rooms, store }: { rooms: PlayRoom[]; store: 'local' | 'production' }) {
+export function PlayRoomsTable({
+  rooms,
+  store,
+  onDeleted,
+}: {
+  rooms: PlayRoom[]
+  store: 'local' | 'production'
+  onDeleted: (roomId: string) => void
+}) {
   const [copied, setCopied] = useState('')
   const [passwordRoomId, setPasswordRoomId] = useState('')
   const [password, setPassword] = useState('')
   const [passwordBusy, setPasswordBusy] = useState(false)
   const [passwordMessage, setPasswordMessage] = useState('')
+  const [pendingDeleteRoomId, setPendingDeleteRoomId] = useState('')
+  const [deleteBusy, setDeleteBusy] = useState(false)
+  const [deleteMessage, setDeleteMessage] = useState('')
+  const pendingDeleteRoom = rooms.find((room) => room.id === pendingDeleteRoomId)
   const roomUrl = (id: string) =>
     `${store === 'production' ? 'https://pasture.place' : 'http://localhost:5173'}/play/${encodeURIComponent(id)}`
 
@@ -33,6 +45,27 @@ export function PlayRoomsTable({ rooms, store }: { rooms: PlayRoom[]; store: 'lo
     } catch {
       setCopied(`${room.id}:error`)
       window.setTimeout(() => setCopied(''), 1600)
+    }
+  }
+
+  const deleteRoom = async () => {
+    if (!pendingDeleteRoom) return
+    const room = pendingDeleteRoom
+    setDeleteBusy(true)
+    setDeleteMessage('')
+    try {
+      const response = await fetch(`/admin/api/play/${encodeURIComponent(room.id)}?store=${store}`, {
+        method: 'DELETE',
+      })
+      const body = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(body.error ?? 'Could not delete the game.')
+      onDeleted(room.id)
+      setPendingDeleteRoomId('')
+      setDeleteMessage(`Deleted “${room.title}”.`)
+    } catch (error) {
+      setDeleteMessage(error instanceof Error ? error.message : 'Could not delete the game.')
+    } finally {
+      setDeleteBusy(false)
     }
   }
 
@@ -76,6 +109,38 @@ export function PlayRoomsTable({ rooms, store }: { rooms: PlayRoom[]; store: 'lo
         </a>
       </div>
 
+      {pendingDeleteRoom && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-red-200 bg-red-50 px-3 py-3">
+          <p className="m-0 text-xs text-red-950">
+            Delete <strong>{pendingDeleteRoom.title}</strong>? This also removes its players and game history.
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={deleteBusy}
+              onClick={() => void deleteRoom()}
+              className="rounded border border-red-800 bg-red-800 px-3 py-1.5 text-xs text-white disabled:opacity-50"
+            >
+              {deleteBusy ? 'Deleting…' : 'Delete game'}
+            </button>
+            <button
+              type="button"
+              disabled={deleteBusy}
+              onClick={() => setPendingDeleteRoomId('')}
+              className="rounded border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-700 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {deleteMessage && (
+        <p className="m-0 text-xs text-[var(--muted)]" role={pendingDeleteRoom ? 'alert' : 'status'}>
+          {deleteMessage}
+        </p>
+      )}
+
       {!rooms.length ? (
         <p className="m-0 border-t border-[var(--line)] py-[18px] text-[12px] text-[var(--muted)]">
           No Open Play rooms yet.
@@ -85,7 +150,7 @@ export function PlayRoomsTable({ rooms, store }: { rooms: PlayRoom[]; store: 'lo
           <table className="min-w-[900px] w-full border-collapse text-left text-[11px]">
             <thead>
               <tr>
-                {['Room', 'Status', 'Players', 'Courts', 'Round', 'Games', 'Expires', 'Link', 'Host password'].map(
+                {['Room', 'Status', 'Players', 'Courts', 'Round', 'Games', 'Expires', 'Link', 'Host password', 'Actions'].map(
                   (heading) => (
                     <th
                       key={heading}
@@ -202,6 +267,18 @@ export function PlayRoomsTable({ rooms, store }: { rooms: PlayRoom[]; store: 'lo
                           Set password
                         </button>
                       )}
+                    </td>
+                    <td className="border-t border-[#dedede] px-[9px] py-3 align-middle">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDeleteMessage('')
+                          setPendingDeleteRoomId(room.id)
+                        }}
+                        className="whitespace-nowrap text-red-800 underline underline-offset-2"
+                      >
+                        Delete
+                      </button>
                     </td>
                   </tr>
                 )

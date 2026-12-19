@@ -435,7 +435,11 @@ export const Dashboard = () => {
             (loading ? (
               <p className="py-5 text-sm text-[var(--muted)]">Loading Open Play rooms…</p>
             ) : (
-              <PlayRoomsTable rooms={playRooms} store={store} />
+              <PlayRoomsTable
+                rooms={playRooms}
+                store={store}
+                onDeleted={(roomId) => setPlayRooms((current) => current.filter((room) => room.id !== roomId))}
+              />
             ))}
 
           {tab === 'waitlist' && (
