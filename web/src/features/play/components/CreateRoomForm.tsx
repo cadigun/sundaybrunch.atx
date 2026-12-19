@@ -70,8 +70,8 @@ export function CreateRoomForm() {
     <div className="flex min-h-screen flex-col bg-[var(--paper)] text-[#20251f]">
       <div className="px-5 sm:px-8">
         <header
-          className={`mx-auto flex min-h-[76px] w-full max-w-[1120px] flex-wrap items-center justify-between gap-3
-            py-3 sm:flex-nowrap sm:py-0`}
+          className={`mx-auto flex min-h-[76px] w-full max-w-[1120px] flex-wrap items-center justify-between gap-3 py-3
+            sm:flex-nowrap sm:py-0`}
         >
           <OpenPlayBrand />
           <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#72786d] max-[560px]:w-full">
@@ -132,8 +132,8 @@ export function CreateRoomForm() {
             <form
               id="open-play-create-room-form"
               onSubmit={submit}
-                className={`grid items-start gap-x-5 gap-y-4 rounded-[5px] border border-[#dedfd5] bg-[#fffefa] p-5
-                  sm:grid-cols-2 sm:p-7`}
+              className={`grid items-start gap-x-5 gap-y-4 rounded-[5px] border border-[#dedfd5] bg-[#fffefa] p-5
+                sm:grid-cols-2 sm:p-7`}
             >
               <div className="mb-1 border-b border-[#e5e5de] pb-4 sm:col-span-2">
                 <p className="mb-1.5 mt-0 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#41624b]">

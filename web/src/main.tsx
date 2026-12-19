@@ -11,10 +11,18 @@ const lavender = { paper: '#ddd7f4' }
 const router = createBrowserRouter([
   { path: '/', lazy: async () => ({ Component: (await import('./pages/LandingPage')).LandingPage }) },
   { path: '/404', lazy: notFound },
-  { path: '/c/:promptId', handle: lavender, lazy: async () => ({ Component: (await import('./pages/ChallengePage')).ChallengePage }) },
+  {
+    path: '/c/:promptId',
+    handle: lavender,
+    lazy: async () => ({ Component: (await import('./pages/ChallengePage')).ChallengePage }),
+  },
   { path: '/play', handle: cream, lazy: play },
   { path: '/play/:roomId', handle: cream, lazy: play },
-  { path: '/privacy', handle: cream, lazy: async () => ({ Component: (await import('./pages/PrivacyPage')).PrivacyPage }) },
+  {
+    path: '/privacy',
+    handle: cream,
+    lazy: async () => ({ Component: (await import('./pages/PrivacyPage')).PrivacyPage }),
+  },
   { path: '/terms', handle: cream, lazy: async () => ({ Component: (await import('./pages/TermsPage')).TermsPage }) },
   { path: '*', lazy: notFound },
 ])

@@ -155,8 +155,8 @@ export const ChallengePage = () => {
 
   return (
     <main
-      className={`flex min-h-screen flex-col bg-[var(--paper)] px-5 text-[#211a2f] [&_h1_em]:font-serif [&_h1_em]:font-normal
-        [&_h1_em]:italic [&_h1_em]:tracking-[-0.065em]`}
+      className={`flex min-h-screen flex-col bg-[var(--paper)] px-5 text-[#211a2f] [&_h1_em]:font-serif
+        [&_h1_em]:font-normal [&_h1_em]:italic [&_h1_em]:tracking-[-0.065em]`}
     >
       <header className="mx-auto flex w-full max-w-[560px] items-center justify-between py-[25px] max-[480px]:pt-5">
         <Link

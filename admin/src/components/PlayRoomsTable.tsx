@@ -127,7 +127,8 @@ export function PlayRoomsTable({
               type="button"
               disabled={deleteBusy}
               onClick={() => setPendingDeleteRoomId('')}
-              className="rounded border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-700 disabled:opacity-50"
+              className={`rounded border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-700
+              disabled:opacity-50`}
             >
               Cancel
             </button>
@@ -150,17 +151,26 @@ export function PlayRoomsTable({
           <table className="min-w-[900px] w-full border-collapse text-left text-[11px]">
             <thead>
               <tr>
-                {['Room', 'Status', 'Players', 'Courts', 'Round', 'Games', 'Expires', 'Link', 'Host password', 'Actions'].map(
-                  (heading) => (
-                    <th
-                      key={heading}
-                      className={`border-b border-[#c9c9c9] px-[9px] py-[8px] font-mono text-[9px] uppercase
-                        tracking-[0.07em] text-[var(--muted)]`}
-                    >
-                      {heading}
-                    </th>
-                  ),
-                )}
+                {[
+                  'Room',
+                  'Status',
+                  'Players',
+                  'Courts',
+                  'Round',
+                  'Games',
+                  'Expires',
+                  'Link',
+                  'Host password',
+                  'Actions',
+                ].map((heading) => (
+                  <th
+                    key={heading}
+                    className={`border-b border-[#c9c9c9] px-[9px] py-[8px] font-mono text-[9px] uppercase
+                      tracking-[0.07em] text-[var(--muted)]`}
+                  >
+                    {heading}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
