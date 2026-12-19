@@ -85,15 +85,17 @@ export function PlayRoomsTable({ rooms, store }: { rooms: PlayRoom[]; store: 'lo
           <table className="min-w-[900px] w-full border-collapse text-left text-[11px]">
             <thead>
               <tr>
-                {['Room', 'Status', 'Players', 'Courts', 'Round', 'Games', 'Expires', 'Link', 'Host password'].map((heading) => (
-                  <th
-                    key={heading}
-                    className={`border-b border-[#c9c9c9] px-[9px] py-[8px] font-mono text-[9px] uppercase
-                      tracking-[0.07em] text-[var(--muted)]`}
-                  >
-                    {heading}
-                  </th>
-                ))}
+                {['Room', 'Status', 'Players', 'Courts', 'Round', 'Games', 'Expires', 'Link', 'Host password'].map(
+                  (heading) => (
+                    <th
+                      key={heading}
+                      className={`border-b border-[#c9c9c9] px-[9px] py-[8px] font-mono text-[9px] uppercase
+                        tracking-[0.07em] text-[var(--muted)]`}
+                    >
+                      {heading}
+                    </th>
+                  ),
+                )}
               </tr>
             </thead>
             <tbody>
@@ -169,7 +171,8 @@ export function PlayRoomsTable({ rooms, store }: { rooms: PlayRoom[]; store: 'lo
                           <button
                             type="submit"
                             disabled={passwordBusy}
-                            className="whitespace-nowrap rounded border border-stone-300 bg-white px-2 py-1 font-mono text-[9px] text-stone-700 disabled:opacity-50"
+                            className={`whitespace-nowrap rounded border border-stone-300 bg-white px-2 py-1 font-mono
+                              text-[9px] text-stone-700 disabled:opacity-50`}
                           >
                             {passwordBusy ? 'Saving…' : 'Save'}
                           </button>
@@ -207,7 +210,11 @@ export function PlayRoomsTable({ rooms, store }: { rooms: PlayRoom[]; store: 'lo
           </table>
         </div>
       )}
-      {passwordMessage && <p className="m-0 text-xs text-[var(--muted)]" role="status">{passwordMessage}</p>}
+      {passwordMessage && (
+        <p className="m-0 text-xs text-[var(--muted)]" role="status">
+          {passwordMessage}
+        </p>
+      )}
     </section>
   )
 }

@@ -91,9 +91,8 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
     <a
       id={`${isExternal ? 'event-rsvp' : 'event-details'}-link-${event.id}`}
       className={`group grid grid-cols-[54px_minmax(0,1fr)_40px] items-center gap-5 rounded-[14px] px-3 py-2.5
-        text-inherit no-underline
-        transition-all duration-200 hover:bg-[rgba(255,244,232,0.055)] focus-visible:outline focus-visible:outline-2
-        focus-visible:outline-offset-2 focus-visible:outline-[#ffd166] max-[800px]:gap-3
+        text-inherit no-underline transition-all duration-200 hover:bg-[rgba(255,244,232,0.055)] focus-visible:outline
+        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd166] max-[800px]:gap-3
         max-[560px]:grid-cols-[42px_minmax(0,1fr)_32px] max-[560px]:gap-2 max-[560px]:px-1 max-[560px]:py-3`}
       href={href}
       target="_blank"
@@ -108,25 +107,38 @@ const EventRow = ({ event }: { event: PreviewEvent }) => {
         <span className="mt-1 font-mono text-[8px] uppercase tracking-[0.1em] text-[#c5b7d0]">{date.weekday}</span>
       </span>
       <span className="flex min-w-0 flex-col justify-between gap-1">
-        <span className="mb-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase
-          leading-[1.35] tracking-[0.03em] text-[#c5b7d0] max-[560px]:text-[10px]">
+        <span
+          className={`mb-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] uppercase leading-[1.35]
+            tracking-[0.03em] text-[#c5b7d0] max-[560px]:text-[10px]`}
+        >
           <span className="text-[#c5b7d0]">{formatEventTime(event.startsAt)}</span>
-          <span aria-hidden="true" className="-mx-1.5 text-[#c5b7d0]">·</span>
+          <span aria-hidden="true" className="-mx-1.5 text-[#c5b7d0]">
+            ·
+          </span>
           <span>{getShortLocation(event)}</span>
           {countdownLabel && (
-            <span className="ml-1 rounded-full border border-[rgba(255,209,102,0.28)] bg-[rgba(255,209,102,0.09)] px-2 py-1 text-[8px] leading-none text-[#ffd166]">
+            <span
+              className={`ml-1 rounded-full border border-[rgba(255,209,102,0.28)] bg-[rgba(255,209,102,0.09)] px-2 py-1
+              text-[8px] leading-none text-[#ffd166]`}
+            >
               {countdownLabel}
             </span>
           )}
         </span>
-        <span className="block truncate font-sans text-[clamp(14px,1.7vw,15px)] font-normal leading-[1.2] tracking-[0.01em] text-[#e8e0dc]">
+        <span
+          className={`block truncate font-sans text-[clamp(14px,1.7vw,15px)] font-normal leading-[1.2] tracking-[0.01em]
+            text-[#e8e0dc]`}
+        >
           <EventName name={event.name} />
         </span>
         {event.description && (
           <span className="block truncate text-[11px] leading-relaxed text-[#c5b7d0]">{event.description}</span>
         )}
         {event.rsvpUrl && (
-          <span className="font-mono text-[9px] uppercase tracking-[0.04em] text-[#b7a7d3] transition group-hover:text-[#d1c5ff]">
+          <span
+            className={`font-mono text-[9px] uppercase tracking-[0.04em] text-[#b7a7d3] transition
+            group-hover:text-[#d1c5ff]`}
+          >
             {event.rsvpTitle || 'RSVP'}
           </span>
         )}
@@ -152,8 +164,7 @@ export const EventPreview = ({ events }: { events: PreviewEvent[] }) => {
     <section
       className={`mx-auto mb-12 mt-2 w-[min(980px,calc(100%-64px))] rounded-[22px] border
         border-[rgba(255,244,232,0.16)] bg-[linear-gradient(145deg,rgba(255,244,232,0.045),rgba(255,244,232,0.025))]
-        px-7 py-4 shadow-[inset_0_1px_0_rgba(255,244,232,0.055)] max-[800px]:px-[18px]
-        max-[560px]:w-[calc(100%-40px)]`}
+        px-7 py-4 shadow-[inset_0_1px_0_rgba(255,244,232,0.055)] max-[800px]:px-[18px] max-[560px]:w-[calc(100%-40px)]`}
       aria-labelledby="upcoming-title"
     >
       <div className="mx-auto w-full max-w-[980px]">

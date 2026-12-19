@@ -29,10 +29,10 @@ export const PrivacyPage = () => (
     <h2>Analytics and service providers</h2>
     <p>
       We use service providers to host and operate Pasture and support communications, security, analytics, and other
-      business operations. For example, Google Analytics may be used when analytics are enabled. These providers
-      process information for us in connection with their services and may have their own privacy policies. We may also
-      disclose personal information when reasonably necessary to comply with law, protect rights and safety, prevent
-      fraud or misuse, or support a business transfer.
+      business operations. For example, Google Analytics may be used when analytics are enabled. These providers process
+      information for us in connection with their services and may have their own privacy policies. We may also disclose
+      personal information when reasonably necessary to comply with law, protect rights and safety, prevent fraud or
+      misuse, or support a business transfer.
     </p>
     <h2>Advertising and sale of information</h2>
     <p>
@@ -52,9 +52,9 @@ export const PrivacyPage = () => (
     </p>
     <h2>Updates</h2>
     <p>
-      We may revise this Policy from time to time. The current version and its effective date will be posted on this page.
-      Your continued use of the website after an update means the updated Policy applies to your use of the website, to
-      the extent permitted by law.
+      We may revise this Policy from time to time. The current version and its effective date will be posted on this
+      page. Your continued use of the website after an update means the updated Policy applies to your use of the
+      website, to the extent permitted by law.
     </p>
     <h2>Contact</h2>
     <p>

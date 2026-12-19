@@ -29,15 +29,17 @@ export function WaitingArea({
           ) : (
             <span className="text-[11px] italic text-[#989d93]">No players waiting</span>
           )}
-          {host && Array.from({ length: subCount }, (_, index) => (
-            <span
-              key={index}
-              aria-label="Substitute"
-              className="rounded-[2px] bg-[#d9d9d0] px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-wide text-[#62685e]"
-            >
-              sub
-            </span>
-          ))}
+          {host &&
+            Array.from({ length: subCount }, (_, index) => (
+              <span
+                key={index}
+                aria-label="Substitute"
+                className={`rounded-[2px] bg-[#d9d9d0] px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-wide
+                text-[#62685e]`}
+              >
+                sub
+              </span>
+            ))}
         </div>
       </div>
       {host && players.length >= 2 && players.length < 4 && subCount < requiredSubs && (

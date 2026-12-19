@@ -28,7 +28,8 @@ export async function handlePlayApi(request: Request, env: Env, url: URL): Promi
         .prepare('UPDATE play_rooms SET host_password_salt = ?, host_password_hash = ? WHERE id = ?')
         .bind(salt, hash, roomId)
         .run()
-      if (!result.meta.changes) return Response.json({ error: 'Game room not found.' }, { status: 404, headers: jsonHeaders })
+      if (!result.meta.changes)
+        return Response.json({ error: 'Game room not found.' }, { status: 404, headers: jsonHeaders })
       return Response.json({ ok: true }, { headers: jsonHeaders })
     } catch {
       return Response.json({ error: 'Could not update the host password.' }, { status: 500, headers: jsonHeaders })

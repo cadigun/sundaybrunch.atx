@@ -25,8 +25,8 @@ export const TermsPage = () => (
     </p>
     <h2>Open Play</h2>
     <p>
-      If you create or join an Open Play room, follow the instructions and any rules provided by the host.
-      Information you add and game activity may be visible to other people with access to the link.
+      If you create or join an Open Play room, follow the instructions and any rules provided by the host. Information
+      you add and game activity may be visible to other people with access to the link.
     </p>
     <h2>Third-party services and links</h2>
     <p>

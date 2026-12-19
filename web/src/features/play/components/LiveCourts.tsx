@@ -29,9 +29,7 @@ export function LiveCourts({
     <section className="grid gap-3">
       {Array.from({ length: room.court_count }, (_, index) => {
         const courtNumber = index + 1
-        const match = matches
-          .filter((item) => item.court_number === courtNumber && item.status !== 'cancelled')
-          .at(-1)
+        const match = matches.filter((item) => item.court_number === courtNumber && item.status !== 'cancelled').at(-1)
         return (
           <Court
             key={courtNumber}
@@ -81,9 +79,15 @@ function Court({
   const teamOne = match?.players.filter((player) => player.team === 1) ?? []
   const teamTwo = match?.players.filter((player) => player.team === 2) ?? []
   const teamOneWon =
-    match?.status === 'completed' && match.score_one !== null && match.score_two !== null && match.score_one > match.score_two
+    match?.status === 'completed' &&
+    match.score_one !== null &&
+    match.score_two !== null &&
+    match.score_one > match.score_two
   const teamTwoWon =
-    match?.status === 'completed' && match.score_one !== null && match.score_two !== null && match.score_two > match.score_one
+    match?.status === 'completed' &&
+    match.score_one !== null &&
+    match.score_two !== null &&
+    match.score_two > match.score_one
   return (
     <article className="rounded-[4px] border border-[#dedfd5] bg-[#fffefa] p-3 sm:p-4">
       <div className="mb-2 flex items-center justify-between">
@@ -201,8 +205,8 @@ function Team({
             <span
               key={player.id}
               aria-label="Substitute"
-              className={`rounded-[2px] bg-[#d9d9d0] px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-wide text-[#62685e]
-                ${right ? 'justify-self-end' : 'justify-self-start'}`}
+              className={`rounded-[2px] bg-[#d9d9d0] px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-wide
+                text-[#62685e] ${right ? 'justify-self-end' : 'justify-self-start'}`}
             >
               sub
             </span>
@@ -216,7 +220,10 @@ function Team({
       {score !== null && score !== undefined && (
         <div className="flex shrink-0 flex-col items-center gap-0.5">
           {winner && (
-            <span className="rounded-[2px] bg-white/70 px-1 py-0.5 font-mono text-[6px] uppercase tracking-wide text-[#62685e]">
+            <span
+              className={`shrink-0 rounded-[2px] bg-[#f0f0eb] px-1 py-0.5 font-mono text-[8px] font-semibold uppercase
+              tracking-wide text-[#62685e]`}
+            >
               won
             </span>
           )}

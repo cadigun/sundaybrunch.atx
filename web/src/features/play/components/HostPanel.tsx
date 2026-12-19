@@ -121,7 +121,10 @@ export function HostPanel({
       {open &&
         (!hostToken ? (
           <form id="open-play-host-unlock-form" onSubmit={unlock} className="mt-3 flex flex-wrap gap-2">
-            <div className="flex h-9 min-w-0 flex-1 overflow-hidden rounded-[3px] border border-[#d5d8ce] bg-white focus-within:border-[#41624b]">
+            <div
+              className={`flex h-9 min-w-0 flex-1 overflow-hidden rounded-[3px] border border-[#d5d8ce] bg-white
+                focus-within:border-[#41624b]`}
+            >
               <input
                 type={showPassword ? 'text' : 'password'}
                 value={password}
@@ -137,7 +140,8 @@ export function HostPanel({
                 onClick={() => setShowPassword((value) => !value)}
                 aria-label={showPassword ? 'Hide host password' : 'Show host password'}
                 aria-pressed={showPassword}
-                className="px-3 text-[10px] text-[#41624b] hover:bg-[#f3f1ea] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#41624b]"
+                className={`px-3 text-[10px] text-[#41624b] hover:bg-[#f3f1ea] focus-visible:outline
+                  focus-visible:outline-2 focus-visible:outline-[#41624b]`}
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
@@ -156,7 +160,11 @@ export function HostPanel({
           </form>
         ) : (
           <div className="grid gap-5 pb-2">
-            <form id="open-play-host-settings-form" onSubmit={saveSettings} className="mt-3 grid gap-2 rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3">
+            <form
+              id="open-play-host-settings-form"
+              onSubmit={saveSettings}
+              className="mt-3 grid gap-2 rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3"
+            >
               <p className="m-0 text-xs font-semibold">Game settings</p>
               <input
                 value={settings.title}
@@ -196,14 +204,16 @@ export function HostPanel({
               <div className="flex flex-wrap gap-2">
                 <button
                   disabled={busy}
-                  className="rounded-[3px] border border-[#41624b] px-3 py-2 text-[10px] text-[#41624b] disabled:opacity-60"
+                  className={`rounded-[3px] border border-[#41624b] px-3 py-2 text-[10px] text-[#41624b]
+                    disabled:opacity-60`}
                 >
                   Save settings
                 </button>
                 <button
                   type="button"
                   onClick={onLock}
-                  className="rounded-[3px] border border-[#cfd3c8] px-3 py-2 text-[10px] text-[#41624b] transition-colors hover:bg-[#f3f1ea]"
+                  className={`rounded-[3px] border border-[#cfd3c8] px-3 py-2 text-[10px] text-[#41624b]
+                    transition-colors hover:bg-[#f3f1ea]`}
                 >
                   Lock
                 </button>
@@ -232,51 +242,65 @@ export function HostPanel({
                   onSubmit={startAdditionalGame}
                   className="mt-3 grid gap-2"
                 >
-                    <label className="grid gap-1 text-[10px] text-[#72786d]">
-                      Court
-                      <Select
-                        value={availableCourts.includes(selectedCourtNumber) ? selectedCourtNumber : (availableCourts[0] ?? '')}
-                        onChange={(event) => setSelectedCourtNumber(Number(event.target.value))}
-                        disabled={!availableCourts.length}
-                        textSize="xs"
-                      >
-                        {availableCourts.map((courtNumber) => (
-                          <option key={courtNumber} value={courtNumber}>Court {courtNumber}</option>
-                        ))}
-                        {!availableCourts.length && <option value="">No available courts</option>}
-                      </Select>
-                    </label>
-                    <div className="max-h-36 overflow-y-auto rounded-[3px] border border-[#e5e5de]">
-                      {availablePlayers.map((player) => {
-                        const checked = selectedPlayerIds.includes(player.id)
-                        return (
-                          <label key={player.id} className="flex items-center gap-2 border-b border-[#e5e5de] px-2 py-1.5 text-xs last:border-b-0">
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              disabled={!checked && selectedPlayerIds.length >= 4}
-                              onChange={() =>
-                                setSelectedPlayerIds((current) =>
-                                  checked ? current.filter((id) => id !== player.id) : [...current, player.id],
-                                )
-                              }
-                            />
-                            <span>{player.name}</span>
-                          </label>
-                        )
-                      })}
-                      {!availablePlayers.length && <p className="m-0 p-2 text-[10px] text-[#72786d]">No players available.</p>}
-                    </div>
-                    <button
-                      disabled={busy || selectedPlayerIds.length !== 4 || !availableCourts.length}
-                      className="justify-self-start rounded-[3px] border border-[#41624b] px-3 py-2 text-[10px] text-[#41624b] disabled:opacity-50"
+                  <label className="grid gap-1 text-[10px] text-[#72786d]">
+                    Court
+                    <Select
+                      value={
+                        availableCourts.includes(selectedCourtNumber) ? selectedCourtNumber : (availableCourts[0] ?? '')
+                      }
+                      onChange={(event) => setSelectedCourtNumber(Number(event.target.value))}
+                      disabled={!availableCourts.length}
+                      textSize="xs"
                     >
-                      Add game ({selectedPlayerIds.length}/4)
-                    </button>
+                      {availableCourts.map((courtNumber) => (
+                        <option key={courtNumber} value={courtNumber}>
+                          Court {courtNumber}
+                        </option>
+                      ))}
+                      {!availableCourts.length && <option value="">No available courts</option>}
+                    </Select>
+                  </label>
+                  <div className="max-h-36 overflow-y-auto rounded-[3px] border border-[#e5e5de]">
+                    {availablePlayers.map((player) => {
+                      const checked = selectedPlayerIds.includes(player.id)
+                      return (
+                        <label
+                          key={player.id}
+                          className={`flex items-center gap-2 border-b border-[#e5e5de] px-2 py-1.5 text-xs
+                            last:border-b-0`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            disabled={!checked && selectedPlayerIds.length >= 4}
+                            onChange={() =>
+                              setSelectedPlayerIds((current) =>
+                                checked ? current.filter((id) => id !== player.id) : [...current, player.id],
+                              )
+                            }
+                          />
+                          <span>{player.name}</span>
+                        </label>
+                      )
+                    })}
+                    {!availablePlayers.length && (
+                      <p className="m-0 p-2 text-[10px] text-[#72786d]">No players available.</p>
+                    )}
+                  </div>
+                  <button
+                    disabled={busy || selectedPlayerIds.length !== 4 || !availableCourts.length}
+                    className={`justify-self-start rounded-[3px] border border-[#41624b] px-3 py-2 text-[10px]
+                      text-[#41624b] disabled:opacity-50`}
+                  >
+                    Add game ({selectedPlayerIds.length}/4)
+                  </button>
                 </form>
               </section>
             )}
-            <div className="flex h-[300px] min-h-0 flex-col rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3 lg:h-[420px]">
+            <div
+              className={`flex h-[300px] min-h-0 flex-col rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3
+                lg:h-[420px]`}
+            >
               <p className="mb-2 mt-0 shrink-0 text-xs font-semibold">Players</p>
               <form id="open-play-host-add-player-form" onSubmit={addPlayer} className="mb-3 flex shrink-0 gap-2">
                 <input
