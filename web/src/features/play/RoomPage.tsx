@@ -148,23 +148,25 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
 
   return (
     <div className={'flex min-h-screen flex-col overflow-visible bg-[#f3f1ea] text-[#20251f]'}>
-      <header
-        className={`px-5 sm:px-8 mx-auto flex min-h-[76px] w-full max-w-[1120px] flex-wrap items-center justify-between
-          gap-3 py-3 sm:flex-nowrap sm:py-0`}
-      >
-        <OpenPlayBrand />
-        <div className="flex items-center gap-3 max-[560px]:w-full max-[560px]:justify-between">
-          <span className="font-mono text-[9px] text-[#72786d]">This link expires {expires || 'in 7 days'}</span>
-          <button
-            onClick={() => void copyLink()}
-            aria-label={copied ? 'Room link copied' : 'Share room link'}
-            className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#cfd3c8] px-3 py-1.5 text-[10px]"
-          >
-            Share link
-            {copied && <Checkmark className="h-3 w-3" />}
-          </button>
-        </div>
-      </header>
+      <div className="px-5 sm:px-8">
+        <header
+          className={`mx-auto flex min-h-[76px] w-full max-w-[1120px] flex-wrap items-center justify-between
+            gap-3 py-3 sm:flex-nowrap sm:py-0`}
+        >
+          <OpenPlayBrand />
+          <div className="flex items-center gap-3 max-[560px]:w-full max-[560px]:justify-between">
+            <span className="font-mono text-[9px] text-[#72786d]">This link expires {expires || 'in 7 days'}</span>
+            <button
+              onClick={() => void copyLink()}
+              aria-label={copied ? 'Room link copied' : 'Share room link'}
+              className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#cfd3c8] px-3 py-1.5 text-[10px]"
+            >
+              Share link
+              {copied && <Checkmark className="h-3 w-3" />}
+            </button>
+          </div>
+        </header>
+      </div>
       <div className="border-b border-[#d9d9d0]" />
       <div className="px-5 sm:px-8">
         <div

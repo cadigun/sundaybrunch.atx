@@ -68,14 +68,17 @@ export function CreateRoomForm() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f3f1ea] text-[#20251f]">
-      <header
-        className={'mx-auto flex min-h-[76px] w-full max-w-[1120px] flex-wrap items-center justify-between gap-3 py-3'}
-      >
-        <OpenPlayBrand />
-        <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#72786d] max-[560px]:w-full">
-          public preview
-        </span>
-      </header>
+      <div className="px-5 sm:px-8">
+        <header
+          className={`mx-auto flex min-h-[76px] w-full max-w-[1120px] flex-wrap items-center justify-between gap-3
+            py-3 sm:flex-nowrap sm:py-0`}
+        >
+          <OpenPlayBrand />
+          <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#72786d] max-[560px]:w-full">
+            public preview
+          </span>
+        </header>
+      </div>
       <div className="border-b border-[#d9d9d0]" />
       <div className="px-5 sm:px-8">
         <section className="mx-auto w-full max-w-[1120px] flex-1 py-8 md:py-12">
@@ -129,8 +132,8 @@ export function CreateRoomForm() {
             <form
               id="open-play-create-room-form"
               onSubmit={submit}
-              className={`grid gap-x-5 gap-y-4 rounded-[5px] border border-[#dedfd5] bg-[#fffefa] p-5 sm:grid-cols-2
-                sm:p-7`}
+                className={`grid items-start gap-x-5 gap-y-4 rounded-[5px] border border-[#dedfd5] bg-[#fffefa] p-5
+                  sm:grid-cols-2 sm:p-7`}
             >
               <div className="mb-1 border-b border-[#e5e5de] pb-4 sm:col-span-2">
                 <p className="mb-1.5 mt-0 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#41624b]">
@@ -160,11 +163,20 @@ export function CreateRoomForm() {
                     focus:border-[#41624b]`}
                 />
               </label>
-              <label className="grid gap-1.5 text-xs font-medium">
+              <label className="grid gap-1.5 text-xs font-medium sm:col-span-2">
                 Sport
                 <Select value="pickleball" disabled>
                   <option value="pickleball">Pickleball</option>
                 </Select>
+              </label>
+              <label className="grid gap-1.5 text-xs font-medium sm:col-span-2">
+                Scoring system
+                <Select value="adaptive_shuffle" disabled>
+                  <option value="adaptive_shuffle">Adaptive shuffle</option>
+                </Select>
+                <span className="font-normal leading-5 text-[#72786d]">
+                  Players move between courts by performance.
+                </span>
               </label>
               <label className="grid gap-1.5 text-xs font-medium">
                 Courts
@@ -189,15 +201,6 @@ export function CreateRoomForm() {
                   className={`h-10 rounded-[3px] border border-[#d5d8ce] bg-white px-3 text-sm outline-none
                     focus:border-[#41624b]`}
                 />
-              </label>
-              <label className="grid gap-1.5 text-xs font-medium">
-                Scoring system
-                <Select value="adaptive_shuffle" disabled>
-                  <option value="adaptive_shuffle">Adaptive shuffle</option>
-                </Select>
-                <span className="font-normal leading-5 text-[#72786d]">
-                  Players move between courts by performance.
-                </span>
               </label>
               <label className="grid gap-1.5 text-xs font-medium sm:col-span-2">
                 Host password
