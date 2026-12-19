@@ -6,7 +6,7 @@ export const NotFoundPage = () => {
   usePageTitle('Page not found | Pasture')
 
   return (
-    <div className="min-h-screen bg-[#211a2f]">
+    <div className="min-h-screen bg-[var(--paper)]">
       <header className="mx-auto flex w-[min(1220px,calc(100%-96px))] items-center justify-between pt-9">
         <Link className="text-[25px] font-extrabold leading-none tracking-[-0.1em] text-[#fff4e8]" to="/">
           pasture

@@ -14,7 +14,6 @@ body {
 
 .row {
   overflow-y: auto;
-  overscroll-behavior-y: none;
   scroll-behavior: smooth;
   width: 100%;
   height: 100%;
@@ -22,7 +21,6 @@ body {
 
 :root {
   background: var(--paper);
-  overscroll-behavior-y: none;
   --paper: #211a2f;
   --ink: #fff4e8;
   --muted: #c5b7d0;

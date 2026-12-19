@@ -64,7 +64,7 @@ export const LandingPage = () => {
   }, [])
 
   return (
-    <div className="min-h-screen bg-[#211a2f] font-sans text-[#fff4e8]">
+    <div className="min-h-screen bg-[var(--paper)] font-sans text-[#fff4e8]">
       <header
         className={`mx-auto flex h-[116px] w-[min(1220px,calc(100%-96px))] items-center justify-between
           max-[560px]:h-[88px] max-[560px]:w-[calc(100%-40px)]`}

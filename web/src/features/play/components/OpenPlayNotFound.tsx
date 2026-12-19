@@ -8,7 +8,7 @@ export function OpenPlayNotFound() {
   usePageTitle('Page not found | Open Play')
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f3f1ea] px-5 text-[#20251f] sm:px-8">
+    <div className="flex min-h-screen flex-col bg-[var(--paper)] px-5 text-[#20251f] sm:px-8">
       <header
         className={`mx-auto flex min-h-[76px] w-full max-w-[1120px] items-center justify-between gap-4 border-b
           border-[#d9d9d0]`}

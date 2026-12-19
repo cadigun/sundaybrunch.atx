@@ -63,7 +63,7 @@ export const EventPage = () => {
   }
 
   return (
-    <main className="min-h-screen bg-[#211a2f] px-5 pb-12 text-[#fff4e8] sm:px-8 sm:pb-[72px]">
+    <main className="min-h-screen bg-[var(--paper)] px-5 pb-12 text-[#fff4e8] sm:px-8 sm:pb-[72px]">
       <header className="mx-auto flex h-[76px] w-full max-w-[1220px] items-center justify-between sm:h-[92px]">
         <Link className="text-[21px] font-extrabold tracking-[-0.1em] sm:text-[25px]" to="/" aria-label="Pasture home">
           pasture

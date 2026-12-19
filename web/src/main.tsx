@@ -5,18 +5,31 @@ import './styles/styles.css'
 const play = async () => ({ Component: (await import('./features/play/PlayPage')).PlayPage })
 const notFound = async () => ({ Component: (await import('./pages/NotFoundPage')).NotFoundPage })
 
+const cream = { paper: '#f3f1ea' }
+const lavender = { paper: '#ddd7f4' }
+
 const router = createBrowserRouter([
   { path: '/', lazy: async () => ({ Component: (await import('./pages/LandingPage')).LandingPage }) },
   { path: '/404', lazy: notFound },
-  { path: '/c/:promptId', lazy: async () => ({ Component: (await import('./pages/ChallengePage')).ChallengePage }) },
-  { path: '/play', lazy: play },
-  { path: '/play/:roomId', lazy: play },
-  { path: '/privacy', lazy: async () => ({ Component: (await import('./pages/PrivacyPage')).PrivacyPage }) },
-  { path: '/terms', lazy: async () => ({ Component: (await import('./pages/TermsPage')).TermsPage }) },
-  { path: '/privacy.html', loader: () => replace('/privacy') },
-  { path: '/terms.html', loader: () => replace('/terms') },
+  { path: '/c/:promptId', handle: lavender, lazy: async () => ({ Component: (await import('./pages/ChallengePage')).ChallengePage }) },
+  { path: '/play', handle: cream, lazy: play },
+  { path: '/play/:roomId', handle: cream, lazy: play },
+  { path: '/privacy', handle: cream, lazy: async () => ({ Component: (await import('./pages/PrivacyPage')).PrivacyPage }) },
+  { path: '/terms', handle: cream, lazy: async () => ({ Component: (await import('./pages/TermsPage')).TermsPage }) },
   { path: '*', lazy: notFound },
 ])
+
+const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!
+const defaultPaper = themeColor.content
+
+function syncPaper({ matches }: typeof router.state) {
+  const paper = matches[matches.length - 1]?.route.handle?.paper ?? defaultPaper
+  document.documentElement.style.setProperty('--paper', paper)
+  themeColor.content = paper
+}
+
+syncPaper(router.state)
+router.subscribe(syncPaper)
 
 // Download React DOM alongside the matched route and mount directly into that page.
 const initialRoute = new Promise<void>((resolve) => {

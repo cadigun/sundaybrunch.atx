@@ -67,7 +67,7 @@ export function CreateRoomForm() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f3f1ea] text-[#20251f]">
+    <div className="flex min-h-screen flex-col bg-[var(--paper)] text-[#20251f]">
       <div className="px-5 sm:px-8">
         <header
           className={`mx-auto flex min-h-[76px] w-full max-w-[1120px] flex-wrap items-center justify-between gap-3
