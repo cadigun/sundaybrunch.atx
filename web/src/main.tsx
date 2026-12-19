@@ -1,61 +1,36 @@
-import { lazy, Suspense } from 'react'
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { createBrowserRouter, replace, RouterProvider } from 'react-router-dom'
 import { initializeAnalytics } from './components/metrics/analytics'
 import './styles/styles.css'
 
-const LandingPage = lazy(() =>
-  import('./pages/LandingPage').then(({ LandingPage }) => ({
-    default: LandingPage,
-  })),
-)
-const PrivacyPage = lazy(() =>
-  import('./pages/PrivacyPage').then(({ PrivacyPage }) => ({
-    default: PrivacyPage,
-  })),
-)
-const TermsPage = lazy(() => import('./pages/TermsPage').then(({ TermsPage }) => ({ default: TermsPage })))
-const NotFoundPage = lazy(() =>
-  import('./pages/NotFoundPage').then(({ NotFoundPage }) => ({
-    default: NotFoundPage,
-  })),
-)
-const ChallengePage = lazy(() =>
-  import('./pages/ChallengePage').then(({ ChallengePage }) => ({
-    default: ChallengePage,
-  })),
-)
-const EventPage = lazy(() =>
-  import('./pages/EventPage').then(({ EventPage }) => ({
-    default: EventPage,
-  })),
-)
-const PlayPage = lazy(() => import('./features/play/PlayPage').then(({ PlayPage }) => ({ default: PlayPage })))
+const play = async () => ({ Component: (await import('./features/play/PlayPage')).PlayPage })
+const notFound = async () => ({ Component: (await import('./pages/NotFoundPage')).NotFoundPage })
 
-const RouteLoading = () => null
+const router = createBrowserRouter([
+  { path: '/', lazy: async () => ({ Component: (await import('./pages/LandingPage')).LandingPage }) },
+  { path: '/404', lazy: notFound },
+  { path: '/c/:promptId', lazy: async () => ({ Component: (await import('./pages/ChallengePage')).ChallengePage }) },
+  { path: '/play', lazy: play },
+  { path: '/play/:roomId', lazy: play },
+  { path: '/privacy', lazy: async () => ({ Component: (await import('./pages/PrivacyPage')).PrivacyPage }) },
+  { path: '/terms', lazy: async () => ({ Component: (await import('./pages/TermsPage')).TermsPage }) },
+  { path: '/privacy.html', loader: () => replace('/privacy') },
+  { path: '/terms.html', loader: () => replace('/terms') },
+  { path: '*', lazy: notFound },
+])
 
-const App = () => (
-  <Suspense fallback={<RouteLoading />}>
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      {/* <Route path="/e/:eventId" element={<EventPage />} /> */}
-      <Route path="/404" element={<NotFoundPage />} />
-      <Route path="/c/:promptId" element={<ChallengePage />} />
-      <Route path="/play" element={<PlayPage />} />
-      <Route path="/play/:roomId" element={<PlayPage />} />
-      <Route path="/privacy" element={<PrivacyPage />} />
-      <Route path="/terms" element={<TermsPage />} />
-      <Route path="/privacy.html" element={<Navigate to="/privacy" replace />} />
-      <Route path="/terms.html" element={<Navigate to="/terms" replace />} />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
-  </Suspense>
-)
+// Download React DOM alongside the matched route and mount directly into that page.
+const initialRoute = new Promise<void>((resolve) => {
+  if (router.state.initialized) return resolve()
+
+  const unsubscribe = router.subscribe((state) => {
+    if (!state.initialized) return
+    unsubscribe()
+    resolve()
+  })
+})
+
+Promise.all([import('react-dom/client'), initialRoute]).then(([{ createRoot }]) => {
+  createRoot(document.getElementById('root')!).render(<RouterProvider router={router} />)
+})
 
 initializeAnalytics()
-
-createRoot(document.getElementById('root')!).render(
-  <BrowserRouter>
-    <App />
-  </BrowserRouter>,
-)
