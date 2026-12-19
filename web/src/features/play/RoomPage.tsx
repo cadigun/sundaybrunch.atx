@@ -186,6 +186,57 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
           <div className="grid content-start gap-5 overflow-visible">
             {data && (
               <>
+                {currentPlayer ? (
+                  <div
+                    className={`flex items-center justify-between gap-3 rounded-[4px] border border-[#dedfd5]
+                      bg-[#fffefa] px-3 py-2`}
+                  >
+                    <div className="flex min-w-0 items-baseline gap-2">
+                      <p className="m-0 truncate text-xs font-medium">
+                        Hello, <strong>{currentPlayer.name}</strong>
+                      </p>
+                    </div>
+                    <button
+                      onClick={() =>
+                        void runHostAction(async () => {
+                          await leaveRoom(roomId, playerToken)
+                          localStorage.removeItem(tokenKey(roomId))
+                          setPlayerToken('')
+                        })
+                      }
+                      className="shrink-0 text-[9px] text-[#72786d] underline"
+                    >
+                      Leave this game
+                    </button>
+                  </div>
+                ) : (
+                  <form
+                    id="open-play-join-form"
+                    onSubmit={submitJoin}
+                    className="grid gap-2 rounded-[4px] border border-[#dedfd5] bg-[#fffefa] p-4"
+                  >
+                    <p className="m-0 text-sm font-medium">Join the game</p>
+                    <p className="m-0 text-[10px] leading-4 text-[#72786d]">
+                      Choose the name everyone will see on the courts. If the host already added you, enter that same
+                      name.
+                    </p>
+                    <input
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      required
+                      maxLength={40}
+                      placeholder="Your name (e.g. Jordan T.)"
+                      className={`h-9 rounded-[3px] border border-[#d5d8ce] px-2.5 text-xs outline-none
+                        focus:border-[#41624b]`}
+                    />
+                    <button
+                      disabled={busy}
+                      className="rounded-[3px] bg-[#41624b] px-3 py-2.5 text-xs text-white disabled:opacity-50"
+                    >
+                      Join
+                    </button>
+                  </form>
+                )}
                 <LiveCourts
                   room={data.room}
                   players={data.players}
@@ -213,59 +264,6 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                     runHostAction(() => finishMatch(roomId, match.id, hostToken, one, two))
                   }
                 />
-                {currentPlayer ? (
-                  <div
-                    className={`flex items-center justify-between gap-3 rounded-[4px] border border-[#dedfd5]
-                      bg-[#fffefa] px-3 py-2`}
-                  >
-                    <div className="flex min-w-0 items-baseline gap-2">
-                      <p className="m-0 truncate text-xs font-medium">
-                        Hello, <strong>{currentPlayer.name}</strong>
-                      </p>
-                    </div>
-                    <button
-                      onClick={() =>
-                        void runHostAction(async () => {
-                          await leaveRoom(roomId, playerToken)
-                          localStorage.removeItem(tokenKey(roomId))
-                          setPlayerToken('')
-                        })
-                      }
-                      className="shrink-0 text-[9px] text-[#72786d] underline"
-                    >
-                      Leave this game
-                    </button>
-                  </div>
-                ) : (
-                  data && (
-                    <form
-                      id="open-play-join-form"
-                      onSubmit={submitJoin}
-                      className="grid gap-2 rounded-[4px] border border-[#dedfd5] bg-[#fffefa] p-4"
-                    >
-                      <p className="m-0 text-sm font-medium">Join the game</p>
-                      <p className="m-0 text-[10px] leading-4 text-[#72786d]">
-                        Choose the name everyone will see on the courts. If the host already added you, enter that same
-                        name.
-                      </p>
-                      <input
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                        required
-                        maxLength={40}
-                        placeholder="Your name (e.g. Jordan T.)"
-                        className={`h-9 rounded-[3px] border border-[#d5d8ce] px-2.5 text-xs outline-none
-                          focus:border-[#41624b]`}
-                      />
-                      <button
-                        disabled={busy}
-                        className="rounded-[3px] bg-[#41624b] px-3 py-2.5 text-xs text-white disabled:opacity-50"
-                      >
-                        Join
-                      </button>
-                    </form>
-                  )
-                )}
                 <WaitingArea
                   players={waitingPlayers}
                   host={Boolean(hostToken)}
