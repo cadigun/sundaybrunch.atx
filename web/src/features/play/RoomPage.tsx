@@ -148,13 +148,13 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
   if (isRoomNotFound) return <OpenPlayNotFound />
 
   return (
-    <main
-      className={`flex min-h-screen flex-col overflow-visible bg-[#f3f1ea] px-5 pb-[calc(env(safe-area-inset-bottom)+4rem)]
-        text-[#20251f] sm:px-8`}
+    <div
+      className={`flex min-h-screen flex-col overflow-visible bg-[#f3f1ea]
+        text-[#20251f]`}
     >
       <header
-        className={`mx-auto flex min-h-[76px] w-full max-w-[1120px] flex-wrap items-center justify-between gap-3
-          border-b border-[#d9d9d0] py-3 sm:flex-nowrap sm:py-0`}
+        className={`px-5 sm:px-8 mx-auto flex min-h-[76px] w-full max-w-[1120px] flex-wrap items-center justify-between gap-3
+           py-3 sm:flex-nowrap sm:py-0`}
       >
         <OpenPlayBrand />
         <div className="flex items-center gap-3 max-[560px]:w-full max-[560px]:justify-between">
@@ -169,13 +169,15 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
           </button>
         </div>
       </header>
-      <div className="mx-auto grid w-full max-w-[1120px] flex-1 gap-6 overflow-visible pt-7 lg:grid-cols-[minmax(0,1fr)_290px]">
+      <div className='border-b border-[#d9d9d0]'/>
+      <div className="px-5 sm:px-8">
+        <div className="mx-auto grid w-full max-w-[1120px] flex-1 gap-6 overflow-visible pt-7 lg:grid-cols-[minmax(0,1fr)_290px]">
         {data && (
           <div className="col-span-full">
             <p className="mb-1 mt-0 font-mono text-[8px] uppercase tracking-[0.12em] text-[#41624b]">
               Pickleball · Adaptive shuffle
             </p>
-            <h1 className="m-0 font-serif text-[clamp(28px,4vw,38px)] font-normal leading-none tracking-[-0.04em]">
+            <h1 className="m-0 text-[clamp(28px,4vw,38px)] font-semibold leading-none tracking-[-0.05em]">
               {room?.title}
             </h1>
           </div>
@@ -303,6 +305,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
         </aside>
       </div>
       <OpenPlayFooter />
-    </main>
+      </div>
+    </div>
   )
 }
