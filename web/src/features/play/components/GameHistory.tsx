@@ -46,10 +46,10 @@ export function GameHistory({
               return (
                 <li key={match.id} className="px-2 py-2">
                   <div
-                    className={`grid grid-flow-col auto-cols-max grid-cols-[18px_minmax(0,1fr)_auto_minmax(0,1fr)]
+                    className={`grid grid-flow-col auto-cols-max grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)]
                       items-center gap-1.5 text-xs font-medium`}
                   >
-                    <span className="text-center font-mono text-[8px] text-[#989d93]">{index + 1}</span>
+                    <span className="min-w-4 text-center font-mono text-[#72786d]">{index + 1}</span>
                     <TeamNames players={teamOne} winner={winner === 1} />
                     <span className="font-mono text-sm font-semibold tabular-nums">
                       {match.score_one ?? '—'}–{match.score_two ?? '—'}
@@ -82,12 +82,10 @@ export function GameHistory({
                     )}
                   </div>
                   {!winner && match.score_one === match.score_two && (
-                    <p className="m-0 pt-1 text-center font-mono text-[8px] uppercase tracking-wide text-[#72786d]">
-                      tie
-                    </p>
+                    <p className="m-0 pt-1 text-center font-mono text-xs uppercase tracking-wide text-[#72786d]">tie</p>
                   )}
                   {onDelete && pendingId === match.id && (
-                    <div className="flex flex-wrap items-center justify-end gap-x-3 text-[11px]">
+                    <div className="flex flex-wrap items-center justify-end gap-x-3 text-xs">
                       <span>Delete this result and update standings?</span>
                       <button
                         type="button"
@@ -115,7 +113,7 @@ export function GameHistory({
             })}
           </ol>
         ) : (
-          <p className="m-0 text-[11px] italic text-[#989d93]">No completed games yet.</p>
+          <p className="m-0 text-xs italic text-[#989d93]">No completed games yet.</p>
         )}
       </div>
     </section>
@@ -133,8 +131,8 @@ function TeamNames({
 }) {
   const wonBadge = winner && (
     <span
-      className={`shrink-0 rounded-[2px] bg-[#f0f0eb] px-1 py-0.5 font-mono text-[8px] font-semibold uppercase
-        tracking-wide text-[#62685e]`}
+      className={`shrink-0 max-sm:order-last rounded-[2px] bg-[#f0f0eb] px-1 py-0.5 font-mono text-xs font-semibold
+        uppercase tracking-wide text-[#62685e]`}
     >
       won
     </span>
@@ -142,17 +140,17 @@ function TeamNames({
 
   return (
     <div
-      className={`flex min-h-10 min-w-0 items-center gap-1.5 rounded-[4px] px-0.5 py-1.5 sm:px-2
-        ${right ? 'justify-end text-right' : ''}`}
+      className={`flex min-h-10 min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-1.5 rounded-[4px] px-0.5
+        py-1.5 sm:px-2 ${right ? 'items-end text-right sm:justify-end' : 'items-start'}`}
     >
       {right && wonBadge}
-      <div className={`grid min-w-0 max-w-[75%] gap-0.5 ${right ? 'justify-items-end' : ''}`}>
+      <div className={`grid min-w-0 max-w-full gap-0.5 ${right ? 'justify-items-end' : ''}`}>
         {players.map((player) =>
           player.sub ? (
             <span
               key={player.id}
               aria-label="Substitute"
-              className={`rounded-[2px] bg-[#d9d9d0] px-1 py-0.5 font-mono text-[7px] uppercase tracking-wide
+              className={`rounded-[2px] bg-[#d9d9d0] px-1.5 py-0.5 font-mono text-xs uppercase tracking-wide
                 text-[#62685e] ${right ? 'justify-self-end' : 'justify-self-start'}`}
             >
               sub

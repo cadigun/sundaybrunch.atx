@@ -99,10 +99,10 @@ export const addPlayer = (roomId: string, hostToken: string, name: string) =>
     hostToken,
   )
 
-export const startCourtGame = (roomId: string, courtNumber: number, hostToken: string, subCount: number) =>
+export const startCourtGame = (roomId: string, courtNumber: number, hostToken: string, playerIds: string[]) =>
   request<{ round_number: number; matches_created: number; court_number: number }>(
     `/rooms/${roomPath(roomId)}/courts/${courtNumber}/start`,
-    { method: 'POST', body: JSON.stringify({ sub_count: subCount }) },
+    { method: 'POST', body: JSON.stringify({ player_ids: playerIds, sub_count: 4 - playerIds.length }) },
     hostToken,
   )
 

@@ -483,7 +483,7 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
   const loaded = await roomOrError(c, roomId)
   if ('error' in loaded) return loaded.error
   if (!(await requireHost(c, roomId))) return httpError(c, 401, 'Unlock Host view to start a game.')
-  const body = (await c.req.json().catch(() => null)) as { sub_count?: unknown } | null
+  const body = (await c.req.json().catch(() => null)) as { sub_count?: unknown; player_ids?: unknown } | null
   const courtNumber = Number(c.req.param('courtNumber'))
   if (!Number.isInteger(courtNumber) || courtNumber < 1 || courtNumber > loaded.room.court_count)
     return httpError(c, 400, 'Choose a court from the list.')
@@ -522,9 +522,20 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
       c,
       400,
       requiredSubs === 0
-        ? 'Start this game without subs. Enough players are available.'
-        : `Add ${requiredSubs} sub${requiredSubs === 1 ? '' : 's'} to fill this court.`,
+        ? 'Enough players are available. Review the lineup without subs.'
+        : `This court now needs ${requiredSubs} sub${requiredSubs === 1 ? '' : 's'}. Review the lineup.`,
     )
+
+  // Older clients omit player_ids and use the automatic queue.
+  const playerIds = body?.player_ids
+  let selected = eligible.slice(0, 4)
+  if (playerIds !== undefined) {
+    if (!Array.isArray(playerIds) || playerIds.length !== 4 - subCount || new Set(playerIds).size !== playerIds.length)
+      return httpError(c, 400, 'Choose a different player for each open spot.')
+    selected = eligible.filter((player) => playerIds.includes(player.id))
+    if (selected.length !== playerIds.length)
+      return httpError(c, 409, 'A selected player is no longer waiting. Review the lineup and try again.')
+  }
 
   const previousPairRows = await c.env.DB.prepare(
     `SELECT m.id AS match_id, mp.player_id, mp.team_number
@@ -551,9 +562,8 @@ api.post('/rooms/:roomId/courts/:courtNumber/start', async (c) => {
       }
   }
 
-  const selected = eligible.slice(0, 4).map((player: any) => ({ ...player, is_sub: false }))
   const courtPlayers = [
-    ...selected,
+    ...selected.map((player) => ({ ...player, is_sub: false })),
     ...Array.from({ length: subCount }, (_, index) => ({
       id: randomToken(12),
       name: 'Sub',

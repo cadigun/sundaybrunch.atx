@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { PlayMatch, PlayPlayer, PlayRoom } from '../types'
+import { NextGame } from './NextGame'
 import { Select } from './Select'
 
 type SettingsDraft = { title: string; court_count: number; target_games: number }
@@ -15,6 +16,9 @@ export function HostPanel({
   onSaveSettings,
   onSaveTarget,
   onAddPlayer,
+  waitingPlayers,
+  schedulingDisabled,
+  onStartCourt,
   onStartAdditionalGame,
   onRemove,
 }: {
@@ -28,6 +32,9 @@ export function HostPanel({
   onSaveSettings: (settings: SettingsDraft) => Promise<void>
   onSaveTarget: (playerId: string, target: number) => Promise<void>
   onAddPlayer: (name: string) => Promise<void>
+  waitingPlayers: PlayPlayer[]
+  schedulingDisabled: boolean
+  onStartCourt: (courtNumber: number, playerIds: string[]) => Promise<void>
   onStartAdditionalGame: (courtNumber: number, playerIds: string[]) => Promise<void>
   onRemove: (playerId: string) => Promise<void>
 }) {
@@ -140,8 +147,8 @@ export function HostPanel({
                 onClick={() => setShowPassword((value) => !value)}
                 aria-label={showPassword ? 'Hide host password' : 'Show host password'}
                 aria-pressed={showPassword}
-                className={`px-3 text-[10px] text-[#41624b] hover:bg-[#f3f1ea] focus-visible:outline
-                  focus-visible:outline-2 focus-visible:outline-[#41624b]`}
+                className={`px-3 text-xs text-[#41624b] hover:bg-[#f3f1ea] focus-visible:outline focus-visible:outline-2
+                  focus-visible:outline-[#41624b]`}
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
@@ -159,11 +166,19 @@ export function HostPanel({
             )}
           </form>
         ) : (
-          <div className="grid gap-5 pb-2">
+          <div className="mt-3 grid gap-5 pb-2">
+            {!canAddAdditionalGame && (
+              <NextGame
+                players={waitingPlayers}
+                courts={availableCourts}
+                busy={busy || schedulingDisabled}
+                onStart={onStartCourt}
+              />
+            )}
             <form
               id="open-play-host-settings-form"
               onSubmit={saveSettings}
-              className="mt-3 grid gap-2 rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3"
+              className="grid gap-2 rounded-[3px] border border-[#dedfd5] bg-[#fffefa] p-3"
             >
               <p className="m-0 text-xs font-semibold">Game settings</p>
               <input
@@ -174,7 +189,7 @@ export function HostPanel({
                 className="h-9 rounded-[3px] border border-[#d5d8ce] bg-white px-2 text-xs"
               />
               <div className="grid grid-cols-2 gap-2">
-                <label className="grid gap-1 text-[10px] text-[#72786d]">
+                <label className="grid gap-1 text-xs text-[#72786d]">
                   Courts
                   <input
                     type="number"
@@ -187,7 +202,7 @@ export function HostPanel({
                     className="h-9 rounded-[3px] border border-[#d5d8ce] bg-white px-2 text-xs text-[#20251f]"
                   />
                 </label>
-                <label className="grid gap-1 text-[10px] text-[#72786d]">
+                <label className="grid gap-1 text-xs text-[#72786d]">
                   Default games
                   <input
                     type="number"
@@ -204,7 +219,7 @@ export function HostPanel({
               <div className="flex flex-wrap gap-2">
                 <button
                   disabled={busy}
-                  className={`rounded-[3px] border border-[#41624b] px-3 py-2 text-[10px] text-[#41624b]
+                  className={`rounded-[3px] border border-[#41624b] px-3 py-2 text-xs text-[#41624b]
                     disabled:opacity-60`}
                 >
                   Save settings
@@ -212,8 +227,8 @@ export function HostPanel({
                 <button
                   type="button"
                   onClick={onLock}
-                  className={`rounded-[3px] border border-[#cfd3c8] px-3 py-2 text-[10px] text-[#41624b]
-                    transition-colors hover:bg-[#f3f1ea]`}
+                  className={`rounded-[3px] border border-[#cfd3c8] px-3 py-2 text-xs text-[#41624b] transition-colors
+                    hover:bg-[#f3f1ea]`}
                 >
                   Lock
                 </button>
@@ -230,7 +245,7 @@ export function HostPanel({
                 >
                   <span>
                     <span className="block text-xs font-semibold">Additional game</span>
-                    <p className="m-0 text-[10px] text-[#72786d]">Choose players to play one more game.</p>
+                    <p className="m-0 text-xs text-[#72786d]">Choose players to play one more game.</p>
                   </span>
                   <span aria-hidden="true" className="shrink-0 text-xs text-[#41624b]">
                     {additionalGameOpen ? '−' : '+'}
@@ -242,7 +257,7 @@ export function HostPanel({
                   onSubmit={startAdditionalGame}
                   className="mt-3 grid gap-2"
                 >
-                  <label className="grid gap-1 text-[10px] text-[#72786d]">
+                  <label className="grid gap-1 text-xs text-[#72786d]">
                     Court
                     <Select
                       value={
@@ -284,12 +299,12 @@ export function HostPanel({
                       )
                     })}
                     {!availablePlayers.length && (
-                      <p className="m-0 p-2 text-[10px] text-[#72786d]">No players available.</p>
+                      <p className="m-0 p-2 text-xs text-[#72786d]">No players available.</p>
                     )}
                   </div>
                   <button
                     disabled={busy || selectedPlayerIds.length !== 4 || !availableCourts.length}
-                    className={`justify-self-start rounded-[3px] border border-[#41624b] px-3 py-2 text-[10px]
+                    className={`justify-self-start rounded-[3px] border border-[#41624b] px-3 py-2 text-xs
                       text-[#41624b] disabled:opacity-50`}
                   >
                     Add game ({selectedPlayerIds.length}/4)
@@ -326,7 +341,7 @@ export function HostPanel({
                     <HostPlayerRow key={player.id} player={player} onSaveTarget={onSaveTarget} onRemove={onRemove} />
                   ))}
                 {!players.some((player) => player.active) && (
-                  <p className="m-0 text-[10px] text-[#72786d]">No players yet.</p>
+                  <p className="m-0 text-xs text-[#72786d]">No players yet.</p>
                 )}
               </div>
             </div>
@@ -379,7 +394,7 @@ function HostPlayerRow({
   }
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[3px] bg-[#f2f2ec] px-2 py-1.5">
-      <div className="flex min-w-24 flex-1 flex-col items-start text-[11px] leading-4">
+      <div className="flex min-w-24 flex-1 flex-col items-start text-xs leading-4">
         <span className="max-w-full break-words text-xs">{player.name}</span>
         {!confirming && (
           <button
@@ -405,12 +420,12 @@ function HostPlayerRow({
         type="button"
         onClick={() => void save()}
         disabled={busy || target === player.target_games}
-        className="text-[10px] text-[#41624b] disabled:opacity-40"
+        className="text-xs text-[#41624b] disabled:opacity-40"
       >
         Save
       </button>
       {confirming && (
-        <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+        <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs">
           <button type="button" onClick={() => void confirmAction()} disabled={busy} className="text-[#9c3d32]">
             Confirm remove
           </button>
@@ -420,7 +435,7 @@ function HostPlayerRow({
         </div>
       )}
       {error && (
-        <p role="alert" className="m-0 w-full text-[10px] text-[#9c3d32]">
+        <p role="alert" className="m-0 w-full text-xs text-[#9c3d32]">
           {error}
         </p>
       )}

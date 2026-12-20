@@ -33,7 +33,6 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
   const [hostToken, setHostToken] = useState(initialHostToken ?? '')
   const [joinError, setJoinError] = useState('')
   const [name, setName] = useState('')
-  const [subCount, setSubCount] = useState(0)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -87,8 +86,6 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
       (player) => player.active && player.played < player.target_games && !playing.has(player.id),
     )
   }, [data])
-  const requiredSubs = waitingPlayers.length < 4 ? 4 - waitingPlayers.length : 0
-  const canStartCourtGame = waitingPlayers.length >= 4 || (waitingPlayers.length >= 2 && subCount === requiredSubs)
   const regularGamesStillInProgress = Boolean(
     data &&
     data.matches.some(
@@ -107,10 +104,6 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
     !regularGamesStillInProgress &&
     data.players.filter((player) => player.active).length >= 4,
   )
-
-  useEffect(() => {
-    setSubCount((current) => Math.min(current, requiredSubs))
-  }, [requiredSubs])
 
   const runHostAction = async (action: () => Promise<unknown>) => {
     setBusy(true)
@@ -165,11 +158,12 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
         >
           <OpenPlayBrand />
           <div className="flex items-center gap-3 max-[560px]:w-full max-[560px]:justify-between">
-            <span className="font-mono text-[9px] text-[#72786d]">This link expires {expires || 'in 7 days'}</span>
+            <span className="font-mono text-xs text-[#72786d]">This link expires {expires || 'in 7 days'}</span>
             <button
               onClick={() => void copyLink()}
               aria-label={copied ? 'Room link copied' : 'Share room link'}
-              className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#cfd3c8] px-3 py-1.5 text-[10px]"
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-[3px] border border-[#cfd3c8] px-3 py-1.5
+                text-xs`}
             >
               Share link
               {copied && <Checkmark className="h-3 w-3" />}
@@ -185,7 +179,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
         >
           {data && (
             <div className="col-span-full">
-              <p className="mb-1 mt-0 font-mono text-[8px] uppercase tracking-[0.12em] text-[#41624b]">
+              <p className="mb-1 mt-0 font-mono text-xs uppercase tracking-[0.12em] text-[#41624b]">
                 Pickleball · Adaptive shuffle
               </p>
               <h1 className="m-0 text-[clamp(28px,4vw,30px)] font-semibold leading-none tracking-[-0.05em]">
@@ -215,12 +209,12 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                             disconnect()
                           })
                         }
-                        className="shrink-0 text-[9px] text-[#72786d] underline"
+                        className="shrink-0 text-xs text-[#72786d] underline"
                       >
                         Leave this game
                       </button>
                     ) : (
-                      <span className="max-w-[60%] text-right text-[10px] leading-4 text-[#62695f]">
+                      <span className="max-w-[60%] text-right text-xs leading-4 text-[#62695f]">
                         Leaving? Ask the host to remove you.
                       </span>
                     )}
@@ -232,7 +226,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                     className="grid gap-2 rounded-[4px] border border-[#dedfd5] bg-[#fffefa] p-4"
                   >
                     <p className="m-0 text-sm font-medium">Join the game</p>
-                    <p className="m-0 text-[10px] leading-4 text-[#72786d]">
+                    <p className="m-0 text-xs leading-4 text-[#72786d]">
                       Choose the name everyone will see on the courts. If the host already added you, enter that same
                       name.
                     </p>
@@ -258,7 +252,7 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                         Join
                       </button>
                       {joinError && (
-                        <p role="alert" className="col-span-2 m-0 text-[10px] text-[#9c3d32]">
+                        <p role="alert" className="col-span-2 m-0 text-xs text-[#9c3d32]">
                           {joinError}
                         </p>
                       )}
@@ -275,36 +269,12 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                   players={data.players}
                   matches={data.matches}
                   host={Boolean(hostToken)}
-                  canStart={canStartCourtGame}
-                  subCount={requiredSubs ? subCount : 0}
                   busy={busy}
-                  onStartCourt={async (courtNumber, subCount) => {
-                    setBusy(true)
-                    setError('')
-                    try {
-                      await startCourtGame(roomId, courtNumber, hostToken, subCount)
-                      await load()
-                      setSubCount(0)
-                      return true
-                    } catch (cause) {
-                      setError(cause instanceof Error ? cause.message : 'Could not start the game.')
-                      return false
-                    } finally {
-                      setBusy(false)
-                    }
-                  }}
                   onFinish={(match, one, two) =>
                     runHostAction(() => finishMatch(roomId, match.id, hostToken, one, two))
                   }
                 />
-                <WaitingArea
-                  players={waitingPlayers}
-                  host={Boolean(hostToken)}
-                  canAddAdditionalGame={canAddAdditionalGame}
-                  subCount={subCount}
-                  requiredSubs={requiredSubs}
-                  onSubCountChange={setSubCount}
-                />
+                <WaitingArea players={waitingPlayers} canAddAdditionalGame={canAddAdditionalGame} />
                 <GameHistory
                   matches={data.matches}
                   busy={busy}
@@ -331,6 +301,17 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                   runHostAction(() => updatePlayerTarget(roomId, playerId, hostToken, target))
                 }
                 onAddPlayer={(playerName) => runHostAction(() => addPlayer(roomId, hostToken, playerName))}
+                waitingPlayers={waitingPlayers}
+                schedulingDisabled={busy}
+                onStartCourt={async (courtNumber, playerIds) => {
+                  setBusy(true)
+                  try {
+                    await startCourtGame(roomId, courtNumber, hostToken, playerIds)
+                    await load()
+                  } finally {
+                    setBusy(false)
+                  }
+                }}
                 onStartAdditionalGame={async (courtNumber, playerIds) => {
                   await startAdditionalGame(roomId, hostToken, courtNumber, playerIds)
                   await load()
