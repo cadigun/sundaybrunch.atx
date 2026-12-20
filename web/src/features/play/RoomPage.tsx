@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   addPlayer,
+  deleteMatch,
   finishMatch,
   getRoom,
   joinRoom,
@@ -304,7 +305,11 @@ export function RoomPage({ roomId, initialHostToken }: { roomId: string; initial
                   requiredSubs={requiredSubs}
                   onSubCountChange={setSubCount}
                 />
-                <GameHistory matches={data.matches} />
+                <GameHistory
+                  matches={data.matches}
+                  busy={busy}
+                  onDelete={hostToken ? (id) => runHostAction(() => deleteMatch(roomId, id, hostToken)) : undefined}
+                />
               </>
             )}
           </div>

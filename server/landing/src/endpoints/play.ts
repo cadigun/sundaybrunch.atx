@@ -746,11 +746,12 @@ api.post('/rooms/:roomId/matches/:matchId/finish', async (c) => {
   const regularTwo = teamTwo.filter((player: any) => !player.is_sub)
   if (!regularOne.length || !regularTwo.length)
     return httpError(c, 500, 'We couldn’t save the score. Each team needs at least one regular player.')
-  const avgOne = regularOne.reduce((sum: number, player: any) => sum + player.rating, 0) / regularOne.length
-  const avgTwo = regularTwo.reduce((sum: number, player: any) => sum + player.rating, 0) / regularTwo.length
-  const expectedOne = 1 / (1 + 10 ** ((avgTwo - avgOne) / 400))
-  const actualOne = scoreOne === scoreTwo ? 0.5 : scoreOne > scoreTwo ? 1 : 0
-  const delta = 24 * (actualOne - expectedOne)
+  const delta = ratingDelta(
+    regularOne.map((player: any) => player.rating),
+    regularTwo.map((player: any) => player.rating),
+    scoreOne,
+    scoreTwo,
+  )
   const statements = [
     c.env.DB.prepare(
       `UPDATE play_matches SET score_one = ?, score_two = ?, status = 'completed', completed_at = CURRENT_TIMESTAMP
@@ -765,6 +766,68 @@ api.post('/rooms/:roomId/matches/:matchId/finish', async (c) => {
   ]
   const result = await c.env.DB.batch(statements)
   if (!result[0]?.meta.changes) return httpError(c, 409, 'This game has already ended. Refresh the page to see the result.')
+  return c.json({ ok: true })
+})
+
+function ratingDelta(one: number[], two: number[], scoreOne: number, scoreTwo: number) {
+  const average = (ratings: number[]) => ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+  const expectedOne = 1 / (1 + 10 ** ((average(two) - average(one)) / 400))
+  const actualOne = scoreOne === scoreTwo ? 0.5 : scoreOne > scoreTwo ? 1 : 0
+  return 24 * (actualOne - expectedOne)
+}
+
+api.delete('/rooms/:roomId/matches/:matchId', async (c) => {
+  const { roomId, matchId } = c.req.param()
+  const loaded = await roomOrError(c, roomId)
+  if ('error' in loaded) return loaded.error
+  if (!(await requireHost(c, roomId))) return httpError(c, 401, 'Unlock Host view to delete a game.')
+
+  // Later rating changes depend on earlier results. Replay in completion order without the deleted match.
+  const { results } = await c.env.DB.prepare(
+    `SELECT m.id, m.score_one, m.score_two,
+      group_concat(CASE WHEN mp.team_number = 1 THEN p.id END) AS team_one,
+      group_concat(CASE WHEN mp.team_number = 2 THEN p.id END) AS team_two
+    FROM play_matches m
+    JOIN play_match_players mp ON mp.match_id = m.id
+    JOIN play_players p ON p.id = mp.player_id AND p.is_sub = 0
+    WHERE m.room_id = ? AND m.status = 'completed'
+    GROUP BY m.id ORDER BY m.completed_at, m.round_number, m.id`,
+  )
+    .bind(roomId)
+    .all<{ id: string; score_one: number; score_two: number; team_one: string; team_two: string }>()
+  if (!results.some((game) => game.id === matchId)) return httpError(c, 404, 'Completed game not found.')
+
+  const ratings = new Map<string, number>()
+  const rating = (id: string) => ratings.get(id) ?? 1000
+  for (const game of results) {
+    if (game.id === matchId) continue
+    const one = game.team_one.split(',')
+    const two = game.team_two.split(',')
+    const delta = ratingDelta(one.map(rating), two.map(rating), game.score_one, game.score_two)
+    for (const id of one) ratings.set(id, rating(id) + delta)
+    for (const id of two) ratings.set(id, rating(id) - delta)
+  }
+
+  // Guard both writes against another host recording or deleting a result during the replay.
+  const history = results.map((game) => game.id).join(',')
+  const unchanged = `(SELECT group_concat(id) FROM (
+    SELECT id FROM play_matches WHERE room_id = ? AND status = 'completed'
+    ORDER BY completed_at, round_number, id
+  )) = ?`
+  const [, deleted] = await c.env.DB.batch([
+    c.env.DB.prepare(
+      `UPDATE play_players SET rating = COALESCE(json_extract(?, '$.' || id), 1000)
+      WHERE room_id = ? AND is_sub = 0 AND ${unchanged}`,
+    ).bind(JSON.stringify(Object.fromEntries(ratings)), roomId, roomId, history),
+    c.env.DB.prepare(
+      `DELETE FROM play_matches WHERE room_id = ? AND id = ? AND status = 'completed' AND ${unchanged}`,
+    ).bind(roomId, matchId, roomId, history),
+    c.env.DB.prepare(
+      `DELETE FROM play_players WHERE room_id = ? AND is_sub = 1
+      AND NOT EXISTS (SELECT 1 FROM play_match_players WHERE player_id = play_players.id)`,
+    ).bind(roomId),
+  ])
+  if (!deleted.meta.changes) return httpError(c, 409, 'Game history changed. Refresh and try again.')
   return c.json({ ok: true })
 })
 

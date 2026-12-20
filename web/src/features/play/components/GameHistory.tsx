@@ -1,6 +1,16 @@
+import { useState } from 'react'
 import type { PlayMatch } from '../types'
 
-export function GameHistory({ matches }: { matches: PlayMatch[] }) {
+export function GameHistory({
+  matches,
+  busy,
+  onDelete,
+}: {
+  matches: PlayMatch[]
+  busy: boolean
+  onDelete?: (id: string) => Promise<void>
+}) {
+  const [pendingId, setPendingId] = useState<string | null>(null)
   const completedGames = matches
     .filter((match) => match.status === 'completed')
     .slice()
@@ -36,20 +46,69 @@ export function GameHistory({ matches }: { matches: PlayMatch[] }) {
               return (
                 <li key={match.id} className="px-2 py-2">
                   <div
-                    className={`grid grid-cols-[18px_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 text-[10px]
-                      leading-tight`}
+                    className={`grid grid-flow-col auto-cols-max grid-cols-[18px_minmax(0,1fr)_auto_minmax(0,1fr)]
+                      items-center gap-1.5 text-xs font-medium`}
                   >
                     <span className="text-center font-mono text-[8px] text-[#989d93]">{index + 1}</span>
                     <TeamNames players={teamOne} winner={winner === 1} />
-                    <span className="font-mono text-xs font-semibold tabular-nums">
+                    <span className="font-mono text-sm font-semibold tabular-nums">
                       {match.score_one ?? '—'}–{match.score_two ?? '—'}
                     </span>
                     <TeamNames players={teamTwo} right winner={winner === 2} />
+                    {onDelete && (
+                      <button
+                        type="button"
+                        aria-label={`Delete game ${index + 1} from history`}
+                        aria-expanded={pendingId === match.id}
+                        disabled={busy}
+                        onClick={() => setPendingId(pendingId === match.id ? null : match.id)}
+                        className={`grid size-8 place-items-center rounded text-[#9c3d32] hover:bg-[#f8eae7]
+                          disabled:opacity-40`}
+                      >
+                        <svg
+                          aria-hidden="true"
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+                        </svg>
+                      </button>
+                    )}
                   </div>
                   {!winner && match.score_one === match.score_two && (
-                    <p className="m-0 pt-1 text-center font-mono text-[7px] uppercase tracking-wide text-[#72786d]">
+                    <p className="m-0 pt-1 text-center font-mono text-[8px] uppercase tracking-wide text-[#72786d]">
                       tie
                     </p>
+                  )}
+                  {onDelete && pendingId === match.id && (
+                    <div className="flex flex-wrap items-center justify-end gap-x-3 text-[11px]">
+                      <span>Delete this result and update standings?</span>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={async () => {
+                          await onDelete(match.id)
+                          setPendingId(null)
+                        }}
+                        className="min-h-8 text-[#9c3d32] underline disabled:opacity-40"
+                      >
+                        Confirm delete
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => setPendingId(null)}
+                        className="min-h-8 text-[#41624b] underline"
+                      >
+                        Cancel
+                      </button>
+                    </div>
                   )}
                 </li>
               )
@@ -83,7 +142,7 @@ function TeamNames({
 
   return (
     <div
-      className={`flex min-h-10 min-w-0 items-center gap-1.5 rounded-[4px] px-2 py-1.5
+      className={`flex min-h-10 min-w-0 items-center gap-1.5 rounded-[4px] px-0.5 py-1.5 sm:px-2
         ${right ? 'justify-end text-right' : ''}`}
     >
       {right && wonBadge}
@@ -93,13 +152,13 @@ function TeamNames({
             <span
               key={player.id}
               aria-label="Substitute"
-              className={`rounded-[2px] bg-[#d9d9d0] px-1 py-0.5 font-mono text-[6px] uppercase tracking-wide
+              className={`rounded-[2px] bg-[#d9d9d0] px-1 py-0.5 font-mono text-[7px] uppercase tracking-wide
                 text-[#62685e] ${right ? 'justify-self-end' : 'justify-self-start'}`}
             >
               sub
             </span>
           ) : (
-            <span key={player.id} className="truncate">
+            <span key={player.id} className="max-w-full truncate">
               {player.name}
             </span>
           ),

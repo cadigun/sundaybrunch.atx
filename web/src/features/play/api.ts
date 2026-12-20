@@ -122,3 +122,10 @@ export const finishMatch = (roomId: string, matchId: string, hostToken: string, 
     },
     hostToken,
   )
+
+export const deleteMatch = (roomId: string, matchId: string, hostToken: string) =>
+  request<{ ok: true }>(
+    `/rooms/${roomPath(roomId)}/matches/${encodeURIComponent(matchId)}`,
+    { method: 'DELETE' },
+    hostToken,
+  )
